@@ -2111,30 +2111,32 @@ body.mode-sealed .now-card .clock b#nowTime{color:#e6f6fc;text-shadow:0 0 10px r
 .splash[data-tint="open"] .sp-ch{color:#9fd3c7}
 .splash[data-tint="sealed"] .sp-ch{color:#e6f6fc;text-shadow:0 0 12px rgba(190,232,248,.35)}
 
-/* ===== bottom of every home page: "take you ?" + made in India, on a stamp-doodle texture ===== */
-.adv-foot{--adv-acc:#0D1B2A;--adv-q:#7a756a;--adv-t1:#f0a35e;--adv-t2:#d4613a;--adv-t3:#a3462a;--adv-bg:rgba(255,255,255,.55);--adv-ink:.06;
-  position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:34px 0 0;padding:22px 16px 18px;border-radius:var(--r-lg);
-  background:var(--adv-bg);border:1px solid rgba(212,178,106,.3);min-height:210px}
+/* ===== bottom of every home page: "Every road in India has a story" + postmark, landmarks, stamp doodles ===== */
+.adv-foot{--adv-acc:#0D1B2A;--adv-q:#7a756a;--adv-line:#b48f45;--adv-bg:rgba(255,255,255,.55);--adv-ink:.06;--adv-heart:#d7263d;
+  position:relative;overflow:hidden;margin:34px 0 0;padding:22px 16px 0;border-radius:var(--r-lg);background:var(--adv-bg);border:1px solid rgba(212,178,106,.3)}
 .adv-foot::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='180' viewBox='0 0 220 180'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.2' stroke-dasharray='2 3'%3E%3Crect x='14' y='16' width='46' height='56' rx='2'/%3E%3Crect x='150' y='96' width='42' height='52' rx='2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1'%3E%3Crect x='20' y='22' width='34' height='44'/%3E%3Cpath d='M28 56l8-12 6 8 4-5 6 9'/%3E%3Ccircle cx='46' cy='34' r='4'/%3E%3Crect x='156' y='102' width='30' height='40'/%3E%3Cpath d='M171 108l9 14h-18z'/%3E%3Cpath d='M164 132h14'/%3E%3Ccircle cx='120' cy='50' r='20'/%3E%3Ccircle cx='120' cy='50' r='15'/%3E%3Cpath d='M140 44c10-4 20 4 30 0s20 4 30 0M140 52c10-4 20 4 30 0s20 4 30 0M140 60c10-4 20 4 30 0s20 4 30 0'/%3E%3Cpath d='M30 120c4-6 10-6 14 0s10 6 14 0M70 150l10-6 10 6-10 6z'/%3E%3Cpath d='M96 120h28v20H96zM96 120l14 10 14-10'/%3E%3C/g%3E%3C/svg%3E") 0 0/220px 180px;opacity:var(--adv-ink);pointer-events:none}
-.adv-txt{position:relative;z-index:1;align-self:flex-start;min-width:0;flex:1}
-.adv-q{margin:0;font-weight:700;color:var(--adv-q);font-size:1rem;line-height:1.25}
-.adv-h{margin:4px 0 14px;font-family:var(--sans);font-weight:800;font-size:clamp(1.9rem,8.6vw,2.7rem);line-height:1;color:var(--adv-acc);letter-spacing:-.01em;white-space:nowrap}
-.adv-love{margin:0 0 6px;font-size:.86rem;color:var(--adv-q);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.adv-heart svg{width:18px;height:18px;fill:#e0313f;vertical-align:-3px;animation:advBeat 1.6s ease-in-out infinite;transform-origin:center}
-@keyframes advBeat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.22)}30%{transform:scale(1.05)}45%{transform:scale(1.18)}}
-.adv-proud{margin:0;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--adv-acc)}
-.adv-flag{display:inline-flex;flex-direction:column;width:22px;height:15px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
-.adv-flag i{flex:1}.adv-flag i:nth-child(1){background:#FF9933}.adv-flag i:nth-child(2){background:#fff;position:relative}.adv-flag i:nth-child(3){background:#138808}
-.adv-flag i:nth-child(2)::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;border:1px solid #000080}
-.adv-art{position:relative;z-index:1;flex:none;width:min(46%,230px);height:auto;margin:-6px -6px -10px 0}
-.adv-bird{animation:advFly 3.2s ease-in-out infinite}.adv-bird.b2{animation-delay:-1.4s}
-@keyframes advFly{50%{transform:translate(4px,-5px)}}
-@media (prefers-reduced-motion: reduce){.adv-heart svg,.adv-bird{animation:none}}
-@media (max-width:380px){.adv-foot{flex-direction:column;align-items:stretch}.adv-art{align-self:flex-end;width:62%}}
-body.mode-open .adv-foot{--adv-acc:#0f766e;--adv-q:#5d7a74;--adv-t1:#5fc4b4;--adv-t2:#1f7a6f;--adv-t3:#155d54;--adv-bg:rgba(255,255,255,.5);border-color:rgba(31,122,111,.25)}
-body.mode-sealed .adv-foot{--adv-acc:#e6f6fc;--adv-q:#a9bcc4;--adv-t1:#e9f5fa;--adv-t2:#9fc3d3;--adv-t3:#7fa6b8;--adv-bg:#1c1d21;--adv-ink:.12;border-color:rgba(207,230,239,.18)}
+.adv-top{position:relative;z-index:1;display:flex;align-items:center;gap:12px}
+.adv-txt{flex:1;min-width:0}
+.adv-q{margin:0;font-family:var(--serif);font-size:1.05rem;color:var(--adv-q)}
+.adv-h{margin:2px 0 10px;font-family:var(--serif);font-weight:500;font-size:clamp(1.9rem,8.4vw,2.5rem);line-height:1.05;color:var(--adv-acc)}
+.adv-tri{display:flex;width:84px;height:4px;border-radius:4px;overflow:hidden;margin-bottom:12px}
+.adv-tri i{flex:1}.adv-tri i:nth-child(1){background:#FF9933}.adv-tri i:nth-child(2){background:#f4f1ea;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.adv-tri i:nth-child(3){background:#138808}
+.adv-love{margin:0;font-size:.86rem;color:var(--adv-q);line-height:1.5}
+.adv-heart svg{width:16px;height:16px;fill:var(--adv-heart);vertical-align:-3px;animation:advBeat 1.6s ease-in-out infinite;transform-origin:center}
+.adv-mark{flex:none;width:112px;height:112px;overflow:visible}
+.adv-mark .m1{fill:none;stroke:var(--adv-line);stroke-width:1.4;stroke-dasharray:3 4}
+.adv-mark .m2{fill:none;stroke:var(--adv-line);stroke-width:1.2}
+.adv-mark text{font-family:var(--sans);font-size:9.6px;font-weight:700;letter-spacing:1.6px;fill:var(--adv-acc)}
+.adv-spin{transform-origin:60px 60px;animation:advSpin 22s linear infinite}
+.adv-hb{fill:var(--adv-heart);transform-origin:60px 62px;animation:advBeat 1.6s ease-in-out infinite}
+@keyframes advSpin{to{transform:rotate(360deg)}}
+@keyframes advBeat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1.04)}45%{transform:scale(1.12)}}
+.adv-sky{position:relative;z-index:1;display:block;width:calc(100% + 32px);margin:14px -16px 0;height:auto}
+.adv-sky path{fill:none;stroke:var(--adv-line);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+@media (prefers-reduced-motion: reduce){.adv-heart svg,.adv-hb,.adv-spin{animation:none}}
+body.mode-open .adv-foot{--adv-acc:#0f4c45;--adv-q:#5d7a74;--adv-line:#1f7a6f;--adv-bg:rgba(255,255,255,.5);border-color:rgba(31,122,111,.25)}
+body.mode-sealed .adv-foot{--adv-acc:#e6f6fc;--adv-q:#a9bcc4;--adv-line:#cfe6ef;--adv-bg:#1c1d21;--adv-ink:.12;border-color:rgba(207,230,239,.18)}
 body.mode-sealed .adv-foot::before{filter:invert(1)}
-body.mode-sealed .adv-flag{box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -2212,40 +2214,30 @@ body.mode-sealed .adv-flag{box-shadow:0 0 0 1px rgba(255,255,255,.25)}
     <div class="mode-pane" id="paneOpen" hidden><div id="openHome"></div></div>
     <div class="mode-pane" id="paneSealed" hidden><div id="sealedHome"></div></div>
 
-    <section class="adv-foot" aria-label="Made in India">
-      <div class="adv-txt">
-        <p class="adv-q">Where can your next adventure</p>
-        <h2 class="adv-h">take you ?</h2>
-        <p class="adv-love">Crafted with <span class="adv-heart" aria-label="love"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.6 2.6C12 6.2 13.5 5 15.6 5 19 5 21 8.4 19.6 11.7 17.5 16.4 12 21 12 21z"/></svg></span> in India</p>
-        <p class="adv-proud"><span class="adv-flag" aria-hidden="true"><i></i><i></i><i></i></span>Proud to be Indian</p>
+    <section class="adv-foot" aria-label="Made with love in India">
+      <div class="adv-top">
+        <div class="adv-txt">
+          <p class="adv-q">Every road in India</p>
+          <h2 class="adv-h">has a story.</h2>
+          <span class="adv-tri" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="adv-love">Go find yours. Made with <span class="adv-heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.6 2.6C12 6.2 13.5 5 15.6 5 19 5 21 8.4 19.6 11.7 17.5 16.4 12 21 12 21z"/></svg></span> in Bharat.</p>
+        </div>
+        <svg class="adv-mark" viewBox="0 0 120 120" aria-label="Proud to be Indian">
+          <defs><path id="advRing" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs>
+          <circle cx="60" cy="60" r="56" class="m1"/><circle cx="60" cy="60" r="31" class="m2"/>
+          <g class="adv-spin"><text><textPath href="#advRing" startOffset="0" textLength="266" lengthAdjust="spacing">PROUD TO BE INDIAN • MADE WITH LOVE • </textPath></text></g>
+          <g class="adv-hb"><path d="M60 77s-13-8-16.6-16.1C41 55.2 44.5 49 50.3 49c3.7 0 6.2 2.1 7.9 4.5 1.7-2.4 4.2-4.5 7.9-4.5 5.8 0 9.3 6.2 6.9 11.9C73 69 60 77 60 77z"/></g>
+        </svg>
       </div>
-      <svg class="adv-art" viewBox="0 0 240 190" aria-hidden="true">
-  <defs>
-    <linearGradient id="advTree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--adv-t1)"/><stop offset="1" stop-color="var(--adv-t2)"/></linearGradient>
-    <linearGradient id="advTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--adv-t2)"/><stop offset="1" stop-color="var(--adv-t3)"/></linearGradient>
-    <linearGradient id="advJacket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e07a1f"/></linearGradient>
-    <linearGradient id="advBag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e8b57"/><stop offset="1" stop-color="#1e6a40"/></linearGradient>
-  </defs>
-  <ellipse cx="150" cy="178" rx="86" ry="7" fill="rgba(0,0,0,.12)"/>
-  <rect x="183" y="92" width="13" height="86" rx="6" fill="url(#advTrunk)"/>
-  <path d="M189 8c22 0 30 18 30 34 0 8-2 13-2 18 9 8 15 20 15 33 0 25-19 41-43 41s-43-16-43-41c0-13 6-25 15-33 0-5-2-10-2-18 0-16 8-34 30-34z" fill="url(#advTree)"/>
-  <ellipse cx="172" cy="52" rx="9" ry="16" fill="rgba(255,255,255,.18)" transform="rotate(-20 172 52)"/>
-  <path class="adv-bird" d="M96 52c5-6 11-7 16-3l7-5-2 8c-3 5-11 6-17 3z" fill="var(--adv-t1)"/>
-  <path class="adv-bird b2" d="M112 30c4-5 10-6 14-2l6-4-2 7c-3 4-10 5-15 2z" fill="var(--adv-t2)"/>
-  <rect x="160" y="120" width="26" height="36" rx="9" fill="url(#advBag)"/>
-  <rect x="165" y="128" width="16" height="9" rx="3" fill="rgba(255,255,255,.25)"/>
-  <path d="M86 176c0-8 4-13 12-14l40-3 8 17z" fill="#2a2f3a"/>
-  <path d="M100 160l28-24 10 10-24 24z" fill="#353b48"/>
-  <rect x="80" y="168" width="22" height="10" rx="5" fill="#f4f1ea"/>
-  <rect x="96" y="150" width="18" height="9" rx="4.5" fill="#f4f1ea" transform="rotate(-38 105 154)"/>
-  <path d="M128 112c10-6 26-6 34 2 7 7 8 20 6 32l-6 26h-36l-6-28c-2-14-1-26 8-32z" fill="url(#advJacket)"/>
-  <path d="M130 124c-8 4-16 10-20 16l6 6c6-5 12-9 20-12z" fill="#e88a2a"/>
-  <rect x="98" y="118" width="20" height="26" rx="3" fill="#c0392b" transform="rotate(-22 108 131)"/>
-  <rect x="101" y="120" width="15" height="22" rx="2" fill="#fff6e6" transform="rotate(-22 108 131)"/>
-  <circle cx="112" cy="142" r="5" fill="#c98b5e"/>
-  <circle cx="148" cy="98" r="12" fill="#c98b5e"/>
-  <path d="M136 96c0-9 6-14 13-14s13 5 12 13c-5-3-11-4-17-2-3 1-6 2-8 3z" fill="#2b1d14"/>
-</svg>
+      <svg class="adv-sky" viewBox="0 0 400 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <path d="M0 60H400"/>
+        <path d="M14 60V30M84 60V30M12 30h4M82 30h4M24 60V42h8v-8c0-9 6-15 12-17 6 2 12 8 12 17v8h8v18M44 17v-5M36 60v-8a8 8 0 0 1 16 0v8"/>
+        <path d="M110 60V26h32v34M118 60V44a8 8 0 0 1 16 0v16M106 26h40M112 26v-5h28v5M120 21v-3h12v3"/>
+        <path d="M172 60V22M212 60V22M170 22l2-7 2 7M210 22l2-7 2 7M172 34h40M172 42h40M184 60v-10a8 8 0 0 1 16 0v10M184 34v-5h16v5"/>
+        <path d="M240 60l6-36h26l6 36M248 24l3-10h16l3 10M255 14V7h8v7M244 48h30M246 36h26M253 60v-6a6 6 0 0 1 12 0v6"/>
+        <path d="M300 60c0-15 10-23 20-27 10 4 20 12 20 27M308 60c0-10 5-17 12-21 7 4 12 11 12 21M320 33v-6"/>
+        <path d="M352 60V32h40v28M364 60V46a8 8 0 0 1 16 0v14M352 32l4-6h32l4 6M358 26v-7M386 26v-7M356 19h4M384 19h4"/>
+      </svg>
     </section>
 
     <div class="brand-lockup" aria-label="Envelora. Open the envelope, begin the journey.">
