@@ -4276,6 +4276,7 @@ const Planner = {
         if (!this.hasCab(n)) { $('#cf-err', body).textContent = 'Add at least the driver name or the vehicle.'; return; }
         if (n.driverPhone && !/^[+\d\s-]{8,15}$/.test(n.driverPhone)) { $('#cf-err', body).textContent = 'Driver phone looks invalid.'; return; }
         t.cab = n;
+        t.days.forEach(d => (d.items || []).forEach(x => { if (x.cabMode !== 'none' && (x.driver || x.vehicleNo) && this.CAB.every(k => (x[k] || '').trim().toLowerCase() === (n[k] || '').trim().toLowerCase())) x.cabMode = 'default'; }));
         if ($('#cf-all', body) && $('#cf-all', body).checked) t.days.forEach(d => (d.items || []).forEach(x => { if (!x.cabMode && !x.driver && !x.vehicleNo) x.cabMode = 'default'; }));
         const cnt = this.applyCab(); this.persist();
         UI.closeSheet(() => { this.renderTabsOnly(); UI.toast(`Trip driver saved${cnt ? ` · used in ${cnt} activit${cnt > 1 ? 'ies' : 'y'}` : ''}.`); });
@@ -4375,9 +4376,11 @@ const Planner = {
     // driver & vehicle: the trip default, a different one just for this activity, or none
     const CAB = this.CAB, hasDef = this.hasCab(t.cab);
     if (a.sameCab && !a.cabMode) a.cabMode = 'default';                       // from the earlier version
+    const sameAsDef = x => hasDef && CAB.every(k => (x[k] || '').trim().toLowerCase() === (t.cab[k] || '').trim().toLowerCase());
+    if (hasDef && (!a.cabMode || a.cabMode === 'own') && (a.driver || a.vehicleNo) && sameAsDef(a)) a.cabMode = 'default';
     if (!a.cabMode) a.cabMode = idx == null ? (hasDef ? 'default' : 'none') : (a.driver || a.vehicleNo || a.vehicleName ? 'own' : (hasDef ? 'none' : 'none'));
     if (a.cabMode === 'default' && !hasDef) a.cabMode = 'own';
-    const own = a.cabMode === 'own' ? a : {};
+    const own = a.cabMode === 'own' && !sameAsDef(a) ? a : {};   // 'Different' always starts blank, never with the trip driver
     const inp = (k, label, type = 'text', ph = '') => `<div class="field"><label class="f" for="af-${k}">${label}</label><input class="input" id="af-${k}" type="${type}" placeholder="${ph}" value="${Util.esc(a[k])}" /></div>`;
     UI.sheet(idx == null ? `Add activity · Day ${this.day + 1}` : 'Edit activity', `
       <form id="actForm" novalidate autocomplete="off">
@@ -4411,7 +4414,8 @@ const Planner = {
         <button class="btn gold block" type="submit">${idx == null ? 'Add to Day ' + (this.day + 1) : 'Save changes'}</button>
       </form>`, body => {
       let cm = a.cabMode;
-      $('.cab-seg', body).onclick = e => { const b = e.target.closest('[data-cm]'); if (!b || b.disabled) return; cm = b.dataset.cm; $$('.cab-seg [data-cm]', body).forEach(x => x.classList.toggle('on', x === b)); $('#af-cdef', body).hidden = cm !== 'default'; $('#af-cown', body).hidden = cm !== 'own'; };
+      $('.cab-seg', body).onclick = e => { const b = e.target.closest('[data-cm]'); if (!b || b.disabled) return; cm = b.dataset.cm; $$('.cab-seg [data-cm]', body).forEach(x => x.classList.toggle('on', x === b)); $('#af-cdef', body).hidden = cm !== 'default'; $('#af-cown', body).hidden = cm !== 'own';
+        if (cm === 'own' && hasDef && sameAsDef(Object.fromEntries(CAB.map(k => [k, $('#af-' + k, body).value])))) CAB.forEach(k => $('#af-' + k, body).value = ''); };
       const minDT = (t.start > Util.ymd(new Date()) ? t.start : Util.ymd(new Date())) + 'T00:00';
       ['#af-checkIn', '#af-checkOut'].forEach(id => $(id, body).min = minDT);
       $('#af-checkIn', body).addEventListener('change', e => { $('#af-checkOut', body).min = e.target.value || minDT; });
