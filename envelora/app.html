@@ -2340,6 +2340,14 @@ body.mode-sealed .sya-b a{color:#cfe9f3}
 body.mode-sealed .sya-msg.typing i{background:#cfe9f3}
 body.mode-sealed #siya .sya-send{background:#e9f5fa;color:#15181b;border-color:#e9f5fa}
 body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
+
+/* SIYA inside the planner */
+.pl-siya{flex:none;display:grid;place-items:center;width:44px;height:44px;border:none;background:none;padding:0;cursor:pointer}
+.pl-siya .spz{width:34px;height:34px}
+.f-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sya-write{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(212,178,106,.6);background:rgba(212,178,106,.12);color:var(--navy);border-radius:999px;padding:4px 12px 4px 5px;font:600 .76rem var(--sans);cursor:pointer;margin-bottom:6px}
+.sya-write .spz{width:22px;height:22px}
+.sya-write:disabled{opacity:.7;cursor:wait}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -2483,6 +2491,7 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
     <button class="icon-btn" data-nav-back aria-label="Back"></button>
     <div class="tt"><h2 id="plTitle">Plan your trip</h2><small id="plSub"></small></div>
     <span class="save-ind" id="saveInd"></span>
+    <button class="pl-siya" id="plSiya" type="button" aria-label="Ask SIYA"><span class="spz" aria-hidden="true"></span></button>
     <button class="icon-btn" id="plEdit" aria-label="Edit trip details" hidden></button>
   </div>
   <nav class="tabs" id="plTabs" hidden></nav>
@@ -4637,10 +4646,20 @@ const Planner = {
           ${inp('hotel', 'Hotel name', 'text', 'e.g. Casa Lisboa')}
           <div class="grid2">${inp('checkIn', 'Check-in', 'datetime-local')}${inp('checkOut', 'Check-out', 'datetime-local')}</div>
         </details>
-        <div class="field"><label class="f" for="af-notes">Notes about the place</label><textarea class="input" id="af-notes" placeholder="Entry fee, timings, what to carry…">${Util.esc(a.notes)}</textarea></div>
+        <div class="field"><div class="f-row"><label class="f" for="af-notes">Notes about the place</label><button type="button" class="sya-write" id="af-siya"><span class="spz" aria-hidden="true"></span><span class="sw-t">Write with SIYA</span></button></div><textarea class="input" id="af-notes" placeholder="Entry fee, timings, what to carry…">${Util.esc(a.notes)}</textarea></div>
         <div class="err-msg" id="af-err"></div>
         <button class="btn gold block" type="submit">${idx == null ? 'Add to Day ' + (this.day + 1) : 'Save changes'}</button>
       </form>`, body => {
+      $$('.spz', body).forEach(el => Siya.puzzle(el));
+      $('#af-siya', body).onclick = async e => {
+        const b = e.currentTarget, lab = $('.sw-t', b), title = $('#af-title', body).value.trim(), place = $('#af-place', body).value.trim(), from = $('#af-from', body).value.trim(), to = $('#af-to', body).value.trim();
+        if (!title && !place && !to) { $('#af-err', body).textContent = 'Add a title or place first, then SIYA can write about it.'; return; }
+        $('#af-err', body).textContent = ''; Siya.burst($('.spz', b)); b.disabled = true; lab.textContent = 'SIYA is writing…';
+        try {
+          const txt = await Siya.describe({ title, place, from, to, mode: $('#af-mode', body).value, time: $('#af-time', body).value, dest: t.destination });
+          const n = $('#af-notes', body); n.value = n.value.trim() ? n.value.trim() + '\n\n' + txt : txt;
+        } finally { b.disabled = false; lab.textContent = 'Write with SIYA'; }
+      };
       let cm = a.cabMode;
       $('.cab-seg', body).onclick = e => { const b = e.target.closest('[data-cm]'); if (!b || b.disabled) return; cm = b.dataset.cm; $$('.cab-seg [data-cm]', body).forEach(x => x.classList.toggle('on', x === b)); $('#af-cdef', body).hidden = cm !== 'default'; $('#af-cown', body).hidden = cm !== 'own';
         if (cm === 'own' && hasDef && sameAsDef(Object.fromEntries(CAB.map(k => [k, $('#af-' + k, body).value])))) CAB.forEach(k => $('#af-' + k, body).value = ''); };
@@ -4936,6 +4955,7 @@ const Planner = {
     };
   }
 };
+$('#plSiya').addEventListener('click', () => Siya.burst($('#plSiya .spz'), () => Siya.open()));
 $('#plEdit').addEventListener('click', () => { Planner.editingSetup = true; Planner.render(); });
 
 /* Expenses UI — used by the planner tab and the clan chat "Expenses" chip. */
@@ -9133,6 +9153,33 @@ const Siya = {
     if (!w && !g && !sights.length) return `I couldn't find <b>${esc(p)}</b>. Check the spelling, or try the nearest town.`;
     return `<b>${esc(w ? w.title : p)}</b>${state ? ` · ${esc(state)}` : ''}<br>${w ? esc(w.text) : g && g.tagline ? esc(g.tagline) : ''}
       <ul>${sights.length ? `<li><b>See:</b> ${esc(sights.join(', '))}</li>` : ''}${food.length ? `<li><b>Eat:</b> ${esc(food.join(', '))}</li>` : ''}<li>${this.seasonFor(p).replace(/^Best time for <b>.*?<\/b>: /, '<b>Best time:</b> ')}</li></ul>`;
+  },
+  /** a short, useful note for one activity: what it is + practical tips */
+  async describe({ title, place, from, to, mode, time, dest }) {
+    const all = (title + ' ' + place).toLowerCase(), out = [];
+    if ((from || to) && !place) {
+      out.push(`Travel ${from ? 'from ' + from + ' ' : ''}${to ? 'to ' + to : ''}${mode ? ' by ' + mode.toLowerCase() : ''}.`);
+      try { const a = await RouteMap.geocode(from || dest, ''), b = await RouteMap.geocode(to || dest, ''); const rd = a && b && await RouteMap.road([a, b]); if (rd) out.push(`About ${Math.round(rd.km)} km, roughly ${rd.min >= 60 ? Math.floor(rd.min / 60) + ' h ' + Math.round(rd.min % 60) + ' min' : Math.round(rd.min) + ' min'} by road.`); } catch (e) { }
+      out.push('Carry water and snacks, keep phones charged, and plan a tea break every 2–3 hours.');
+      return out.join(' ');
+    }
+    const w = await this.wiki(place && place.toLowerCase() !== String(dest).toLowerCase() ? place : title) || (title ? await this.wiki(title) : null);
+    if (w) out.push(w.text.split(/(?<=\.)\s/).slice(0, 2).join(' '));
+    const tip = [[/temple|mandir|church|mosque|masjid|gurudwara|dargah|monastery|shrine/, 'Dress modestly and remove footwear before entering. Mornings are calmer.'],
+      [/fort|palace|qila|mahal|museum|heritage|ruins|monument/, 'Go early to avoid crowds and heat. Wear comfortable shoes; a local guide brings the history alive.'],
+      [/waterfall|falls|trek|hike|peak|valley|pass/, 'Wear shoes with good grip, carry water, and stay away from slippery rocks.'],
+      [/beach|island|sea|coast/, 'Sunset is the best time. Carry sunscreen and follow lifeguard flags before swimming.'],
+      [/lake|dam|river|boat|ghat/, 'Lovely at sunrise or sunset. Check boating timings and wear a life jacket.'],
+      [/market|bazaar|shopping|mall/, 'Bargain politely at street stalls and keep some cash for small shops.'],
+      [/lunch|dinner|breakfast|cafe|restaurant|dhaba|food|eat/, `Try a local dish${dest ? ' of ' + dest : ''}. Busy places usually mean fresh food.`],
+      [/hotel|check.?in|stay|resort|homestay/, 'Keep your ID ready for check-in and confirm the booking a day before.'],
+      [/park|garden|zoo|sanctuary|wildlife|safari/, 'Best visited in the morning; carry binoculars for birds and animals.'],
+      [/view ?point|sunset|sunrise|minar|tower|hill|scenery|panoram/, 'Reach 30 minutes before sunrise or sunset for the best light and photos.']].find(([re]) => re.test(all));
+    if (tip) out.push(tip[1]);
+    if (time) { const h = +time.split(':')[0]; if (h >= 11 && h <= 15 && /fort|trek|beach|market|view|dam/.test(all)) out.push('It can be hot at this hour; carry a cap and water.'); }
+    if (!out.length) out.push(`${title || place}${dest ? ' in ' + dest : ''}. Check timings and entry fee before you go, and carry water and some cash.`);
+    else out.push('Check opening hours and entry fee before you go.');
+    return out.join(' ');
   },
   seasonFor(p) {
     const s = (p + ' ' + ((guideFor(p) || {}).state || '')).toLowerCase(), e = Util.esc(p);
