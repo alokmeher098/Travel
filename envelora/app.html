@@ -2315,6 +2315,31 @@ body.mode-sealed .siya-bar.stuck{box-shadow:0 10px 24px rgba(0,0,0,.45)}
 body.mode-open .pin-glass{background:linear-gradient(180deg,rgba(227,240,236,.72),rgba(227,240,236,.5))}
 body.mode-sealed .pin-glass{background:linear-gradient(180deg,rgba(26,27,30,.7),rgba(26,27,30,.45));border-bottom-color:rgba(255,255,255,.1);box-shadow:0 10px 26px rgba(0,0,0,.45)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pin-glass{background:rgba(245,239,227,.96)}body.mode-open .pin-glass{background:rgba(227,240,236,.96)}body.mode-sealed .pin-glass{background:rgba(26,27,30,.96)}}
+
+/* SIYA chat follows the page you are on (the chat itself is the same everywhere) */
+body.mode-open #siya{background:#E3F0EC}
+body.mode-open #siya .ov-head{background:rgba(227,240,236,.94);border-bottom-color:rgba(31,122,111,.28)}
+body.mode-open #siya .ov-head h2{color:#0f4c45}body.mode-open #siya .ov-head small{color:#2a7d72}
+body.mode-open .sya-msg.siya .sya-b{border-color:rgba(31,122,111,.3)}
+body.mode-open .sya-msg.me .sya-b,body.mode-open .sya-send,body.mode-open .sya-chips .chip.act{background:#0f4c45;color:#e3f0ec;border-color:#0f4c45}
+body.mode-open .sya-foot{background:rgba(227,240,236,.96);border-top-color:rgba(31,122,111,.25)}
+body.mode-open .sya-b a{color:#1f7a6f}
+body.mode-sealed #siya{background:#121214;color:#e7e2d7}
+body.mode-sealed #siya .ov-head{background:rgba(18,18,20,.94);border-bottom-color:rgba(207,230,239,.15)}
+body.mode-sealed #siya .ov-head h2{color:#f1e6cc}body.mode-sealed #siya .ov-head small{color:#a9bcc4}
+body.mode-sealed #siya .icon-btn,body.mode-sealed #siya .btn.ghost{background:#26262a;color:#f1e6cc;border-color:rgba(255,255,255,.14)}
+body.mode-sealed #syaVoice.on{background:#e9f5fa;color:#15181b}
+body.mode-sealed .sya-msg.siya .sya-b{background:#1f2024;border-color:rgba(207,230,239,.16);color:#e7e2d7}
+body.mode-sealed .sya-msg.siya .sya-b b{color:#f1e6cc}
+body.mode-sealed .sya-msg.me .sya-b{background:#e9f5fa;color:#15181b}
+body.mode-sealed .sya-foot{background:rgba(18,18,20,.96);border-top-color:rgba(255,255,255,.1)}
+body.mode-sealed .sya-chips .chip{background:#26262a;color:#e7e2d7;border-color:rgba(255,255,255,.14)}
+body.mode-sealed .sya-chips .chip.act,body.mode-sealed .sya-send{background:#e9f5fa;color:#15181b;border-color:#e9f5fa}
+body.mode-sealed .sya-form .input{background:#1f2024;color:#f1e6cc;border-color:rgba(255,255,255,.14)}
+body.mode-sealed .sya-b a{color:#cfe9f3}
+body.mode-sealed .sya-msg.typing i{background:#cfe9f3}
+body.mode-sealed #siya .sya-send{background:#e9f5fa;color:#15181b;border-color:#e9f5fa}
+body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 </style>
 </head>
 <body class="launch-mode lock">
