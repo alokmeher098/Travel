@@ -2396,6 +2396,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wv-del.armed{opacity:1;color:#ffb3a7}
 /* home Today card: no inner scroll box, so the page scrolls normally when you swipe on it */
 .home-today .today-b{max-height:none;overflow:visible;overscroll-behavior:auto}
+
+/* home Today card: compact; the arrow opens the full day */
+.home-today .ht-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+.home-today .ht-more>*{min-height:0}
+.home-today .ht-more{overflow:hidden}
+.home-today:not(.open) .ht-more{grid-template-rows:0fr}
+.home-today .ht-more{display:block;max-height:0;transition:max-height .35s ease}
+.home-today.open .ht-more{max-height:1400px}
+.ht-tog{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:9px;border:1px dashed rgba(180,143,69,.5);border-radius:12px;background:rgba(212,178,106,.08);font:600 .84rem var(--sans);color:var(--navy);cursor:pointer}
+.ht-tog svg.i{transition:transform .3s ease}
+.home-today.open .ht-tog svg.i{transform:rotate(180deg)}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -9587,7 +9598,8 @@ const Home = {
     const html = `<div class="section-t"><h2>Today</h2><span class="hint">${live.length > 1 ? live.length + ' trips on' : 'Your trip is on'}</span></div>` + live.map(t => {
       const info = Chat.todayInfo(t), nx = info.next, c = t.clanId && Clans.get(t.clanId);
       const me = Auth.user && Trips.travellerFor(t, Auth.user.id);
-      return `<div class="today-card home-today" data-ht="${t.id}"><div class="today-in">
+      const open = (this.todayOpenIds || {})[t.id];
+      return `<div class="today-card home-today${open ? ' open' : ''}" data-ht="${t.id}"><div class="today-in">
         <div class="today-h">${icon('sun', 'sm')}<b>${Util.esc(t.destination)}</b><small>${Util.esc(info.label)}</small></div>
         <div class="today-b">
           ${nx ? `<div class="nx-box"><div class="lbl">Next up · ${nx.time ? Util.fmtSpan(nx) : 'today'}</div>
@@ -9598,14 +9610,25 @@ const Home = {
               <div><span>Driver</span><br/>${Util.esc(nx.driver || '—')}${nx.driverPhone ? ` · <a href="tel:${Util.esc(nx.driverPhone)}">${Util.esc(nx.driverPhone)}</a>` : ''}</div></div>` : ''}
             <div class="row" style="margin-top:8px"><button class="btn soft sm" data-hrem="${info.idx}|${nx.id}">${icon('bell', 'sm')}Remind me</button></div>
           </div>` : `<p class="hint" style="margin:6px 0">${info.items.length ? 'All of today\'s plans are done. Rest well! 🌙' : 'No activities planned for today yet.'}</p>`}
+          <div class="ht-more">
           ${info.items.map(a => `<div class="tl ${a === nx ? 'nx' : ''} ${info.isToday && a.time && (a.timeEnd || a.time) < info.nowT && a !== nx ? 'past' : ''}"><span class="t">${Util.fmtSpan(a)}</span><span><b>${Util.esc(a.title)}</b>${a.place ? '<br/><span class="hint">' + Util.esc(a.place) + '</span>' : ''}</span></div>`).join('')}
           ${me ? `<div class="exp-status">${ExpensesUI.myStatus(t, me.id)}</div>` : ''}
           <div class="row" style="margin-top:10px">${c && Auth.user && Clans.member(c, Auth.user.id) ? `<button class="btn sm" data-hchat="${c.id}">${icon('users', 'sm')}Clan chat</button>` : ''}<button class="btn ghost sm" data-hplan="${t.id}"${t.clanId ? ` data-tclan="${t.clanId}"` : ''} data-trip="${t.id}">${icon('book', 'sm')}Full plan</button></div>
+          </div>
+          <button class="ht-tog" type="button" data-htog="${t.id}" aria-expanded="${open ? 'true' : 'false'}"><span>${open ? 'Show less' : `See full day plan${info.items.length ? ' · ' + info.items.length + ' plan' + (info.items.length > 1 ? 's' : '') : ''}`}</span>${icon('down', 'sm')}</button>
         </div></div></div>`;
     }).join('');
     if (html === this._todayHtml) return;
     this._todayHtml = html; host.innerHTML = html;
     host.onclick = e => {
+      const tg = e.target.closest('[data-htog]');
+      if (tg) {
+        const id = tg.dataset.htog, card = tg.closest('.home-today'), on = !card.classList.contains('open');
+        this.todayOpenIds = Object.assign(this.todayOpenIds || {}, { [id]: on }); card.classList.toggle('open', on);
+        tg.setAttribute('aria-expanded', String(on)); const n = card.querySelectorAll('.ht-more .tl').length;
+        tg.querySelector('span').textContent = on ? 'Show less' : `See full day plan${n ? ' · ' + n + ' plan' + (n > 1 ? 's' : '') : ''}`;
+        this._todayHtml = ''; return;
+      }
       const r = e.target.closest('[data-hrem]'), ch = e.target.closest('[data-hchat]'), pl = e.target.closest('[data-hplan]');
       if (r) { const t = live.find(x => x.id === r.closest('[data-ht]').dataset.ht), [i, id] = r.dataset.hrem.split('|'); Alerts.remindActivity(t, +i, id); }
       else if (ch) Chat.open(ch.dataset.hchat);
