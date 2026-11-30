@@ -2379,6 +2379,18 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 /* full-screen SIYA: drops in from the top and goes back up (no sideways slide) */
 #siya:not(.sya-pop){transform:translateY(-36px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,visibility .3s}
 #siya:not(.sya-pop).open{transform:none;opacity:1}
+
+/* same layout on every phone: time on the left, weather on the right (narrow phones just get smaller text) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.now-card .clock{flex:1 1 0}
+.now-card .wx{flex:1 1 0;border-left:1px solid rgba(212,178,106,.3);padding-left:12px;border-top:0;padding-top:0;gap:8px}
+.now-card .clock b{font-size:clamp(1.05rem,5.6vw,1.6rem)}
+.now-card .clock span{font-size:clamp(.7rem,3.2vw,.88rem)}
+.now-card .wx .t{font-size:clamp(1.3rem,6.8vw,1.9rem)}
+.now-card .wx .d{font-size:clamp(.68rem,3.1vw,.85rem)}
+.now-card .wx .ic svg,.now-card .wx .ic{max-width:clamp(30px,9vw,44px)}
+.now-card .wx-grid{font-size:clamp(.62rem,2.9vw,.74rem)}
+.now-card .wx-grid b{font-size:clamp(.78rem,3.6vw,.92rem)}
 </style>
 </head>
 <body class="launch-mode lock">
