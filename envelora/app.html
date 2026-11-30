@@ -4392,7 +4392,7 @@ const Planner = {
         ${inp('place', 'Place / location', 'text', 'e.g. Mahanadi View Point, Sambalpur')}
         <p class="f-note">Where this activity happens: the spot you visit, eat or stay at. Not the trip destination.</p>
         <div class="grid2">${inp('from', 'Departure', 'text', 'From')}${inp('to', 'Arrival', 'text', 'To')}</div>
-        <p class="f-note">Only for travel: where you start and where you reach (e.g. Sambalpur → Raipur). Leave empty for sightseeing.</p>
+        <p class="f-note">Only for travel: where you start and where you reach. Leave empty for sightseeing.</p>
         <details class="grp" ${a.pickup || a.cabMode !== 'none' ? 'open' : ''}><summary>${icon('car', 'sm')}Cab, driver & vehicle</summary>
           <div class="cab-seg" role="radiogroup" aria-label="Driver for this activity">
             <button type="button" data-cm="default" ${hasDef ? '' : 'disabled'} class="${a.cabMode === 'default' ? 'on' : ''}">Trip driver</button>
