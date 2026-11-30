@@ -2367,6 +2367,18 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 #siya.sya-pop{height:min(74dvh,620px)}
 .sya-body{overscroll-behavior:contain;scroll-padding-bottom:12px}
 .sya-scrim{transition:opacity .28s ease}
+
+/* SIYA: stop button + place card */
+.sya-send.stop{background:#c0392b !important;color:#fff !important}
+.sya-stop{display:block;width:12px;height:12px;border-radius:2px;background:currentColor}
+.sya-stopped{color:var(--muted);font-style:italic}
+.sya-img{display:block;width:calc(100% + 26px);max-height:170px;object-fit:cover;margin:-10px -13px 10px;border-radius:15px 15px 0 0}
+.sya-msg.siya .sya-b:has(.sya-img){padding-top:10px}
+.sya-pt{font-family:var(--serif);font-size:1.05rem}
+
+/* full-screen SIYA: rises in and sinks away straight (no sideways slide) */
+#siya:not(.sya-pop){transform:translateY(28px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,visibility .3s}
+#siya:not(.sya-pop).open{transform:none;opacity:1}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -6635,6 +6647,14 @@ const Stories = {
     el.hidden = false; if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
     el.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; el.hidden = true; if (a.dataset.a !== 'x') this.openFor(hit.title, a.dataset.a === 'listen'); };
   },
+  /** open the Place story of any place (used by SIYA) */
+  async openPlace(title) {
+    if (!this.c) this.c = { trip: { destination: title } };
+    if (!Nav.has('story')) UI.openOverlay('story', () => this.stopSpeech());
+    $('#syTitle').textContent = 'Place stories'; $('#sySub').textContent = title;
+    if (!$('#syList')) this.home();
+    await this.story(title);
+  },
   async openFor(title, listen) {
     const c = (Nav.has('story') && this.c) || (Chat.clan && Chat.clan()) || (Auth.user && Clans.listFor(Auth.user.id)[0]); if (!c) return;
     if (!Nav.has('story')) { this.c = c; UI.openOverlay('story', () => this.stopSpeech()); }
@@ -9155,10 +9175,13 @@ const Siya = {
     mm = raw.match(/\b(?:tell me about|what is|whats|who is|about|kya hai|ke baare mein|info on|information about)\s+(.+?)\??$/i);
     const topic = mm ? mm[1].replace(/\b(place|city|town|trip)\b/gi, '').trim() : place;
     if (topic) {
-      const pl = place || topic; learnPlace(pl); this.save(m);
-      return R(await this.card(pl, topic), [{ label: `Plan ${pl}`, act: this.act(() => this.go(() => Planner.open({ fresh: true, dest: pl }))) }, `Weather in ${pl}`, `Budget for ${pl} 3 days 2 people`]);
+      const pl = place || topic, cd = await this.card(pl, topic);
+      if (cd) { learnPlace(pl); this.save(m); return R(cd, this.placeChips(pl)); }
+      return R(`I couldn't find <b>${esc(pl)}</b>. Check the spelling, or try the nearest town.`);
     }
-    if (place) { learnPlace(place); this.save(m); return R(await this.card(place), [`Places to visit in ${place}`, `Weather in ${place}`]); }
+    // any other short message may just be a place name ("Konark", "Hampi ruins"): look it up
+    const guess = place || (q.trim().split(' ').length <= 4 ? raw.trim().replace(/[?.!]+$/, '') : '');
+    if (guess) { const cd = await this.card(guess); if (cd) { learnPlace(guess); this.save(m); return R(cd, this.placeChips(guess)); } }
     return R("I'm still learning, so I didn't get that. Try asking about places, food, weather, distance, budget or your trip plan.", this.suggest(m));
   },
 
@@ -9166,40 +9189,22 @@ const Siya = {
   async card(p, topic) {
     const esc = Util.esc, g = guideFor(p), city = g && !g.auto, hit = PLACES.find(x => x.v.toLowerCase() === String(p).toLowerCase());
     const state = city ? g.state : g && g.auto ? (g.state === 'India' ? '' : g.state) : hit && hit.meta !== 'State' && hit.meta !== 'Guide available' ? hit.meta : '';
-    const [w, near] = await Promise.all([this.wiki(topic || p), Nearby.find(p).catch(() => [])]);
+    const [w, near] = await Promise.all([this.wikiFull(topic || p), Nearby.find(p).catch(() => [])]);
     const food = (g && g.food || []).slice(0, 3).map(x => x[0]);
     const own = city ? g.attractions.slice(0, 3).map(x => x[0]) : [];
     const sights = own.concat((near || []).map(x => x.n).filter(n => !own.includes(n))).slice(0, 6);
-    if (!w && !g && !sights.length) return `I couldn't find <b>${esc(p)}</b>. Check the spelling, or try the nearest town.`;
-    return `<b>${esc(w ? w.title : p)}</b>${state ? ` · ${esc(state)}` : ''}<br>${w ? esc(w.text) : g && g.tagline ? esc(g.tagline) : ''}
+    if (!w && !g && !sights.length) return null;
+    const title = w ? w.title : p;
+    this._story = w ? w.title : null;
+    return `${w && w.img ? `<img class="sya-img" src="${Util.url(w.img)}" alt="${esc(title)}" loading="lazy" onerror="this.remove()">` : ''}<b class="sya-pt">${esc(title)}</b>${state ? ` · ${esc(state)}` : w && w.desc ? ` · ${esc(w.desc)}` : ''}<br>${w ? esc(w.text) : g && g.tagline ? esc(g.tagline) : ''}
       <ul>${sights.length ? `<li><b>See:</b> ${esc(sights.join(', '))}</li>` : ''}${food.length ? `<li><b>Eat:</b> ${esc(food.join(', '))}</li>` : ''}<li>${this.seasonFor(p).replace(/^Best time for <b>.*?<\/b>: /, '<b>Best time:</b> ')}</li></ul>`;
   },
-  /** a short, useful note for one activity: what it is + practical tips */
-  async describe({ title, place, from, to, mode, time, dest }) {
-    const all = (title + ' ' + place).toLowerCase(), out = [];
-    if ((from || to) && !place) {
-      out.push(`Travel ${from ? 'from ' + from + ' ' : ''}${to ? 'to ' + to : ''}${mode ? ' by ' + mode.toLowerCase() : ''}.`);
-      try { const a = await RouteMap.geocode(from || dest, ''), b = await RouteMap.geocode(to || dest, ''); const rd = a && b && await RouteMap.road([a, b]); if (rd) out.push(`About ${Math.round(rd.km)} km, roughly ${rd.min >= 60 ? Math.floor(rd.min / 60) + ' h ' + Math.round(rd.min % 60) + ' min' : Math.round(rd.min) + ' min'} by road.`); } catch (e) { }
-      out.push('Carry water and snacks, keep phones charged, and plan a tea break every 2–3 hours.');
-      return out.join(' ');
-    }
-    const w = await this.wiki(place && place.toLowerCase() !== String(dest).toLowerCase() ? place : title) || (title ? await this.wiki(title) : null);
-    if (w) out.push(w.text.split(/(?<=\.)\s/).slice(0, 2).join(' '));
-    const tip = [[/temple|mandir|church|mosque|masjid|gurudwara|dargah|monastery|shrine/, 'Dress modestly and remove footwear before entering. Mornings are calmer.'],
-      [/fort|palace|qila|mahal|museum|heritage|ruins|monument/, 'Go early to avoid crowds and heat. Wear comfortable shoes; a local guide brings the history alive.'],
-      [/waterfall|falls|trek|hike|peak|valley|pass/, 'Wear shoes with good grip, carry water, and stay away from slippery rocks.'],
-      [/beach|island|sea|coast/, 'Sunset is the best time. Carry sunscreen and follow lifeguard flags before swimming.'],
-      [/lake|dam|river|boat|ghat/, 'Lovely at sunrise or sunset. Check boating timings and wear a life jacket.'],
-      [/market|bazaar|shopping|mall/, 'Bargain politely at street stalls and keep some cash for small shops.'],
-      [/lunch|dinner|breakfast|cafe|restaurant|dhaba|food|eat/, `Try a local dish${dest ? ' of ' + dest : ''}. Busy places usually mean fresh food.`],
-      [/hotel|check.?in|stay|resort|homestay/, 'Keep your ID ready for check-in and confirm the booking a day before.'],
-      [/park|garden|zoo|sanctuary|wildlife|safari/, 'Best visited in the morning; carry binoculars for birds and animals.'],
-      [/view ?point|sunset|sunrise|minar|tower|hill|scenery|panoram/, 'Reach 30 minutes before sunrise or sunset for the best light and photos.']].find(([re]) => re.test(all));
-    if (tip) out.push(tip[1]);
-    if (time) { const h = +time.split(':')[0]; if (h >= 11 && h <= 15 && /fort|trek|beach|market|view|dam/.test(all)) out.push('It can be hot at this hour; carry a cap and water.'); }
-    if (!out.length) out.push(`${title || place}${dest ? ' in ' + dest : ''}. Check timings and entry fee before you go, and carry water and some cash.`);
-    else out.push('Check opening hours and entry fee before you go.');
-    return out.join(' ');
+  /** chips under a place card: the full Place story (history, photos, read aloud) + more */
+  placeChips(pl) {
+    const out = [];
+    if (this._story) { const t = this._story; out.push({ label: 'Read the place story', act: this.act(() => Stories.openPlace(t)) }); }
+    out.push({ label: `Plan ${pl}`, act: this.act(() => this.go(() => Planner.open({ fresh: true, dest: pl }))) }, `Places to visit in ${pl}`, `Weather in ${pl}`);
+    return out;
   },
   seasonFor(p) {
     const s = (p + ' ' + ((guideFor(p) || {}).state || '')).toLowerCase(), e = Util.esc(p);
@@ -9210,6 +9215,13 @@ const Siya = {
     if (/kerala|munnar|alleppey|coorg|ooty|karnataka/.test(s)) return `Best time for <b>${e}</b>: <b>September to March</b>. Monsoon (June–August) is lush and green, good for Ayurveda, but rainy.`;
     if (/meghalaya|shillong|assam|arunachal/.test(s)) return `Best time for <b>${e}</b>: <b>October to April</b>. Monsoon brings very heavy rain.`;
     return `Best time for <b>${e}</b>: usually <b>October to March</b>, when it is cool and dry. Summer (April–June) can be hot; monsoon is July–September.`;
+  },
+  async wikiFull(topic) {
+    try {
+      const j = await Nearby.getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(topic).trim().replace(/\s+/g, '_')), {}, 8000);
+      if (!j || j.type === 'disambiguation' || !j.extract) return null;
+      return { title: j.title, text: j.extract.split(/(?<=\.)\s/).slice(0, 3).join(' '), img: j.thumbnail && j.thumbnail.source, desc: j.description || '', geo: !!j.coordinates };
+    } catch (e) { return null; }
   },
   async wiki(topic) {
     try {
@@ -9236,7 +9248,8 @@ const Siya = {
     const ov = $('#siya'), scrim = $('#syaScrim');
     ov.classList.toggle('sya-pop', !!opts.popup);
     if (opts.popup) { scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add('on')); }
-    UI.openOverlay('siya', () => { ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; const ft = $('#siya .sya-foot'); if (ft) ft.style.paddingBottom = ''; scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
+    this.closing = false;
+    UI.openOverlay('siya', () => { this.closing = true; const inp = $('#syaIn'); if (inp) inp.blur(); scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; const ft = $('#siya .sya-foot'); if (ft) ft.style.paddingBottom = ''; } this.closing = false; }, 360); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
     if (!opts.popup) setTimeout(() => this.burst($('#siya .sya-logo')), 380);
     const m = this.mem(), log = $('#syaLog');
     $('#syaVoice').classList.toggle('on', !!m.voice);
@@ -9269,9 +9282,24 @@ const Siya = {
     this.add('me', Util.esc(text), []);
     const typing = document.createElement('div'); typing.className = 'sya-msg siya typing'; typing.innerHTML = `<span class="sya-av"></span><div class="sya-b"><i></i><i></i><i></i></div>`;
     $('#syaLog').appendChild(typing); this.toEnd(true);
+    const job = this.job = (this.job || 0) + 1; this.thinking(true);
     let r; try { r = await Promise.all([this.reply(text), new Promise(z => setTimeout(z, 450))]).then(x => x[0]); } catch (e) { r = { html: 'Sorry, something went wrong. Please try again.', chips: [] }; }
-    typing.remove(); this.add('siya', r.html, r.chips); this.busy = false;
+    if (job !== this.job) return;                                   // stopped by the user: drop this answer
+    typing.remove(); this.thinking(false); this.add('siya', r.html, r.chips); this.busy = false;
     if (this.mem().voice) this.speak(r.html);
+  },
+  /** the send button turns into a stop button while SIYA is thinking */
+  thinking(on) {
+    const b = $('#syaSend'); if (!b) return;
+    b.classList.toggle('stop', on); b.innerHTML = on ? '<span class="sya-stop" aria-hidden="true"></span>' : icon('send');
+    b.setAttribute('aria-label', on ? 'Stop SIYA' : 'Send'); b.type = on ? 'button' : 'submit';
+  },
+  stop() {
+    if (!this.busy) return;
+    this.job++; this.busy = false; this.thinking(false);
+    const t = $('#syaLog .sya-msg.typing'); if (t) t.remove();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    this.add('siya', '<span class="sya-stopped">Stopped. Ask me something else whenever you like.</span>', this.suggest(this.mem()));
   },
   speak(html) {
     if (!('speechSynthesis' in window)) return;
@@ -9374,8 +9402,8 @@ const Siya = {
     // keep the chat (and the box you type in) above the phone keyboard, even where the page doesn't shrink for it
     const fitKb = () => {
       const ov = $('#siya'), vv = window.visualViewport, foot = $('#siya .sya-foot'); if (!ov || !vv || !foot) return;
+      if (!ov.classList.contains('open') || this.closing) return;   // closing: leave the layout alone so it doesn't jump
       ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; foot.style.paddingBottom = '';
-      if (!ov.classList.contains('open')) return;
       // how much of SIYA's screen is hidden under the keyboard (measured, so it works in every browser)
       const visBottom = vv.offsetTop + vv.height, hidden = Math.ceil(ov.getBoundingClientRect().bottom - visBottom);
       if (hidden > 4) {
@@ -9386,7 +9414,8 @@ const Siya = {
     };
     this.fitKb = fitKb;
     if (window.visualViewport) { visualViewport.addEventListener('resize', fitKb); visualViewport.addEventListener('scroll', fitKb); }
-    $('#syaForm').onsubmit = e => { e.preventDefault(); this.send($('#syaIn').value); };
+    $('#syaForm').onsubmit = e => { e.preventDefault(); if (this.busy) return this.stop(); this.send($('#syaIn').value); };
+    $('#syaSend').addEventListener('click', e => { if (this.busy) { e.preventDefault(); this.stop(); } });
     $('#syaMic').onclick = () => this.listen();
     $('#syaVoice').onclick = () => { const m = this.mem(); m.voice = !m.voice; this.save(m); $('#syaVoice').classList.toggle('on', m.voice); UI.toast(m.voice ? 'SIYA will read her replies aloud.' : 'Voice replies off.'); if (!m.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
     $('#syaClear').onclick = e => UI.armed(e.currentTarget, () => { const m = this.mem(); m.msgs = []; this.save(m); $('#syaLog').innerHTML = ''; this.add('siya', `Chat cleared. ${this.hello(m)} How can I help?`, this.suggest(m)); }, 'Tap again');
