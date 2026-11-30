@@ -2143,6 +2143,8 @@ body.mode-sealed .adv-foot::before{filter:invert(1)}
 .same-cab input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold-d);flex:none}
 .same-cab b{display:block;font-size:.9rem;color:var(--navy)}
 .same-cab small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}
+
+.tm .tm-to{display:block;margin-top:3px;font-size:.66rem;font-weight:600;color:var(--muted);white-space:nowrap}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -2461,6 +2463,7 @@ const Util = {
   addDays(s, n) { const d = Util.parseYmd(s); d.setDate(d.getDate() + n); return Util.ymd(d); },
   daysBetween(a, b) { return Math.round((Util.parseYmd(b) - Util.parseYmd(a)) / 864e5); },
   fmtDate(s, o = { day: 'numeric', month: 'short' }) { return s ? Util.parseYmd(s).toLocaleDateString('en-IN', o) : ''; },
+  fmtSpan(a) { return a && a.time ? Util.fmtTime(a.time) + (a.timeEnd ? ' – ' + Util.fmtTime(a.timeEnd) : '') : '—'; },
   fmtTime(t) { if (!t) return '—'; const [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return ((h % 12) || 12) + ':' + Util.pad(m) + ' ' + ap; },
   fmtClock(ts) { return new Date(ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); },
   fmtDT(ts) { return new Date(ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); },
@@ -4246,7 +4249,7 @@ const Planner = {
       if (a === 'remind') Alerts.remindActivity(t, this.day, items[i].id);
     };
   },
-  blankAct(o = {}) { return Object.assign({ id: Util.uid('act'), time: '', title: '', place: '', from: '', to: '', mode: '', pickup: '', cabTime: '', driver: '', driverPhone: '', vehicleNo: '', vehicleName: '', vehicleType: '', vehicleColor: '', notes: '', nightHalt: '', hotel: '', checkIn: '', checkOut: '' }, o); },
+  blankAct(o = {}) { return Object.assign({ id: Util.uid('act'), time: '', title: '', place: '', from: '', to: '', mode: '', timeEnd: '', pickup: '', cabTime: '', driver: '', driverPhone: '', vehicleNo: '', vehicleName: '', vehicleType: '', vehicleColor: '', notes: '', nightHalt: '', hotel: '', checkIn: '', checkOut: '' }, o); },
   actCard(a, i, n, ed) {
     const tags = [];
     if (a.mode) tags.push(icon('car', 'sm') + Util.esc(a.mode));
@@ -4257,7 +4260,7 @@ const Planner = {
     if (a.nightHalt) tags.push(icon('bed', 'sm') + 'Night halt: ' + Util.esc(a.nightHalt));
     if (a.hotel || a.checkIn) tags.push(icon('bed', 'sm') + Util.esc(a.hotel || 'Hotel') + (a.checkIn ? ' · in ' + Util.fmtDT(a.checkIn) : '') + (a.checkOut ? ' · out ' + Util.fmtDT(a.checkOut) : ''));
     return `<div class="act">
-      <div class="tm">${a.time ? Util.fmtTime(a.time).replace(' ', '<br/>') : '—'}</div>
+      <div class="tm">${a.time ? Util.fmtTime(a.time).replace(' ', '<br/>') + (a.timeEnd ? `<small class="tm-to">to ${Util.fmtTime(a.timeEnd)}</small>` : '') : '—'}</div>
       <h4>${Util.esc(a.title)}</h4>
       ${a.place ? `<div class="pl">${icon('pin', 'sm')}${Util.esc(a.place)}</div>` : ''}
       ${tags.length ? `<div class="tags">${tags.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
@@ -4272,14 +4275,15 @@ const Planner = {
   },
   activityForm(idx) {
     const t = this.trip, d = t.days[this.day];
-    const a = idx == null ? this.blankAct() : Util.clone(d.items[idx]);
+    const a = idx == null ? this.blankAct() : this.blankAct(Util.clone(d.items[idx]));   // older activities get the newer fields too
     // one driver for the whole trip: new activities start with the saved driver & vehicle
     const CAB = ['driver', 'driverPhone', 'vehicleNo', 'vehicleName', 'vehicleType', 'vehicleColor'];
     if (idx == null && t.cab && t.cab.driver) { CAB.forEach(k => a[k] = t.cab[k] || ''); a.sameCab = true; }
     const inp = (k, label, type = 'text', ph = '') => `<div class="field"><label class="f" for="af-${k}">${label}</label><input class="input" id="af-${k}" type="${type}" placeholder="${ph}" value="${Util.esc(a[k])}" /></div>`;
     UI.sheet(idx == null ? `Add activity · Day ${this.day + 1}` : 'Edit activity', `
       <form id="actForm" novalidate autocomplete="off">
-        <div class="grid2">${inp('time', 'Time', 'time')}<div class="field"><label class="f" for="af-mode">Travel mode</label><select class="input" id="af-mode"><option value="">—</option>${TRAVEL_MODES.map(m => `<option ${a.mode === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div></div>
+        <div class="grid2">${inp('time', 'From time', 'time')}${inp('timeEnd', 'To time', 'time')}</div>
+        <div class="field"><label class="f" for="af-mode">Travel mode</label><select class="input" id="af-mode"><option value="">—</option>${TRAVEL_MODES.map(m => `<option ${a.mode === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div></div>
         ${inp('title', 'Activity title *', 'text', 'e.g. Sunset at Fort Aguada')}
         ${inp('place', 'Place / location', 'text', 'e.g. Candolim, North Goa')}
         <div class="grid2">${inp('from', 'Departure', 'text', 'From')}${inp('to', 'Arrival', 'text', 'To')}</div>
@@ -4307,6 +4311,8 @@ const Planner = {
         Object.keys(a).forEach(k => { const el = $('#af-' + k, body); if (el) a[k] = el.value.trim(); });
         if (!a.title) { $('#af-err', body).textContent = 'Please add an activity title.'; $('#af-title', body).classList.add('err'); return; }
         if (a.driverPhone && !/^[+\d\s-]{8,15}$/.test(a.driverPhone)) { $('#af-err', body).textContent = 'Driver phone looks invalid.'; return; }
+        if (a.timeEnd && !a.time) { $('#af-err', body).textContent = 'Add the start time too.'; return; }
+        if (a.time && a.timeEnd && a.timeEnd <= a.time) { $('#af-err', body).textContent = 'The "to" time must be after the "from" time.'; return; }
         if (a.checkIn && a.checkOut && a.checkOut < a.checkIn) { $('#af-err', body).textContent = 'Check-out must be after check-in.'; return; }
         a.sameCab = $('#af-same', body).checked;
         if (a.sameCab && !a.driver && !a.vehicleNo) { $('#af-err', body).textContent = 'Add the driver name or vehicle number to use it for the whole trip.'; return; }
@@ -5063,7 +5069,7 @@ const Chat = {
     const isToday = t.days[idx].date === today;
     const items = t.days[idx].items.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
     const nowT = Util.pad(new Date().getHours()) + ':' + Util.pad(new Date().getMinutes());
-    let next = isToday ? items.find(a => (a.time || '23:59') >= nowT) : items[0];
+    let next = isToday ? items.find(a => (a.timeEnd || a.time || '23:59') >= nowT) : items[0];
     return { idx, label, items, next, isToday, nowT };
   },
   renderToday() {
@@ -5072,9 +5078,9 @@ const Chat = {
     const nx = info.next;
     el.className = 'today-card' + (this.todayOpen ? '' : ' collapsed');
     const th = `<div class="today-in">
-      <button class="today-h" id="todayToggle">${icon('sun', 'sm')}<b>Today</b><small>${!this.todayOpen && nx ? `Next ${Util.fmtTime(nx.time)} · ${Util.esc(nx.title)}` : Util.esc(info.label)}</small><i class="today-car">${this.todayOpen ? '▴' : '▾'}</i></button>
+      <button class="today-h" id="todayToggle">${icon('sun', 'sm')}<b>Today</b><small>${!this.todayOpen && nx ? `Next ${Util.fmtSpan(nx)} · ${Util.esc(nx.title)}` : Util.esc(info.label)}</small><i class="today-car">${this.todayOpen ? '▴' : '▾'}</i></button>
       <div class="today-b">
-        ${nx ? `<div class="nx-box"><div class="lbl">Next up · ${Util.fmtTime(nx.time)}</div>
+        ${nx ? `<div class="nx-box"><div class="lbl">Next up · ${Util.fmtSpan(nx)}</div>
           <b style="font-family:var(--serif);font-size:1.05rem">${Util.esc(nx.title)}</b>
           ${nx.place ? `<div class="hint">${icon('pin', 'sm')} ${Util.esc(nx.place)}</div>` : ''}
           <div class="nx-grid">
@@ -5085,7 +5091,7 @@ const Chat = {
           </div>
           <div class="row" style="margin-top:8px"><button class="btn soft sm" id="tdRemind">${icon('bell', 'sm')}Remind me</button><button class="btn soft sm" id="tdAlert">${icon('users', 'sm')}Alert the clan</button></div>
         </div>` : `<p class="hint" style="margin:6px 0">${info.items.length ? 'All of today\'s plans are done. Rest well! 🌙' : 'No activities planned for this day yet.'}</p>`}
-        ${info.items.map(a => `<div class="tl ${a === nx ? 'nx' : ''} ${info.isToday && a.time && a.time < info.nowT && a !== nx ? 'past' : ''}"><span class="t">${a.time ? Util.fmtTime(a.time) : '—'}</span><span><b>${Util.esc(a.title)}</b>${a.place ? '<br/><span class="hint">' + Util.esc(a.place) + '</span>' : ''}</span></div>`).join('')}
+        ${info.items.map(a => `<div class="tl ${a === nx ? 'nx' : ''} ${info.isToday && a.time && (a.timeEnd || a.time) < info.nowT && a !== nx ? 'past' : ''}"><span class="t">${Util.fmtSpan(a)}</span><span><b>${Util.esc(a.title)}</b>${a.place ? '<br/><span class="hint">' + Util.esc(a.place) + '</span>' : ''}</span></div>`).join('')}
         <div class="exp-status">${me ? ExpensesUI.myStatus(t, me.id) : '<span>Expenses</span><b>—</b>'}</div>
       </div></div>`;
     if (th !== this._todayHtml) { this._todayHtml = th; el.innerHTML = th; }
@@ -8452,7 +8458,7 @@ const Home = {
       return `<div class="today-card home-today" data-ht="${t.id}"><div class="today-in">
         <div class="today-h">${icon('sun', 'sm')}<b>${Util.esc(t.destination)}</b><small>${Util.esc(info.label)}</small></div>
         <div class="today-b">
-          ${nx ? `<div class="nx-box"><div class="lbl">Next up · ${nx.time ? Util.fmtTime(nx.time) : 'today'}</div>
+          ${nx ? `<div class="nx-box"><div class="lbl">Next up · ${nx.time ? Util.fmtSpan(nx) : 'today'}</div>
             <b style="font-family:var(--serif);font-size:1.05rem">${Util.esc(nx.title)}</b>
             ${nx.place ? `<div class="hint">${icon('pin', 'sm')} ${Util.esc(nx.place)}</div>` : ''}
             ${nx.pickup || nx.driver || nx.vehicleNo ? `<div class="nx-grid">
@@ -8460,7 +8466,7 @@ const Home = {
               <div><span>Driver</span><br/>${Util.esc(nx.driver || '—')}${nx.driverPhone ? ` · <a href="tel:${Util.esc(nx.driverPhone)}">${Util.esc(nx.driverPhone)}</a>` : ''}</div></div>` : ''}
             <div class="row" style="margin-top:8px"><button class="btn soft sm" data-hrem="${info.idx}|${nx.id}">${icon('bell', 'sm')}Remind me</button></div>
           </div>` : `<p class="hint" style="margin:6px 0">${info.items.length ? 'All of today\'s plans are done. Rest well! 🌙' : 'No activities planned for today yet.'}</p>`}
-          ${info.items.map(a => `<div class="tl ${a === nx ? 'nx' : ''} ${info.isToday && a.time && a.time < info.nowT && a !== nx ? 'past' : ''}"><span class="t">${a.time ? Util.fmtTime(a.time) : '—'}</span><span><b>${Util.esc(a.title)}</b>${a.place ? '<br/><span class="hint">' + Util.esc(a.place) + '</span>' : ''}</span></div>`).join('')}
+          ${info.items.map(a => `<div class="tl ${a === nx ? 'nx' : ''} ${info.isToday && a.time && (a.timeEnd || a.time) < info.nowT && a !== nx ? 'past' : ''}"><span class="t">${Util.fmtSpan(a)}</span><span><b>${Util.esc(a.title)}</b>${a.place ? '<br/><span class="hint">' + Util.esc(a.place) + '</span>' : ''}</span></div>`).join('')}
           ${me ? `<div class="exp-status">${ExpensesUI.myStatus(t, me.id)}</div>` : ''}
           <div class="row" style="margin-top:10px">${c && Auth.user && Clans.member(c, Auth.user.id) ? `<button class="btn sm" data-hchat="${c.id}">${icon('users', 'sm')}Clan chat</button>` : ''}<button class="btn ghost sm" data-hplan="${t.id}"${t.clanId ? ` data-tclan="${t.clanId}"` : ''} data-trip="${t.id}">${icon('book', 'sm')}Full plan</button></div>
         </div></div></div>`;
@@ -8481,14 +8487,14 @@ const Home = {
     const day = (d, i) => {
       const items = d.items.slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
       const isT = d.date === today, past = d.date < today;
-      const done = a => past || (isT && a.time && a.time < nowT);
+      const done = a => past || (isT && a.time && (a.timeEnd || a.time) < nowT);
       const nx = isT ? items.find(a => !done(a)) : null, nDone = items.filter(done).length;
       const pct = items.length ? Math.round(nDone / items.length * 100) : (past ? 100 : 0);
       return `<section class="fp-day${isT ? ' on' : ''}${past ? ' past' : ''}"${isT ? ' id="fpToday"' : ''}>
         <h3>Day ${i + 1} in ${Util.esc(t.destination)}${isT ? ' <span class="fp-tag">Today</span>' : ''}</h3>
         <div class="fp-sub"><span>Day ${i + 1} of ${n} · ${Util.fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span>${items.length && (isT || past) ? `<b>${nDone} of ${items.length} done</b>` : `<b>${items.length} plan${items.length === 1 ? '' : 's'}</b>`}</div>
         <div class="fp-bar"><i style="width:${pct}%"></i></div>
-        ${items.length ? items.map(a => `<div class="fp-it${done(a) ? ' done' : ''}${a === nx ? ' nx' : ''}"><span class="t">${a.time ? Util.fmtTime(a.time) : '—'}</span><span><b>${done(a) ? '✓ ' : ''}${Util.esc(a.title)}</b>${a.place ? `<small>${icon('pin', 'sm')} ${Util.esc(a.place)}</small>` : ''}${a === nx && (a.driver || a.vehicleNo || a.pickup) ? `<small class="fp-cab">🚕 ${Util.esc([a.pickup && 'Pickup: ' + a.pickup, a.driver, a.vehicleNo].filter(Boolean).join(' · '))}</small>` : ''}</span></div>`).join('') : '<p class="hint" style="margin:8px 0 0">Nothing planned for this day yet.</p>'}
+        ${items.length ? items.map(a => `<div class="fp-it${done(a) ? ' done' : ''}${a === nx ? ' nx' : ''}"><span class="t">${Util.fmtSpan(a)}</span><span><b>${done(a) ? '✓ ' : ''}${Util.esc(a.title)}</b>${a.place ? `<small>${icon('pin', 'sm')} ${Util.esc(a.place)}</small>` : ''}${a === nx && (a.driver || a.vehicleNo || a.pickup) ? `<small class="fp-cab">🚕 ${Util.esc([a.pickup && 'Pickup: ' + a.pickup, a.driver, a.vehicleNo].filter(Boolean).join(' · '))}</small>` : ''}</span></div>`).join('') : '<p class="hint" style="margin:8px 0 0">Nothing planned for this day yet.</p>'}
       </section>`;
     };
     UI.sheet('Trip to ' + t.destination, `<div class="fp">${t.days.map(day).join('')}</div>`, () => { const e = $('#fpToday'); e && e.scrollIntoView({ block: 'start' }); });
