@@ -9236,7 +9236,7 @@ const Siya = {
     const ov = $('#siya'), scrim = $('#syaScrim');
     ov.classList.toggle('sya-pop', !!opts.popup);
     if (opts.popup) { scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add('on')); }
-    UI.openOverlay('siya', () => { scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
+    UI.openOverlay('siya', () => { ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
     if (!opts.popup) setTimeout(() => this.burst($('#siya .sya-logo')), 380);
     const m = this.mem(), log = $('#syaLog');
     $('#syaVoice').classList.toggle('on', !!m.voice);
@@ -9369,8 +9369,19 @@ const Siya = {
       }, 3000);
     }
     $('#syaMic').innerHTML = icon('mic'); $('#siyaBar .sb-search') && ($('#siyaBar .sb-search').innerHTML = icon('search')); $('#syaSend').innerHTML = icon('send'); $('#syaVoice').innerHTML = icon('volume');
-    $('#syaIn').addEventListener('focus', () => setTimeout(() => this.toEnd(false), 300));
-    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if ($('#siya').classList.contains('open')) this.toEnd(false); });
+    $('#syaIn').addEventListener('focus', () => { [100, 300, 600].forEach(t => setTimeout(() => { this.fitKb && this.fitKb(); this.toEnd(false); }, t)); });
+    $('#syaIn').addEventListener('blur', () => setTimeout(() => this.fitKb && this.fitKb(), 200));
+    // keep the chat (and the box you type in) above the phone keyboard, even where the page doesn't shrink for it
+    const fitKb = () => {
+      const ov = $('#siya'), vv = window.visualViewport; if (!ov || !vv) return;
+      if (!ov.classList.contains('open')) { ov.style.height = ''; ov.style.top = ''; return; }
+      const kb = innerHeight - vv.height > 80;                 // keyboard is showing
+      if (ov.classList.contains('sya-pop')) { ov.style.top = vv.offsetTop + 'px'; ov.style.height = kb ? vv.height + 'px' : ''; }
+      else { ov.style.top = vv.offsetTop + 'px'; ov.style.height = vv.height + 'px'; ov.style.bottom = 'auto'; }
+      this.toEnd(false);
+    };
+    this.fitKb = fitKb;
+    if (window.visualViewport) { visualViewport.addEventListener('resize', fitKb); visualViewport.addEventListener('scroll', fitKb); }
     $('#syaForm').onsubmit = e => { e.preventDefault(); this.send($('#syaIn').value); };
     $('#syaMic').onclick = () => this.listen();
     $('#syaVoice').onclick = () => { const m = this.mem(); m.voice = !m.voice; this.save(m); $('#syaVoice').classList.toggle('on', m.voice); UI.toast(m.voice ? 'SIYA will read her replies aloud.' : 'Voice replies off.'); if (!m.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
