@@ -9236,7 +9236,7 @@ const Siya = {
     const ov = $('#siya'), scrim = $('#syaScrim');
     ov.classList.toggle('sya-pop', !!opts.popup);
     if (opts.popup) { scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add('on')); }
-    UI.openOverlay('siya', () => { ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
+    UI.openOverlay('siya', () => { ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; const ft = $('#siya .sya-foot'); if (ft) ft.style.paddingBottom = ''; scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
     if (!opts.popup) setTimeout(() => this.burst($('#siya .sya-logo')), 380);
     const m = this.mem(), log = $('#syaLog');
     $('#syaVoice').classList.toggle('on', !!m.voice);
@@ -9369,15 +9369,19 @@ const Siya = {
       }, 3000);
     }
     $('#syaMic').innerHTML = icon('mic'); $('#siyaBar .sb-search') && ($('#siyaBar .sb-search').innerHTML = icon('search')); $('#syaSend').innerHTML = icon('send'); $('#syaVoice').innerHTML = icon('volume');
-    $('#syaIn').addEventListener('focus', () => { [100, 300, 600].forEach(t => setTimeout(() => { this.fitKb && this.fitKb(); this.toEnd(false); }, t)); });
+    $('#syaIn').addEventListener('focus', () => { [80, 250, 500, 800, 1200].forEach(t => setTimeout(() => { this.fitKb && this.fitKb(); this.toEnd(false); }, t)); });
     $('#syaIn').addEventListener('blur', () => setTimeout(() => this.fitKb && this.fitKb(), 200));
     // keep the chat (and the box you type in) above the phone keyboard, even where the page doesn't shrink for it
     const fitKb = () => {
-      const ov = $('#siya'), vv = window.visualViewport; if (!ov || !vv) return;
-      if (!ov.classList.contains('open')) { ov.style.height = ''; ov.style.top = ''; return; }
-      const kb = innerHeight - vv.height > 80;                 // keyboard is showing
-      if (ov.classList.contains('sya-pop')) { ov.style.top = vv.offsetTop + 'px'; ov.style.height = kb ? vv.height + 'px' : ''; }
-      else { ov.style.top = vv.offsetTop + 'px'; ov.style.height = vv.height + 'px'; ov.style.bottom = 'auto'; }
+      const ov = $('#siya'), vv = window.visualViewport, foot = $('#siya .sya-foot'); if (!ov || !vv || !foot) return;
+      ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; foot.style.paddingBottom = '';
+      if (!ov.classList.contains('open')) return;
+      // how much of SIYA's screen is hidden under the keyboard (measured, so it works in every browser)
+      const visBottom = vv.offsetTop + vv.height, hidden = Math.ceil(ov.getBoundingClientRect().bottom - visBottom);
+      if (hidden > 4) {
+        if (ov.classList.contains('sya-pop')) ov.style.height = Math.max(240, ov.getBoundingClientRect().height - hidden - 8) + 'px';
+        else foot.style.paddingBottom = (hidden + 12) + 'px';
+      }
       this.toEnd(false);
     };
     this.fitKb = fitKb;
