@@ -9206,6 +9206,33 @@ const Siya = {
     out.push({ label: `Plan ${pl}`, act: this.act(() => this.go(() => Planner.open({ fresh: true, dest: pl }))) }, `Places to visit in ${pl}`, `Weather in ${pl}`);
     return out;
   },
+  /** a short, useful note for one activity: what it is + practical tips */
+  async describe({ title, place, from, to, mode, time, dest }) {
+    const all = (title + ' ' + place).toLowerCase(), out = [];
+    if ((from || to) && !place) {
+      out.push(`Travel ${from ? 'from ' + from + ' ' : ''}${to ? 'to ' + to : ''}${mode ? ' by ' + mode.toLowerCase() : ''}.`);
+      try { const a = await RouteMap.geocode(from || dest, ''), b = await RouteMap.geocode(to || dest, ''); const rd = a && b && await RouteMap.road([a, b]); if (rd) out.push(`About ${Math.round(rd.km)} km, roughly ${rd.min >= 60 ? Math.floor(rd.min / 60) + ' h ' + Math.round(rd.min % 60) + ' min' : Math.round(rd.min) + ' min'} by road.`); } catch (e) { }
+      out.push('Carry water and snacks, keep phones charged, and plan a tea break every 2–3 hours.');
+      return out.join(' ');
+    }
+    const w = await this.wiki(place && place.toLowerCase() !== String(dest).toLowerCase() ? place : title) || (title ? await this.wiki(title) : null);
+    if (w) out.push(w.text.split(/(?<=\.)\s/).slice(0, 2).join(' '));
+    const tip = [[/temple|mandir|church|mosque|masjid|gurudwara|dargah|monastery|shrine/, 'Dress modestly and remove footwear before entering. Mornings are calmer.'],
+      [/fort|palace|qila|mahal|museum|heritage|ruins|monument/, 'Go early to avoid crowds and heat. Wear comfortable shoes; a local guide brings the history alive.'],
+      [/waterfall|falls|trek|hike|peak|valley|pass/, 'Wear shoes with good grip, carry water, and stay away from slippery rocks.'],
+      [/beach|island|sea|coast/, 'Sunset is the best time. Carry sunscreen and follow lifeguard flags before swimming.'],
+      [/lake|dam|river|boat|ghat/, 'Lovely at sunrise or sunset. Check boating timings and wear a life jacket.'],
+      [/market|bazaar|shopping|mall/, 'Bargain politely at street stalls and keep some cash for small shops.'],
+      [/lunch|dinner|breakfast|cafe|restaurant|dhaba|food|eat/, `Try a local dish${dest ? ' of ' + dest : ''}. Busy places usually mean fresh food.`],
+      [/hotel|check.?in|stay|resort|homestay/, 'Keep your ID ready for check-in and confirm the booking a day before.'],
+      [/park|garden|zoo|sanctuary|wildlife|safari/, 'Best visited in the morning; carry binoculars for birds and animals.'],
+      [/view ?point|sunset|sunrise|minar|tower|hill|scenery|panoram/, 'Reach 30 minutes before sunrise or sunset for the best light and photos.']].find(([re]) => re.test(all));
+    if (tip) out.push(tip[1]);
+    if (time) { const h = +time.split(':')[0]; if (h >= 11 && h <= 15 && /fort|trek|beach|market|view|dam/.test(all)) out.push('It can be hot at this hour; carry a cap and water.'); }
+    if (!out.length) out.push(`${title || place}${dest ? ' in ' + dest : ''}. Check timings and entry fee before you go, and carry water and some cash.`);
+    else out.push('Check opening hours and entry fee before you go.');
+    return out.join(' ');
+  },
   seasonFor(p) {
     const s = (p + ' ' + ((guideFor(p) || {}).state || '')).toLowerCase(), e = Util.esc(p);
     if (/leh|ladakh|spiti/.test(s)) return `Best time for <b>${e}</b>: <b>May to September</b>. Roads open in summer; winter is extremely cold and many passes close.`;
