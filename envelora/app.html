@@ -2348,6 +2348,17 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 .sya-write{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(212,178,106,.6);background:rgba(212,178,106,.12);color:var(--navy);border-radius:999px;padding:4px 12px 4px 5px;font:600 .76rem var(--sans);cursor:pointer;margin-bottom:6px}
 .sya-write .spz{width:22px;height:22px}
 .sya-write:disabled{opacity:.7;cursor:wait}
+
+/* SIYA as a drop-down panel (inside the planner) */
+#siya.sya-pop{bottom:auto;height:min(74vh,620px);border-radius:0 0 24px 24px;transform:translateY(-105%);box-shadow:0 24px 60px rgba(13,27,42,.35);overflow:hidden}
+#siya.sya-pop.open{transform:none}
+#siya.sya-pop .sya-foot{border-radius:0 0 24px 24px}
+#siya.sya-pop::after{content:'';position:absolute;left:50%;bottom:6px;width:44px;height:4px;margin-left:-22px;border-radius:4px;background:rgba(13,27,42,.18)}
+.sya-scrim{position:fixed;inset:0;z-index:58;background:rgba(13,27,42,.42);opacity:0;transition:opacity .3s ease}
+.sya-scrim.on{opacity:1}
+.sya-scrim[hidden]{display:none}
+#siya.sya-pop{z-index:59 !important}
+#syaScrim svg{display:none}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -2468,6 +2479,7 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 <!-- =====================================================================
      OVERLAY: TRIP PLANNER
      ===================================================================== -->
+<div class="sya-scrim" id="syaScrim" data-nav-back hidden></div>
 <section class="overlay" id="siya" aria-label="SIYA travel assistant">
   <div class="ov-head sya-head">
     <button class="icon-btn" data-nav-back aria-label="Back"></button>
@@ -4955,7 +4967,7 @@ const Planner = {
     };
   }
 };
-$('#plSiya').addEventListener('click', () => Siya.burst($('#plSiya .spz'), () => Siya.open()));
+$('#plSiya').addEventListener('click', () => Siya.burst($('#plSiya .spz'), () => Siya.open({ popup: true })));
 $('#plEdit').addEventListener('click', () => { Planner.editingSetup = true; Planner.render(); });
 
 /* Expenses UI — used by the planner tab and the clan chat "Expenses" chip. */
@@ -9211,8 +9223,12 @@ const Siya = {
   go(fn) { Nav.back(() => setTimeout(fn, 120)); },
 
   /* ---------- chat screen ---------- */
-  open() {
-    UI.openOverlay('siya');
+  /** opts.popup: drop down from the top like a notification (used inside the planner, not on the home pages) */
+  open(opts = {}) {
+    const ov = $('#siya'), scrim = $('#syaScrim');
+    ov.classList.toggle('sya-pop', !!opts.popup);
+    if (opts.popup) { scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add('on')); }
+    UI.openOverlay('siya', () => { scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
     this.burst($('#siya .sya-logo'));
     const m = this.mem(), log = $('#syaLog');
     $('#syaVoice').classList.toggle('on', !!m.voice);
