@@ -2341,7 +2341,7 @@ body.mode-sealed .siya-bar::before{background:linear-gradient(90deg,#cfe6ef,#fff
     </div>
     <div class="siya-bar" id="siyaBar" role="button" tabindex="0" aria-label="Ask SIYA: know about places, search destinations, plan trips and more">
       <span class="sb-search" aria-hidden="true"></span>
-      <span class="sb-ph"><span id="siyaBarPh">Know about places, search destinations, plan trips &amp; more</span></span>
+      <span class="sb-ph"><span id="siyaBarPh">Know about places, search destinations, plan trips &amp; more with SIYA</span></span>
       <span class="spz" id="siyaBarPz" aria-hidden="true"></span>
     </div>
     <section class="now-card" id="nowCard" aria-label="Today's date, time and weather"></section>
@@ -9234,7 +9234,7 @@ const Siya = {
     if (bar) {
       bar.onclick = () => this.burst($('#siyaBarPz'), () => this.open());
       bar.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bar.click(); } };
-      const tips = ['Know about places, search destinations, plan trips & more', 'Know about Hampi', 'Search destination: Manali', 'Plan a trip to Goa', 'Places to visit in Jaipur', 'Weather in Shimla this week', 'Distance from Delhi to Jaipur', 'Famous food in Amritsar', 'Budget for Udaipur, 3 days', 'Best time to visit Kerala', "What's my plan today?"];
+      const tips = ['Know about places, search destinations, plan trips & more', 'Know about Hampi', 'Search destination: Manali', 'Plan a trip to Goa', 'Find places to visit in Jaipur', 'Check weather in Shimla', 'Find distance from Delhi to Jaipur', 'Discover famous food in Amritsar', 'Plan a budget for Udaipur', 'Find the best time to visit Kerala', "Check today's plan"].map(x => x + ' with SIYA');
       let ti = 0; clearInterval(this._ph);
       // the hint scrolls up every 3 seconds, like a ticker
       this._ph = setInterval(() => {
