@@ -2300,6 +2300,12 @@ body.mode-sealed .siya-bar::before{background:linear-gradient(90deg,#cfe6ef,#fff
 .sya-av{background:var(--spz-img) center/contain no-repeat;border-radius:4px}
 .sya-logo{background:none;box-shadow:none;border-radius:0;width:38px;height:38px}
 .siya-bar .sb-ph{display:flex;align-items:center;min-height:2.75em}
+
+/* SIYA bar sticks under the top bar while scrolling */
+.mode-switch{position:relative;top:auto}
+.siya-bar{position:sticky;top:calc(var(--topbar-h,62px) + 8px);z-index:16;transition:box-shadow .25s ease,transform .25s ease}
+.siya-bar.stuck{box-shadow:0 0 0 12px var(--paper),0 -24px 0 12px var(--paper),0 16px 28px 6px rgba(13,27,42,.16)}
+body.mode-sealed .siya-bar.stuck{box-shadow:0 0 0 12px #121214,0 -24px 0 12px #121214,0 16px 28px 6px rgba(0,0,0,.5)}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -9233,6 +9239,9 @@ const Siya = {
     const bar = $('#siyaBar');
     if (bar) {
       bar.onclick = () => this.burst($('#siyaBarPz'), () => this.open());
+      // the bar stays at the top while you scroll (the switch scrolls away under it)
+      const stuck = () => { const tb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 62; bar.classList.toggle('stuck', scrollY > 4 && bar.getBoundingClientRect().top <= tb + 9); };
+      addEventListener('scroll', stuck, { passive: true }); stuck();
       bar.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bar.click(); } };
       const tips = ['Know about places, search destinations, plan trips & more', 'Know about Hampi', 'Search destination: Manali', 'Plan a trip to Goa', 'Find places to visit in Jaipur', 'Check weather in Shimla', 'Find distance from Delhi to Jaipur', 'Discover famous food in Amritsar', 'Plan a budget for Udaipur', 'Find the best time to visit Kerala', "Check today's plan"].map(x => x + ' with SIYA');
       let ti = 0; clearInterval(this._ph);
