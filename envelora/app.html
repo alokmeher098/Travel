@@ -2270,12 +2270,15 @@ body.mode-sealed .siya-fab .sf-ic{background:linear-gradient(135deg,#ffffff,#9fc
 .sya-send{background:var(--navy);color:var(--gold-l)}
 #syaMic.on{background:#c0392b;color:#fff;animation:sfPulse 1.4s ease-out infinite}
 
-/* ===== SIYA puzzle-stamp mark ===== */
-.spz{position:relative;display:inline-grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:.6px;width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 4px rgba(13,27,42,.25))}
-.spz i{display:block;background:var(--spz-img) no-repeat;background-size:400% 400%;background-position:calc(var(--x) * 33.333%) calc(var(--y) * 33.333%);border-radius:1.5px;
-  box-shadow:inset 0 0 0 .4px rgba(255,255,255,.35);transition:transform .2s}
-.spz.boom i{animation:pzBurst .8s cubic-bezier(.2,.8,.25,1) var(--dl) both}
-@keyframes pzBurst{0%{transform:none;opacity:1}40%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.85);opacity:.9}55%{transform:translate(calc(var(--dx) * 1.05),calc(var(--dy) * 1.05)) rotate(var(--rot)) scale(.85)}100%{transform:none;opacity:1}}
+/* ===== SIYA jigsaw-stamp mark ===== */
+.spz{position:relative;display:inline-block;width:38px;height:38px;flex:none;filter:drop-shadow(0 2px 4px rgba(13,27,42,.25))}
+.spz .pzs{display:block;width:100%;height:100%;overflow:visible}
+.spz .pz{transform-box:view-box;transform-origin:30px 30px}
+.spz .pz{visibility:hidden}.spz.boom .pz{visibility:visible}   /* together: one whole stamp, so no lines between pieces */
+.spz.boom .pz-base{opacity:0}
+.spz.boom .pz{animation:pzBurst .88s cubic-bezier(.2,.8,.25,1) var(--dl) both}
+.spz.boom .pz use{filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.35))}
+@keyframes pzBurst{0%{transform:none}38%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.92)}52%{transform:translate(calc(var(--dx) * 1.06),calc(var(--dy) * 1.06)) rotate(var(--rot)) scale(.92)}100%{transform:none}}
 /* search bar, like a travel app's AI search */
 .siya-bar{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 10px 10px 16px;border-radius:18px;cursor:pointer;background:#fff;
   box-shadow:0 8px 22px rgba(13,27,42,.10);isolation:isolate}
@@ -8945,12 +8948,28 @@ const Siya = {
     }
     if (/\b(forget everything|forget me|clear memory|delete my data)\b/.test(q)) { Store.del ? Store.del(this.KEY) : Store.set(this.KEY, null); return R('Done. I have forgotten everything about you on this phone.'); }
 
-    // small talk
-    if (/^ (hi|hello|hey|namaste|namaskar|hii+|hlo|good (morning|evening|afternoon)) /.test(q) || q.trim() === 'siya') return R(`${this.hello(m)} What can I help you with?`, this.suggest(m));
+    // small talk (typos and stretched words like "hyy", "heyyy", "hiii" count too)
+    const sq = q.replace(/([a-z])\1+/g, '$1');                     // "heyyy" → "hey", "hiii" → "hi"
+    const GREET = /^ (hi|hy|hey|hai|hay|helo|hlo|hel|halo|hola|yo|sup|wasup|whats up|namaste|namaskar|namaskaram|vanakam|sat sri akal|ram ram|jai shri ram|jai hind|salam|asalam alaikum|god (morning|afternoon|evening|night)|gm|gn|morning|evening|siya|hi siya|hey siya|helo siya)( siya| there| dear| ji| yar| bro)? $/;
+    if (GREET.test(sq)) {
+      if (/ (god night|gn) $/.test(sq)) return R(`Good night${m.name ? ', ' + esc(m.name.split(' ')[0]) : ''}! Sleep well, and dream of your next trip.`);
+      return R(`${this.hello(m)} ${m.msgs.length > 4 ? 'Good to see you again.' : "I'm SIYA, your travel buddy."} What can I help you with?`, this.suggest(m));
+    }
+    // "hi, weather in goa" → answer the question part
+    const lead = sq.match(/^ (hi|hy|hey|hai|helo|hlo|namaste|siya|hey siya|hi siya)\b/);
+    if (lead && q.trim().split(' ').length > 2) return this.reply(raw.replace(/^\s*(hi+|hy+|he+y+|hai|hel+o+|hlo+|namaste|siya)[\s,!.]*(siya[\s,!.]*)?/i, '') || raw);
+    if (/^ (ok|okay|k|kk|fine|cool|nice|great|good|wow|awesome|super|hmm|hm|accha|acha|thik hai|theek hai|alright|sure|yes|ya|yeah|haan|ha) $/.test(sq)) return R(['Great!', 'Alright!', 'Sounds good!'][Math.floor(Math.random() * 3)] + ' Anything else I can help with?', this.suggest(m));
+    if (/^ (no|nope|nahi|na|nothing|no thanks) $/.test(sq)) return R('Okay! I am right here whenever you need me.');
+    if (/\b(who (made|created|built) you|your (creator|maker)|kisne banaya)\b/.test(q)) return R('I was made by the <b>Envelora</b> team to help Indian travellers plan better trips.');
+    if (/\b(are you (a )?(robot|bot|human|ai|real)|tum kaun ho|aap kaun ho|who r u)\b/.test(q)) return R("I'm SIYA, Envelora's travel assistant. I'm not a human, but I know a lot about travelling in India!", this.suggest(m));
+    if (/\b(joke|make me laugh|funny)\b/.test(q)) return R(['Why did the traveller bring a ladder to the hill station? To reach new heights!', 'My favourite exercise? Running late for a train.', 'I told my suitcase there will be no vacation this year. Now I am dealing with emotional baggage.'][Math.floor(Math.random() * 3)]);
+    if (/\b(sorry|my bad|maaf)\b/.test(q)) return R('No problem at all! How can I help?');
+    if (/\b(love you|you are (great|good|awesome|best|smart)|good job|well done)\b/.test(q)) return R('Aww, thank you! You are a great traveller yourself.');
+    if (/\b(bored|boring)\b/.test(q)) return R('Bored? Let me suggest a quick getaway!', ['Suggest a weekend trip', 'Surprise me']);
     if (/\b(who are you|your name|what can you do|help|kya kar sakti)\b/.test(q)) return R(`I'm <b>SIYA</b>, your Envelora travel buddy. I can:<ul><li>Suggest places, food and shopping for any place in India</li><li>Tell the weather, best season and a rough budget</li><li>Find the distance between two places</li><li>Show today's plan, next activity, driver, packing and expenses of your trip</li><li>Open the planner, route map, open trips or sealed trips</li></ul>Ask me in simple words, English or Hinglish.`, this.suggest(m));
     if (/\b(thank|thanks|thx|dhanyavad|shukriya)\b/.test(q)) return R(`Happy to help${m.name ? ', ' + esc(m.name.split(' ')[0]) : ''}! Have a lovely trip.`);
     if (/^ (bye|goodbye|see you|tata) /.test(q)) return R('Bye! Tap me anytime you need travel help.');
-    if (/\b(how are you|kaise ho|kaisi ho)\b/.test(q)) return R("I'm great and ready to travel! Where shall we go?", this.suggest(m));
+    if (/\b(how are you|how r u|how ru|kaise ho|kaisi ho|kya hal|kya haal|whats up|wassup)\b/.test(q)) return R("I'm great and ready to travel! Where shall we go?", this.suggest(m));
 
     // safety
     if (/\b(emergency|police|ambulance|helpline|sos|madad|help number)\b/.test(q)) return R(`Save these numbers (work all over India):<ul><li><b>112</b> All emergencies</li><li><b>100</b> Police · <b>108</b> Ambulance · <b>101</b> Fire</li><li><b>1091</b> Women helpline · <b>1363</b> Tourist helpline</li></ul>Share your live location with your clan from the clan chat.`);
@@ -9156,30 +9175,54 @@ const Siya = {
     r.start();
   },
   /** SIYA's mark: an Envelora stamp with the V in the middle, cut into tiny puzzle pieces */
-  stampSVG() {
+  /** the stamp drawing (Envelora V in the middle); p = id prefix so it can sit in several SVGs */
+  stampInner(p) {
     const holes = []; for (let i = 3; i < 60; i += 6) holes.push(`<circle cx="${i}" cy="0" r="2.1"/><circle cx="${i}" cy="60" r="2.1"/><circle cx="0" cy="${i}" r="2.1"/><circle cx="60" cy="${i}" r="2.1"/>`);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><defs><mask id="h"><rect width="60" height="60" fill="#fff"/><g fill="#000">${holes.join('')}</g></mask><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/><stop offset="1" stop-color="#b48f45"/></linearGradient><radialGradient id="b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#22405f"/><stop offset="1" stop-color="#0D1B2A"/></radialGradient></defs>`
-      + `<rect width="60" height="60" fill="#F5EBD3" mask="url(#h)"/><rect x="5.5" y="5.5" width="49" height="49" rx="2" fill="url(#b)"/><rect x="8" y="8" width="44" height="44" rx="1" fill="none" stroke="url(#g)" stroke-width=".9" stroke-dasharray="2 1.4"/>`
-      + `<g transform="translate(17.9 12.5) scale(.55)" fill="none" stroke="url(#g)" stroke-linecap="round"><path d="M4 6 L22 42" stroke-width="2.6"/><path d="M40 4 L22 42" stroke-width="4"/><circle cx="22" cy="45.5" r="3.4" fill="url(#g)" stroke="none"/></g>`
-      + `<text x="30" y="49.6" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" letter-spacing="1.6" fill="#e9d29c">SIYA</text></svg>`;
+    return `<defs><mask id="${p}h"><rect width="60" height="60" fill="#fff"/><g fill="#000">${holes.join('')}</g></mask><linearGradient id="${p}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/><stop offset="1" stop-color="#b48f45"/></linearGradient><radialGradient id="${p}b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#22405f"/><stop offset="1" stop-color="#0D1B2A"/></radialGradient></defs>`
+      + `<rect width="60" height="60" fill="#F5EBD3" mask="url(#${p}h)"/><rect x="5.5" y="5.5" width="49" height="49" rx="2" fill="url(#${p}b)"/><rect x="8" y="8" width="44" height="44" rx="1" fill="none" stroke="url(#${p}g)" stroke-width=".9" stroke-dasharray="2 1.4"/>`
+      + `<g transform="translate(17.9 12.5) scale(.55)" fill="none" stroke="url(#${p}g)" stroke-linecap="round"><path d="M4 6 L22 42" stroke-width="2.6"/><path d="M40 4 L22 42" stroke-width="4"/><circle cx="22" cy="45.5" r="3.4" fill="url(#${p}g)" stroke="none"/></g>`
+      + `<text x="30" y="49.6" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" letter-spacing="1.6" fill="#e9d29c">SIYA</text>`;
   },
-  N: 4,
-  /** fill an element with N×N puzzle pieces of the stamp */
+  stampSVG() { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">${this.stampInner('s')}</svg>`; },
+  /** 3×3 jigsaw pieces with knobs; neighbours share the exact same curve, so they lock together */
+  jigsaw() {
+    if (this._jig) return this._jig;
+    const n = 3, S = 60 / n, sign = () => (Math.random() < .5 ? -1 : 1);
+    const h = Array.from({ length: n - 1 }, () => Array.from({ length: n }, sign)), v = Array.from({ length: n }, () => Array.from({ length: n - 1 }, sign));
+    const f = x => +x.toFixed(2);
+    const edge = (x0, y0, x1, y1, bx, by) => {
+      if (!bx && !by) return `L${f(x1)} ${f(y1)}`;
+      const P = (t, o) => `${f(x0 + (x1 - x0) * t + bx * o)} ${f(y0 + (y1 - y0) * t + by * o)}`;
+      return `L${P(.35, 0)}C${P(.45, 0)} ${P(.28, .24)} ${P(.5, .24)}C${P(.72, .24)} ${P(.55, 0)} ${P(.65, 0)}L${P(1, 0)}`;
+    };
+    const pieces = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const x = c * S, y = r * S;
+      const d = `M${x} ${y}` + edge(x, y, x + S, y, 0, r > 0 ? h[r - 1][c] * S : 0) + edge(x + S, y, x + S, y + S, c < n - 1 ? v[r][c] * S : 0, 0)
+        + edge(x + S, y + S, x, y + S, 0, r < n - 1 ? h[r][c] * S : 0) + edge(x, y + S, x, y, c > 0 ? v[r][c - 1] * S : 0, 0) + 'Z';
+      const cx = c - 1, cy = r - 1, ang = Math.atan2(cy || (Math.random() - .5), cx || (Math.random() - .5)), far = 20 + Math.random() * 14;
+      pieces.push({ d, dx: Math.cos(ang) * far, dy: Math.sin(ang) * far, rot: Math.round((Math.random() - .5) * 160) });
+    }
+    // one shared, hidden set of drawings: the stamp + a clip shape per piece
+    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    defs.setAttribute('width', '0'); defs.setAttribute('height', '0'); defs.setAttribute('aria-hidden', 'true'); defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    defs.innerHTML = `<defs><symbol id="spzStamp" viewBox="0 0 60 60">${this.stampInner('sz')}</symbol>${pieces.map((p, i) => `<clipPath id="pzc${i}"><path d="${p.d}"/></clipPath>`).join('')}</defs>`;
+    document.body.appendChild(defs);
+    return (this._jig = pieces);
+  },
+  /** put the jigsaw stamp into an element */
   puzzle(el) {
     if (!el || el.dataset.pz) return; el.dataset.pz = '1';
-    const n = this.N, c = (n - 1) / 2;
-    el.innerHTML = Array.from({ length: n * n }, (_, i) => {
-      const r = Math.floor(i / n), k = i % n, dx = (k - c) || (Math.random() - .5), dy = (r - c) || (Math.random() - .5);
-      const ang = Math.atan2(dy, dx), far = 26 + Math.random() * 22;
-      return `<i style="--x:${k};--y:${r};--dx:${(Math.cos(ang) * far).toFixed(1)}px;--dy:${(Math.sin(ang) * far).toFixed(1)}px;--rot:${Math.round((Math.random() - .5) * 220)}deg;--dl:${(Math.random() * 60) | 0}ms"></i>`;
-    }).join('');
+    const P = this.jigsaw();
+    // a whole stamp sits underneath, so no hairline shows between pieces when they are together
+    el.innerHTML = `<svg class="pzs" viewBox="0 0 60 60" overflow="visible" aria-hidden="true"><use class="pz-base" href="#spzStamp" width="60" height="60"/>${P.map((p, i) => `<g class="pz" style="--dx:${p.dx.toFixed(1)}px;--dy:${p.dy.toFixed(1)}px;--rot:${p.rot}deg;--dl:${(i * 18) % 90}ms"><use href="#spzStamp" width="60" height="60" clip-path="url(#pzc${i})"/></g>`).join('')}</svg>`;
   },
   /** pieces fly apart and come back together, then run fn */
   burst(el, fn) {
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return fn && fn();
     el.classList.remove('boom'); void el.offsetWidth; el.classList.add('boom');
-    clearTimeout(el._b); el._b = setTimeout(() => el.classList.remove('boom'), 900);
-    if (fn) setTimeout(fn, 820);
+    clearTimeout(el._b); el._b = setTimeout(() => el.classList.remove('boom'), 950);
+    if (fn) setTimeout(fn, 880);
   },
   init() {
     if (!$('#siya')) return;
