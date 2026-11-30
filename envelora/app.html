@@ -4056,11 +4056,11 @@ const Expenses = {
 const Planner = {
   trip: null, tab: 0, day: 0, ctx: { clanId: null, readOnly: false }, editingSetup: false,
   TABS: [
+    { id: 'guide', label: 'Place Guide', icon: 'book' },          // first: read about the place, then plan the days
     { id: 'day', label: 'Day Plan', icon: 'route' },
     { id: 'pack', label: 'Packing', icon: 'bag' },
     { id: 'exp', label: 'Expenses', icon: 'wallet' },
-    { id: 'group', label: 'Group', icon: 'users' },
-    { id: 'guide', label: 'Place Guide', icon: 'book' }
+    { id: 'group', label: 'Group', icon: 'users' }
   ],
 
   /** Open planner. opts: { clanId, readOnly, tab } */
@@ -4069,7 +4069,9 @@ const Planner = {
     if (opts.tripId) Trips.setActive(opts.tripId);
     this.prefill = opts.dest || ''; this.kind = opts.kind || 'plan';
     this.trip = this.ctx.clanId ? Util.clone(Clans.syncSeats(Clans.get(this.ctx.clanId)).trip) : opts.fresh ? null : this.loadOwn();
-    this.tab = opts.tab || 0; this.day = 0; this.editingSetup = false;
+    // a trip that already has plans opens on Day Plan; a new one starts with the Place Guide
+    const dayTab = this.TABS.findIndex(x => x.id === 'day'), planned = this.trip && (this.trip.days || []).some(d => (d.items || []).length);
+    this.tab = opts.tab != null ? opts.tab : planned ? dayTab : 0; this.day = 0; this.editingSetup = false;
     UI.openOverlay('planner', () => Home.render());
     this.render();
   },
