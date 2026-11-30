@@ -2160,6 +2160,23 @@ body.mode-sealed .adv-foot::before{filter:invert(1)}
 .trk.done .trk-t.end{color:var(--navy)}
 @keyframes trkPulse{50%{box-shadow:0 0 0 7px rgba(212,178,106,.28)}}
 @media (prefers-reduced-motion: reduce){.trk.live .trk-dot{animation:none}}
+
+/* trip default driver */
+.cab-bar{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 12px;padding:11px 14px;border-radius:14px;border:1px dashed rgba(180,143,69,.6);background:rgba(212,178,106,.08);font:inherit;color:var(--ink);cursor:pointer}
+.cab-bar.on{border-style:solid;background:rgba(212,178,106,.14)}
+.cab-bar>svg.i{color:var(--gold-d);flex:none}
+.cab-bar span{flex:1;min-width:0}.cab-bar b{display:block;font-size:.9rem;color:var(--navy)}
+.cab-bar small{display:block;font-size:.78rem;color:var(--muted);line-height:1.35}
+.cab-bar em{font-style:normal;font-weight:700;font-size:.8rem;color:var(--gold-d);flex:none}
+.cab-bar:disabled{cursor:default}
+.cab-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:rgba(13,27,42,.06);margin:2px 0 10px}
+.cab-seg button{border:none;background:none;border-radius:9px;padding:9px 4px;font:inherit;font-size:.82rem;font-weight:600;color:var(--muted);cursor:pointer}
+.cab-seg button.on{background:var(--navy);color:var(--cream)}
+.cab-seg button:disabled{opacity:.4;cursor:not-allowed}
+.cab-def{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(212,178,106,.12);margin-bottom:10px;font-size:.86rem}
+.cab-def svg.i{color:var(--gold-d);flex:none}
+.cab-def[hidden],#af-cown[hidden]{display:none}
+.tag-diff{font-style:normal;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rose);margin-left:4px}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -4224,6 +4241,51 @@ const Planner = {
   },
 
   /* ---------- A. DAY PLAN ---------- */
+  CAB: ['driver', 'driverPhone', 'vehicleNo', 'vehicleName', 'vehicleType', 'vehicleColor'],
+  cabText(c) { return c ? [c.driver && c.driver + (c.driverPhone ? ' · ' + c.driverPhone : ''), [c.vehicleColor, c.vehicleName].filter(Boolean).join(' ') + (c.vehicleNo ? ' · ' + c.vehicleNo : '')].filter(x => x && x.trim()).join('  ·  ') : ''; },
+  hasCab(c) { return !!(c && (c.driver || c.vehicleNo || c.vehicleName)); },
+  cabBar(ed) {
+    const c = this.trip.cab, on = this.hasCab(c);
+    if (!on && !ed) return '';
+    return `<button class="cab-bar${on ? ' on' : ''}" id="dp-cab" ${ed ? '' : 'disabled'}>${icon('car', 'sm')}<span><b>${on ? 'Trip driver & vehicle' : 'Set a trip driver & vehicle'}</b><small>${on ? Util.esc(this.cabText(c)) : 'Fill once, used by every activity. You can still change it for one sightseeing.'}</small></span>${ed ? `<em>${on ? 'Edit' : 'Set'}</em>` : ''}</button>`;
+  },
+  /** copy the trip default into every activity that uses it */
+  applyCab() {
+    const t = this.trip, c = t.cab || {}; let n = 0;
+    t.days.forEach(d => (d.items || []).forEach(x => { if (x.cabMode === 'default') { this.CAB.forEach(k => x[k] = c[k] || ''); n++; } }));
+    return n;
+  },
+  cabForm() {
+    const t = this.trip, c = Object.assign({ driver: '', driverPhone: '', vehicleNo: '', vehicleName: '', vehicleType: '', vehicleColor: '' }, t.cab || {});
+    const loose = t.days.reduce((n, d) => n + (d.items || []).filter(x => !x.cabMode && !x.driver && !x.vehicleNo).length, 0);
+    const inp = (k, label, type = 'text', ph = '') => `<div class="field"><label class="f" for="cf-${k}">${label}</label><input class="input" id="cf-${k}" type="${type}" placeholder="${ph}" value="${Util.esc(c[k])}" /></div>`;
+    UI.sheet('Trip driver & vehicle', `
+      <form id="cabForm" novalidate autocomplete="off">
+        <p class="hint" style="margin-top:0">This is the default for the whole trip. For one sightseeing with a different cab, choose "Different" in that activity.</p>
+        <div class="grid2">${inp('driver', 'Driver name', 'text', 'Ramesh')}${inp('driverPhone', 'Driver phone', 'tel', '98xxxxxxxx')}</div>
+        <div class="grid2">${inp('vehicleNo', 'Vehicle number', 'text', 'GA 03 AB 1234')}${inp('vehicleName', 'Vehicle name', 'text', 'Innova Crysta')}</div>
+        <div class="grid2">${inp('vehicleType', 'Vehicle type', 'text', 'SUV / Sedan')}${inp('vehicleColor', 'Vehicle colour', 'text', 'White')}</div>
+        ${loose ? `<label class="same-cab"><input type="checkbox" id="cf-all" checked/><span><b>Also use it in ${loose} activit${loose > 1 ? 'ies' : 'y'} without a driver</b><small>Activities that already have their own driver are not changed.</small></span></label>` : ''}
+        <div class="err-msg" id="cf-err"></div>
+        <button class="btn gold block" type="submit">Save for the whole trip</button>
+        ${this.hasCab(t.cab) ? '<button class="btn ghost block" type="button" id="cf-del" style="margin-top:8px">Remove trip driver</button>' : ''}
+      </form>`, body => {
+      $('#cabForm', body).addEventListener('submit', e => {
+        e.preventDefault();
+        const n = {}; this.CAB.forEach(k => n[k] = $('#cf-' + k, body).value.trim());
+        if (!this.hasCab(n)) { $('#cf-err', body).textContent = 'Add at least the driver name or the vehicle.'; return; }
+        if (n.driverPhone && !/^[+\d\s-]{8,15}$/.test(n.driverPhone)) { $('#cf-err', body).textContent = 'Driver phone looks invalid.'; return; }
+        t.cab = n;
+        if ($('#cf-all', body) && $('#cf-all', body).checked) t.days.forEach(d => (d.items || []).forEach(x => { if (!x.cabMode && !x.driver && !x.vehicleNo) x.cabMode = 'default'; }));
+        const cnt = this.applyCab(); this.persist();
+        UI.closeSheet(() => { this.renderTabsOnly(); UI.toast(`Trip driver saved${cnt ? ` · used in ${cnt} activit${cnt > 1 ? 'ies' : 'y'}` : ''}.`); });
+      });
+      $('#cf-del', body) && ($('#cf-del', body).onclick = e => UI.armed(e.currentTarget, () => {
+        t.days.forEach(d => (d.items || []).forEach(x => { if (x.cabMode === 'default') { this.CAB.forEach(k => x[k] = ''); x.cabMode = ''; } }));
+        delete t.cab; this.persist(); UI.closeSheet(() => { this.renderTabsOnly(); UI.toast('Trip driver removed.'); });
+      }, 'Tap again to remove'));
+    });
+  },
   /** move every tracker dot to where the clock is now (top = start, bottom = end) */
   trackTick(root = document) {
     const now = Date.now();
@@ -4241,6 +4303,7 @@ const Planner = {
     const g = guideFor(t.destination);
     host.innerHTML = `
       <div class="day-strip">${t.days.map((x, i) => `<button class="day-chip ${i === this.day ? 'on' : ''}" data-d="${i}"><b>Day ${i + 1}</b><span>${Util.fmtDate(x.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span><div class="ct">${x.items.length ? x.items.length + ' plan' + (x.items.length > 1 ? 's' : '') : '—'}</div></button>`).join('')}</div>
+      ${this.cabBar(ed)}
       <div class="row" style="align-items:center;margin-bottom:10px;flex-wrap:wrap">
         <h3 style="margin:0;flex:2">Day ${this.day + 1} · ${Util.fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
         ${ed && d.items.length > 1 ? `<button class="btn soft sm" id="dp-sort" style="flex:none">${icon('sort', 'sm')}Sort by time</button>` : ''}
@@ -4252,6 +4315,7 @@ const Planner = {
     const chip = $('.day-chip.on', host); chip && chip.scrollIntoView({ inline: 'center', block: 'nearest' });
     if (!ed) { $$('[data-remind]', host).forEach(b => b.onclick = () => Alerts.remindActivity(t, this.day, b.dataset.remind)); return; }
     $('#dp-add').onclick = () => this.activityForm(null);
+    $('#dp-cab') && ($('#dp-cab').onclick = () => this.cabForm());
     $('#dp-sort') && ($('#dp-sort').onclick = () => { d.items.sort((a, b) => (a.time || '99').localeCompare(b.time || '99')); this.persist(); this.renderDay(host); });
     $('#dp-sugg') && ($('#dp-sugg').onclick = () => {
       const used = new Set(t.days.flatMap(x => x.items.map(a => a.title)));
@@ -4281,7 +4345,7 @@ const Planner = {
     if (a.mode) tags.push(icon('car', 'sm') + Util.esc(a.mode));
     if (a.from || a.to) tags.push(icon('route', 'sm') + Util.esc((a.from || '…') + ' → ' + (a.to || '…')));
     if (a.pickup) tags.push(icon('pin', 'sm') + 'Pickup: ' + Util.esc(a.pickup) + (a.cabTime ? ' @ ' + Util.fmtTime(a.cabTime) : ''));
-    if (a.driver) tags.push(icon('user', 'sm') + Util.esc(a.driver) + (a.driverPhone ? ' · ' + Util.esc(a.driverPhone) : ''));
+    if (a.driver) tags.push(icon('user', 'sm') + Util.esc(a.driver) + (a.driverPhone ? ' · ' + Util.esc(a.driverPhone) : '') + (a.cabMode === 'own' && this.hasCab(this.trip.cab) ? ' <em class="tag-diff">different</em>' : ''));
     if (a.vehicleNo || a.vehicleName) tags.push(icon('car', 'sm') + Util.esc([a.vehicleColor, a.vehicleName, a.vehicleType].filter(Boolean).join(' ')) + (a.vehicleNo ? ' · ' + Util.esc(a.vehicleNo) : ''));
     if (a.nightHalt) tags.push(icon('bed', 'sm') + 'Night halt: ' + Util.esc(a.nightHalt));
     if (a.hotel || a.checkIn) tags.push(icon('bed', 'sm') + Util.esc(a.hotel || 'Hotel') + (a.checkIn ? ' · in ' + Util.fmtDT(a.checkIn) : '') + (a.checkOut ? ' · out ' + Util.fmtDT(a.checkOut) : ''));
@@ -4308,9 +4372,12 @@ const Planner = {
   activityForm(idx) {
     const t = this.trip, d = t.days[this.day];
     const a = idx == null ? this.blankAct() : this.blankAct(Util.clone(d.items[idx]));   // older activities get the newer fields too
-    // one driver for the whole trip: new activities start with the saved driver & vehicle
-    const CAB = ['driver', 'driverPhone', 'vehicleNo', 'vehicleName', 'vehicleType', 'vehicleColor'];
-    if (idx == null && t.cab && t.cab.driver) { CAB.forEach(k => a[k] = t.cab[k] || ''); a.sameCab = true; }
+    // driver & vehicle: the trip default, a different one just for this activity, or none
+    const CAB = this.CAB, hasDef = this.hasCab(t.cab);
+    if (a.sameCab && !a.cabMode) a.cabMode = 'default';                       // from the earlier version
+    if (!a.cabMode) a.cabMode = idx == null ? (hasDef ? 'default' : 'none') : (a.driver || a.vehicleNo || a.vehicleName ? 'own' : (hasDef ? 'none' : 'none'));
+    if (a.cabMode === 'default' && !hasDef) a.cabMode = 'own';
+    const own = a.cabMode === 'own' ? a : {};
     const inp = (k, label, type = 'text', ph = '') => `<div class="field"><label class="f" for="af-${k}">${label}</label><input class="input" id="af-${k}" type="${type}" placeholder="${ph}" value="${Util.esc(a[k])}" /></div>`;
     UI.sheet(idx == null ? `Add activity · Day ${this.day + 1}` : 'Edit activity', `
       <form id="actForm" novalidate autocomplete="off">
@@ -4319,12 +4386,20 @@ const Planner = {
         ${inp('title', 'Activity title *', 'text', 'e.g. Sunset at Fort Aguada')}
         ${inp('place', 'Place / location', 'text', 'e.g. Candolim, North Goa')}
         <div class="grid2">${inp('from', 'Departure', 'text', 'From')}${inp('to', 'Arrival', 'text', 'To')}</div>
-        <details class="grp" ${a.pickup || a.driver || a.vehicleNo ? 'open' : ''}><summary>${icon('car', 'sm')}Cab, driver & vehicle</summary>
-          <label class="same-cab"><input type="checkbox" id="af-same" ${a.sameCab ? 'checked' : ''}/><span><b>Same driver & vehicle for the whole trip</b><small>${t.cab && t.cab.driver ? `Saved: ${Util.esc(t.cab.driver)}${t.cab.vehicleNo ? ' · ' + Util.esc(t.cab.vehicleNo) : ''}. Changes here update every activity that uses it.` : 'Fill it once and every new activity gets it automatically.'}</small></span></label>
+        <details class="grp" ${a.pickup || a.cabMode !== 'none' ? 'open' : ''}><summary>${icon('car', 'sm')}Cab, driver & vehicle</summary>
+          <div class="cab-seg" role="radiogroup" aria-label="Driver for this activity">
+            <button type="button" data-cm="default" ${hasDef ? '' : 'disabled'} class="${a.cabMode === 'default' ? 'on' : ''}">Trip driver</button>
+            <button type="button" data-cm="own" class="${a.cabMode === 'own' ? 'on' : ''}">Different</button>
+            <button type="button" data-cm="none" class="${a.cabMode === 'none' ? 'on' : ''}">None</button>
+          </div>
+          <div class="cab-def" id="af-cdef" ${a.cabMode === 'default' ? '' : 'hidden'}>${icon('car', 'sm')}<span>${hasDef ? Util.esc(this.cabText(t.cab)) : ''}</span></div>
+          <div id="af-cown" ${a.cabMode === 'own' ? '' : 'hidden'}>
+            <div class="grid2">${inp('driver', 'Driver name', 'text', 'Ramesh').replace(`value="${Util.esc(a.driver)}"`, `value="${Util.esc(own.driver || '')}"`)}${inp('driverPhone', 'Driver phone', 'tel', '98xxxxxxxx').replace(`value="${Util.esc(a.driverPhone)}"`, `value="${Util.esc(own.driverPhone || '')}"`)}</div>
+            <div class="grid2">${inp('vehicleNo', 'Vehicle number', 'text', 'GA 03 AB 1234').replace(`value="${Util.esc(a.vehicleNo)}"`, `value="${Util.esc(own.vehicleNo || '')}"`)}${inp('vehicleName', 'Vehicle name', 'text', 'Innova Crysta').replace(`value="${Util.esc(a.vehicleName)}"`, `value="${Util.esc(own.vehicleName || '')}"`)}</div>
+            <div class="grid2">${inp('vehicleType', 'Vehicle type', 'text', 'SUV / Sedan').replace(`value="${Util.esc(a.vehicleType)}"`, `value="${Util.esc(own.vehicleType || '')}"`)}${inp('vehicleColor', 'Vehicle colour', 'text', 'White').replace(`value="${Util.esc(a.vehicleColor)}"`, `value="${Util.esc(own.vehicleColor || '')}"`)}</div>
+            ${hasDef ? '' : `<label class="same-cab"><input type="checkbox" id="af-mkdef" ${idx == null ? 'checked' : ''}/><span><b>Make this the trip driver</b><small>New activities will use it automatically.</small></span></label>`}
+          </div>
           <div class="grid2">${inp('pickup', 'Pickup point', 'text', 'Hotel lobby')}${inp('cabTime', 'Cab arrival time', 'time')}</div>
-          <div class="grid2">${inp('driver', 'Driver name', 'text', 'Ramesh')}${inp('driverPhone', 'Driver phone', 'tel', '98xxxxxxxx')}</div>
-          <div class="grid2">${inp('vehicleNo', 'Vehicle number', 'text', 'GA 03 AB 1234')}${inp('vehicleName', 'Vehicle name', 'text', 'Innova Crysta')}</div>
-          <div class="grid2">${inp('vehicleType', 'Vehicle type', 'text', 'SUV / Sedan')}${inp('vehicleColor', 'Vehicle colour', 'text', 'White')}</div>
         </details>
         <details class="grp" ${a.nightHalt || a.hotel || a.checkIn ? 'open' : ''}><summary>${icon('bed', 'sm')}Stay, night halt & hotel</summary>
           ${inp('nightHalt', 'Night halt', 'text', 'e.g. Panaji')}
@@ -4335,6 +4410,8 @@ const Planner = {
         <div class="err-msg" id="af-err"></div>
         <button class="btn gold block" type="submit">${idx == null ? 'Add to Day ' + (this.day + 1) : 'Save changes'}</button>
       </form>`, body => {
+      let cm = a.cabMode;
+      $('.cab-seg', body).onclick = e => { const b = e.target.closest('[data-cm]'); if (!b || b.disabled) return; cm = b.dataset.cm; $$('.cab-seg [data-cm]', body).forEach(x => x.classList.toggle('on', x === b)); $('#af-cdef', body).hidden = cm !== 'default'; $('#af-cown', body).hidden = cm !== 'own'; };
       const minDT = (t.start > Util.ymd(new Date()) ? t.start : Util.ymd(new Date())) + 'T00:00';
       ['#af-checkIn', '#af-checkOut'].forEach(id => $(id, body).min = minDT);
       $('#af-checkIn', body).addEventListener('change', e => { $('#af-checkOut', body).min = e.target.value || minDT; });
@@ -4342,21 +4419,19 @@ const Planner = {
         e.preventDefault();
         Object.keys(a).forEach(k => { const el = $('#af-' + k, body); if (el) a[k] = el.value.trim(); });
         if (!a.title) { $('#af-err', body).textContent = 'Please add an activity title.'; $('#af-title', body).classList.add('err'); return; }
-        if (a.driverPhone && !/^[+\d\s-]{8,15}$/.test(a.driverPhone)) { $('#af-err', body).textContent = 'Driver phone looks invalid.'; return; }
+        if (cm === 'own' && a.driverPhone && !/^[+\d\s-]{8,15}$/.test(a.driverPhone)) { $('#af-err', body).textContent = 'Driver phone looks invalid.'; return; }
         if (a.timeEnd && !a.time) { $('#af-err', body).textContent = 'Add the start time too.'; return; }
         if (a.time && a.timeEnd && a.timeEnd <= a.time) { $('#af-err', body).textContent = 'The "to" time must be after the "from" time.'; return; }
         if (a.checkIn && a.checkOut && a.checkOut < a.checkIn) { $('#af-err', body).textContent = 'Check-out must be after check-in.'; return; }
-        a.sameCab = $('#af-same', body).checked;
-        if (a.sameCab && !a.driver && !a.vehicleNo) { $('#af-err', body).textContent = 'Add the driver name or vehicle number to use it for the whole trip.'; return; }
+        delete a.sameCab; a.cabMode = cm; let msg = '';
+        if (cm === 'own') {
+          if (!this.hasCab(a)) { $('#af-err', body).textContent = 'Add the driver name or the vehicle, or choose None.'; return; }
+          if ($('#af-mkdef', body) && $('#af-mkdef', body).checked) { t.cab = {}; CAB.forEach(k => t.cab[k] = a[k]); a.cabMode = 'default'; msg = ' Saved as the trip driver.'; }
+        } else if (cm === 'none') CAB.forEach(k => a[k] = '');
         if (idx == null) d.items.push(a); else d.items[idx] = a;
-        let n = 0;
-        if (a.sameCab) {
-          // save once for the trip and copy to every activity that uses the trip driver
-          t.cab = {}; CAB.forEach(k => t.cab[k] = a[k]);
-          t.days.forEach(dd => (dd.items || []).forEach(x => { if (x.sameCab && x !== a) { CAB.forEach(k => x[k] = a[k]); n++; } }));
-        }
+        this.applyCab();                                    // 'default' activities always show the current trip driver
         this.persist();
-        UI.closeSheet(() => { this.renderTabsOnly(); UI.toast((idx == null ? 'Activity added.' : 'Activity updated.') + (n ? ` Driver details updated in ${n} other activit${n > 1 ? 'ies' : 'y'}.` : '')); });
+        UI.closeSheet(() => { this.renderTabsOnly(); UI.toast((idx == null ? 'Activity added.' : 'Activity updated.') + msg); });
       });
     });
   },
