@@ -2209,6 +2209,8 @@ body.mode-sealed .adv-foot::before{filter:invert(1)}
 .rec-tips b{display:block;color:var(--navy);font-size:.88rem}
 .rec-h{margin:14px 0 4px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-family:var(--sans)}
 .rec-card li b{display:block}.rec-card li small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+
+#recPicks .linkish{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--gold-d);text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -3647,24 +3649,53 @@ const Nearby = {
     ['amenity', /^place_of_worship$/, '🛕', 'Temple, church or shrine', 10], ['tourism', /^museum$/, '🖼️', 'Museum', 15], ['tourism', /^viewpoint$/, '🌄', 'Viewpoint', 12],
     ['leisure', /^nature_reserve$/, '🌳', 'Nature reserve', 15], ['tourism', /^(zoo|theme_park)$/, '🎡', 'Park', 10], ['tourism', /^attraction$/, '📍', 'Attraction', 12]],
   cache() { return Store.get(this.KEY) || {}; },
-  async find(dest) {
-    const name = String(dest).replace(/\s*\(.*\)$/, '').split(',')[0].trim(), key = name.toLowerCase();
-    const c = this.cache(); if (c[key] && Date.now() - c[key].at < 7 * 864e5) return c[key].list;
-    const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&countryCode=IN&name=' + encodeURIComponent(name))).json();
-    if (!g.results || !g.results.length) throw new Error('nogeo');
-    const { latitude: la, longitude: lo } = g.results[0], A = `(around:30000,${la},${lo})["name"]`;
-    const q = `[out:json][timeout:25];(nwr${A}["historic"~"^(fort|castle|palace|monument|ruins|archaeological_site)$"];nwr${A}["natural"~"^(beach|waterfall|peak|cave_entrance)$"];nwr${A}["water"="lake"]["wikidata"];nwr${A}["tourism"~"^(attraction|viewpoint|museum|zoo|theme_park)$"];nwr${A}["leisure"="nature_reserve"];nwr${A}["amenity"="place_of_worship"]["wikidata"];);out center tags 400;`;
-    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q) });
-    const j = await r.json(), seen = new Set();
-    const list = (j.elements || []).map(e => {
+  ENDPOINTS: ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],
+  async getJSON(url, opt = {}, ms = 20000) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), ms);
+    try { const r = await fetch(url, Object.assign({ signal: ac.signal }, opt)); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); } finally { clearTimeout(tm); }
+  },
+  /** where the destination is: Open-Meteo first, then OpenStreetMap search for smaller places */
+  async locate(name) {
+    try { const g = await this.getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&countryCode=IN&name=' + encodeURIComponent(name), {}, 9000); if (g.results && g.results.length) return [g.results[0].latitude, g.results[0].longitude]; } catch (e) { }
+    const n = await this.getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=' + encodeURIComponent(name), { headers: { 'Accept-Language': 'en' } }, 9000);
+    if (n && n[0]) return [+n[0].lat, +n[0].lon];
+    throw new Error('nogeo');
+  },
+  /** famous places from OpenStreetMap around a point; tries the next server if one is busy */
+  async osm(la, lo, radius) {
+    const A = `(around:${radius},${la},${lo})["name"]`;
+    const q = `[out:json][timeout:20];(nwr${A}["historic"~"^(fort|castle|palace|monument|ruins|archaeological_site)$"];nwr${A}["natural"~"^(beach|waterfall|peak|cave_entrance)$"];nwr${A}["water"="lake"]["wikidata"];nwr${A}["tourism"~"^(attraction|viewpoint|museum|zoo|theme_park)$"];nwr${A}["leisure"="nature_reserve"];nwr${A}["amenity"="place_of_worship"]["wikidata"];);out center tags 400;`;
+    let j = null;
+    for (const ep of this.ENDPOINTS) { try { j = await this.getJSON(ep, { method: 'POST', body: 'data=' + encodeURIComponent(q) }, 22000); break; } catch (e) { } }
+    if (!j) return null;                                        // every server failed (not the same as "nothing there")
+    return (j.elements || []).map(e => {
       const t = e.tags || {}, nm = t['name:en'] || t.name, p = e.center || e;
       const ty = this.TYPES.find(([k, re]) => re.test(t[k] || ''));
       if (!ty || !nm || !p.lat) return null;
       const km = this.dist(la, lo, p.lat, p.lon), fame = (t.wikidata ? 40 : 0) + (t.wikipedia ? 30 : 0) + (t.tourism ? 8 : 0);
       return { n: nm, ic: ty[2], type: ty[3], km: Math.round(km * 10) / 10, score: fame + ty[4] - km };
-    }).filter(x => x && !seen.has(x.n.toLowerCase()) && seen.add(x.n.toLowerCase()))
+    }).filter(Boolean);
+  },
+  /** places with a Wikipedia article near the point (another source of well-known places) */
+  async wiki(la, lo) {
+    const skip = /\b(railway|station|junction|school|college|university|institute|hospital|district|tehsil|taluk|block|constituency|airport|bank|road|highway|village|panchayat|municipal|corporation|ward|division|police|court|office|company|limited|stadium|bus stand|list of)\b/i;
+    try {
+      const j = await this.getJSON(`https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${la}|${lo}&gsradius=10000&gslimit=40&format=json&origin=*`, {}, 12000);
+      return ((j.query && j.query.geosearch) || []).filter(x => !skip.test(x.title)).map(x => ({ n: x.title.replace(/\s*\(.*\)$/, ''), ic: '📍', type: 'Well-known place', km: Math.round(x.dist / 100) / 10, score: 25 - x.dist / 1000 }));
+    } catch (e) { return null; }
+  },
+  async find(dest) {
+    const name = String(dest).replace(/\s*\(.*\)$/, '').split(',')[0].trim(), key = name.toLowerCase();
+    const c = this.cache(); if (c[key] && c[key].list && c[key].list.length && Date.now() - c[key].at < 7 * 864e5) return c[key].list;
+    const [la, lo] = await this.locate(name);
+    let osm = await this.osm(la, lo, 30000);
+    if (osm && osm.length < 4) { const far = await this.osm(la, lo, 70000); if (far) osm = osm.concat(far); }   // small towns: look a little wider
+    const wk = !osm || osm.length < 6 ? await this.wiki(la, lo) : [];
+    if (!osm && !wk) throw new Error('net');                     // could not reach any source: say so, don't claim there is nothing
+    const seen = new Set(), list = [...(osm || []), ...(wk || [])]
+      .filter(x => x.n && !seen.has(x.n.toLowerCase()) && seen.add(x.n.toLowerCase()) && x.n.toLowerCase() !== key)
       .sort((a, b) => b.score - a.score).slice(0, 14);
-    c[key] = { at: Date.now(), list }; Store.set(this.KEY, c);
+    if (list.length) { c[key] = { at: Date.now(), list }; Store.set(this.KEY, c); }   // never remember an empty answer
     return list;
   },
   dist(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
@@ -4634,13 +4665,15 @@ const Planner = {
   recN(t) { return Math.min(8, Math.max(4, t.days.length * 3)); },
   recList(l, ed) { return l.map(x => `<li>${ed ? `<button class="btn soft sm add" data-add="${Util.esc(x.n)}" data-note="${Util.esc(x.d)}">${icon('plus', 'sm')}Add</button>` : ''}<b>${Util.esc(x.n)}</b><small>${Util.esc(x.d)}</small></li>`).join(''); },
   /** fill the picks with real places around the traveller's destination (nearest famous first), then the city guide's own sights */
-  recFill(host, t, g, ed, near) {
+  recFill(host, t, g, ed, near, failed) {
     const box = $('#recPicks', host); if (!box) return;
     const own = g && !g.auto ? (g.attractions || []).map(([n, d]) => ({ n, d })) : [];
     const nb = (near || []).map(x => ({ n: x.n, d: `${x.type} · ${x.km < 1 ? 'in ' + t.destination : x.km + ' km from ' + t.destination}` }));
     const seen = new Set(), out = [];
     [...own.slice(0, 3), ...nb.slice(0, 5), ...own.slice(3), ...nb.slice(5)].forEach(x => { const k = x.n.toLowerCase(); if (!seen.has(k) && out.length < this.recN(t)) { seen.add(k); out.push(x); } });
-    box.innerHTML = out.length ? this.recList(out, ed) : `<li class="hint">No famous places found near ${Util.esc(t.destination)} yet. Check the spelling of the destination, or add places from the map.</li>`;
+    if (out.length) box.innerHTML = this.recList(out, ed);
+    else if (failed) { box.innerHTML = `<li class="hint">Could not load places right now. <button class="linkish" type="button" id="recRetry">Try again</button></li>`; $('#recRetry', box).onclick = () => { box.innerHTML = `<li class="hint">Finding the best places in and around ${Util.esc(t.destination)}…</li>`; Nearby.find(t.destination).then(l => this.recFill(host, t, g, ed, l)).catch(() => this.recFill(host, t, g, ed, [], true)); }; }
+    else box.innerHTML = `<li class="hint">We couldn't find well-known sights around ${Util.esc(t.destination)}. Add your own places in the Day Plan.</li>`;
   },
   renderGuide(host) {
     const t = this.trip, g = guideFor(t.destination), ed = this.canEdit();
@@ -4652,7 +4685,7 @@ const Planner = {
         <li>Keep digital + paper copies of ID for hotel check-ins.</li><li>UPI works almost everywhere; carry some cash for small towns.</li>
         <li>Save the local emergency number 112.</li><li>Book trains on IRCTC early during holidays.</li></ul></div>
         <div class="card"><h3>Explore our ready guides</h3><div class="share-chips">${Object.values(DESTINATIONS).map(d => `<span class="chip">${d.emoji} ${d.name}</span>`).join('')}</div></div>`;
-      Nearby.find(t.destination).then(l => this.recFill(host, t, null, ed, l)).catch(() => this.recFill(host, t, null, ed, []));
+      Nearby.find(t.destination).then(l => this.recFill(host, t, null, ed, l)).catch(() => this.recFill(host, t, null, ed, [], true));
       host.onclick = e => {
         const b = e.target.closest('[data-add]'); if (!b) return;
         t.days[this.day].items.push(this.blankAct({ title: b.dataset.add, place: t.destination, notes: b.dataset.note }));
@@ -4673,7 +4706,7 @@ const Planner = {
       this.recFill(host, t, g, ed, list);
       const box = $('#nearbySec', host); if (!box) return;
       box.innerHTML = `<h3>${icon('pin')}Famous places within 30 km</h3>` + (list.length ? `<ul>${list.map(x => `<li>${ed ? `<button class="btn soft sm add" data-add="${Util.esc(x.n)}" data-note="${Util.esc(x.type + ' · ' + x.km + ' km away')}">${icon('plus', 'sm')}Day ${this.day + 1}</button>` : ''}<b>${x.ic} ${Util.esc(x.n)}</b><br/><span class="hint">${Util.esc(x.type)} · ${x.km} km away</span></li>`).join('')}</ul>` : '<p class="hint" style="margin:0">No well-known places found within 30 km.</p>') + '<p class="hint" style="margin:8px 0 0">Live from OpenStreetMap. Distances are straight-line.</p>';
-    }).catch(() => { this.recFill(host, t, g, ed, []); const box = $('#nearbySec', host); if (box) box.querySelector('.hint').textContent = 'Could not load nearby places right now (no internet, or blocked in this preview). The list below still works.'; });
+    }).catch(() => { this.recFill(host, t, g, ed, [], true); const box = $('#nearbySec', host); if (box) box.querySelector('.hint').textContent = 'Could not load nearby places right now (no internet, or blocked in this preview). The list below still works.'; });
     host.onclick = e => {
       const b = e.target.closest('[data-add]'); if (!b) return;
       t.days[this.day].items.push(this.blankAct({ title: b.dataset.add, place: g.name, notes: b.dataset.note }));
