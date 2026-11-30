@@ -2269,6 +2269,33 @@ body.mode-sealed .siya-fab .sf-ic{background:linear-gradient(135deg,#ffffff,#9fc
 .sya-form .input{flex:1;border-radius:999px;padding:11px 16px}
 .sya-send{background:var(--navy);color:var(--gold-l)}
 #syaMic.on{background:#c0392b;color:#fff;animation:sfPulse 1.4s ease-out infinite}
+
+/* ===== SIYA puzzle-stamp mark ===== */
+.spz{position:relative;display:inline-grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:.6px;width:36px;height:36px;flex:none;filter:drop-shadow(0 2px 4px rgba(13,27,42,.25))}
+.spz i{display:block;background:var(--spz-img) no-repeat;background-size:400% 400%;background-position:calc(var(--x) * 33.333%) calc(var(--y) * 33.333%);border-radius:1.5px;
+  box-shadow:inset 0 0 0 .4px rgba(255,255,255,.35);transition:transform .2s}
+.spz.boom i{animation:pzBurst .8s cubic-bezier(.2,.8,.25,1) var(--dl) both}
+@keyframes pzBurst{0%{transform:none;opacity:1}40%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.85);opacity:.9}55%{transform:translate(calc(var(--dx) * 1.05),calc(var(--dy) * 1.05)) rotate(var(--rot)) scale(.85)}100%{transform:none;opacity:1}}
+/* search bar, like a travel app's AI search */
+.siya-bar{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 10px 10px 16px;border-radius:18px;cursor:pointer;background:#fff;
+  box-shadow:0 8px 22px rgba(13,27,42,.10);isolation:isolate}
+.siya-bar::before{content:'';position:absolute;inset:-1.5px;border-radius:19.5px;z-index:-1;background:linear-gradient(90deg,#d4b26a,#f3dea0,#5b8fd6,#d4b26a);background-size:300% 100%;animation:sbGlow 6s linear infinite}
+.siya-bar::after{content:'';position:absolute;inset:0;border-radius:18px;background:#fff;z-index:-1}
+@keyframes sbGlow{to{background-position:300% 0}}
+.siya-bar .sb-search{flex:none;color:var(--muted);display:grid}.siya-bar .sb-search svg{width:20px;height:20px}
+.siya-bar .sb-ph{flex:1;min-width:0;color:#6b6b6b;font-size:.95rem;line-height:1.3;overflow:hidden}
+#siyaBarPh{display:block;transition:opacity .25s,transform .25s}#siyaBarPh.out{opacity:0;transform:translateY(-6px)}
+.siya-bar .spz{width:40px;height:40px}
+.siya-bar:active{transform:scale(.99)}
+body.mode-open .siya-bar::before{background:linear-gradient(90deg,#1f7a6f,#9fd3c7,#5b8fd6,#1f7a6f);background-size:300% 100%}
+body.mode-sealed .siya-bar,body.mode-sealed .siya-bar::after{background:#1f2024}
+body.mode-sealed .siya-bar .sb-ph{color:#a9bcc4}
+body.mode-sealed .siya-bar::before{background:linear-gradient(90deg,#cfe6ef,#ffffff,#7fa6b8,#cfe6ef);background-size:300% 100%}
+@media (prefers-reduced-motion: reduce){.siya-bar::before{animation:none}}
+.siya-fab .sf-pz{width:34px;height:34px}
+.siya-fab .sf-ring{border-radius:6px}
+.sya-av{background:var(--spz-img) center/contain no-repeat;border-radius:4px}
+.sya-logo{background:none;box-shadow:none;border-radius:0;width:38px;height:38px}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -2307,6 +2334,11 @@ body.mode-sealed .siya-fab .sf-ic{background:linear-gradient(135deg,#ffffff,#9fc
       <button type="button" role="tab" data-mode="plan" aria-selected="true"><span class="ms-ic" data-ic="edit"></span>Plan my trip</button>
       <button type="button" role="tab" data-mode="open" aria-selected="false"><span class="ms-ic" data-ic="backpack"></span>Open trips</button>
       <button type="button" role="tab" data-mode="sealed" aria-selected="false"><span class="ms-ic" data-ic="mail"></span>Sealed trip</button>
+    </div>
+    <div class="siya-bar" id="siyaBar" role="button" tabindex="0" aria-label="Search destinations, stays and more with SIYA">
+      <span class="sb-search" aria-hidden="true"></span>
+      <span class="sb-ph"><span id="siyaBarPh">Search destinations, stays and more with SIYA</span></span>
+      <span class="spz" id="siyaBarPz" aria-hidden="true"></span>
     </div>
     <section class="now-card" id="nowCard" aria-label="Today's date, time and weather"></section>
     <div class="mode-pane" id="panePlan">
@@ -2388,7 +2420,7 @@ body.mode-sealed .siya-fab .sf-ic{background:linear-gradient(135deg,#ffffff,#9fc
 <section class="overlay" id="siya" aria-label="SIYA travel assistant">
   <div class="ov-head sya-head">
     <button class="icon-btn" data-nav-back aria-label="Back"></button>
-    <span class="sya-logo" aria-hidden="true"></span>
+    <span class="sya-logo spz" aria-hidden="true"></span>
     <div class="tt"><h2>SIYA</h2><small>Your travel buddy · learns on this phone</small></div>
     <button class="icon-btn" id="syaVoice" type="button" aria-label="Read replies aloud"></button>
     <button class="btn ghost sm" id="syaClear" type="button">Clear</button>
@@ -9075,6 +9107,7 @@ const Siya = {
   /* ---------- chat screen ---------- */
   open() {
     UI.openOverlay('siya');
+    this.burst($('#siya .sya-logo'));
     const m = this.mem(), log = $('#syaLog');
     $('#syaVoice').classList.toggle('on', !!m.voice);
     if (!m.msgs.length) this.add('siya', `${this.hello(m)} I'm <b>SIYA</b>, your travel buddy. Ask me about places, food, weather, distance, budget or your trip.`, this.suggest(m), true);
@@ -9084,7 +9117,7 @@ const Siya = {
   },
   paint(who, html, chips) {
     const log = $('#syaLog'), d = document.createElement('div');
-    d.className = 'sya-msg ' + who; d.innerHTML = who === 'siya' ? `<span class="sya-av" aria-hidden="true">${icon('sparkle', 'sm')}</span><div class="sya-b">${html}</div>` : `<div class="sya-b">${html}</div>`;
+    d.className = 'sya-msg ' + who; d.innerHTML = who === 'siya' ? `<span class="sya-av" aria-hidden="true"></span><div class="sya-b">${html}</div>` : `<div class="sya-b">${html}</div>`;
     log.appendChild(d); this.chips(chips); log.scrollTop = log.scrollHeight;
   },
   chips(list) {
@@ -9099,7 +9132,7 @@ const Siya = {
     text = String(text || '').trim().slice(0, 300); if (!text || this.busy) return;
     this.busy = true; $('#syaIn').value = '';
     this.add('me', Util.esc(text), []);
-    const typing = document.createElement('div'); typing.className = 'sya-msg siya typing'; typing.innerHTML = `<span class="sya-av">${icon('sparkle', 'sm')}</span><div class="sya-b"><i></i><i></i><i></i></div>`;
+    const typing = document.createElement('div'); typing.className = 'sya-msg siya typing'; typing.innerHTML = `<span class="sya-av"></span><div class="sya-b"><i></i><i></i><i></i></div>`;
     $('#syaLog').appendChild(typing); $('#syaLog').scrollTop = 1e9;
     let r; try { r = await Promise.all([this.reply(text), new Promise(z => setTimeout(z, 450))]).then(x => x[0]); } catch (e) { r = { html: 'Sorry, something went wrong. Please try again.', chips: [] }; }
     typing.remove(); this.add('siya', r.html, r.chips); this.busy = false;
@@ -9122,11 +9155,48 @@ const Siya = {
     r.onend = () => { b.classList.remove('on'); this.rec = null; };
     r.start();
   },
+  /** SIYA's mark: an Envelora stamp with the V in the middle, cut into tiny puzzle pieces */
+  stampSVG() {
+    const holes = []; for (let i = 3; i < 60; i += 6) holes.push(`<circle cx="${i}" cy="0" r="2.1"/><circle cx="${i}" cy="60" r="2.1"/><circle cx="0" cy="${i}" r="2.1"/><circle cx="60" cy="${i}" r="2.1"/>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><defs><mask id="h"><rect width="60" height="60" fill="#fff"/><g fill="#000">${holes.join('')}</g></mask><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/><stop offset="1" stop-color="#b48f45"/></linearGradient><radialGradient id="b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#22405f"/><stop offset="1" stop-color="#0D1B2A"/></radialGradient></defs>`
+      + `<rect width="60" height="60" fill="#F5EBD3" mask="url(#h)"/><rect x="5.5" y="5.5" width="49" height="49" rx="2" fill="url(#b)"/><rect x="8" y="8" width="44" height="44" rx="1" fill="none" stroke="url(#g)" stroke-width=".9" stroke-dasharray="2 1.4"/>`
+      + `<g transform="translate(17.9 12.5) scale(.55)" fill="none" stroke="url(#g)" stroke-linecap="round"><path d="M4 6 L22 42" stroke-width="2.6"/><path d="M40 4 L22 42" stroke-width="4"/><circle cx="22" cy="45.5" r="3.4" fill="url(#g)" stroke="none"/></g>`
+      + `<text x="30" y="49.6" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" letter-spacing="1.6" fill="#e9d29c">SIYA</text></svg>`;
+  },
+  N: 4,
+  /** fill an element with N×N puzzle pieces of the stamp */
+  puzzle(el) {
+    if (!el || el.dataset.pz) return; el.dataset.pz = '1';
+    const n = this.N, c = (n - 1) / 2;
+    el.innerHTML = Array.from({ length: n * n }, (_, i) => {
+      const r = Math.floor(i / n), k = i % n, dx = (k - c) || (Math.random() - .5), dy = (r - c) || (Math.random() - .5);
+      const ang = Math.atan2(dy, dx), far = 26 + Math.random() * 22;
+      return `<i style="--x:${k};--y:${r};--dx:${(Math.cos(ang) * far).toFixed(1)}px;--dy:${(Math.sin(ang) * far).toFixed(1)}px;--rot:${Math.round((Math.random() - .5) * 220)}deg;--dl:${(Math.random() * 60) | 0}ms"></i>`;
+    }).join('');
+  },
+  /** pieces fly apart and come back together, then run fn */
+  burst(el, fn) {
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return fn && fn();
+    el.classList.remove('boom'); void el.offsetWidth; el.classList.add('boom');
+    clearTimeout(el._b); el._b = setTimeout(() => el.classList.remove('boom'), 900);
+    if (fn) setTimeout(fn, 820);
+  },
   init() {
     const fab = $('#siyaFab'); if (!fab) return;
-    fab.innerHTML = `<span class="sf-ring" aria-hidden="true"></span><span class="sf-ic" aria-hidden="true">${icon('sparkle')}</span><span class="sf-t">Ask SIYA</span>`;
-    fab.onclick = () => this.open();
-    $('#syaMic').innerHTML = icon('mic'); $('#syaSend').innerHTML = icon('send'); $('#syaVoice').innerHTML = icon('volume');
+    document.documentElement.style.setProperty('--spz-img', `url("data:image/svg+xml,${encodeURIComponent(this.stampSVG())}")`);
+    fab.innerHTML = `<span class="sf-ring" aria-hidden="true"></span><span class="spz sf-pz" aria-hidden="true"></span><span class="sf-t">Ask SIYA</span>`;
+    $$('.spz').forEach(el => this.puzzle(el));
+    fab.onclick = () => this.burst($('.sf-pz', fab), () => this.open());
+    // the search bar on the home pages: tap → the stamp breaks apart and SIYA opens
+    const bar = $('#siyaBar');
+    if (bar) {
+      bar.onclick = () => this.burst($('#siyaBarPz'), () => this.open());
+      bar.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bar.click(); } };
+      const tips = ['Search destinations, stays and more with SIYA', 'Ask SIYA: places to visit in Manali', 'Ask SIYA: weather in Goa this week', 'Ask SIYA: distance from Delhi to Jaipur', 'Ask SIYA: budget for Udaipur, 3 days', "Ask SIYA: what's my plan today?"];
+      let ti = 0; clearInterval(this._ph);
+      this._ph = setInterval(() => { const ph = $('#siyaBarPh'); if (!ph || document.hidden) return; ti = (ti + 1) % tips.length; ph.classList.add('out'); setTimeout(() => { ph.textContent = tips[ti]; ph.classList.remove('out'); }, 260); }, 3200);
+    }
+    $('#syaMic').innerHTML = icon('mic'); $('#siyaBar .sb-search') && ($('#siyaBar .sb-search').innerHTML = icon('search')); $('#syaSend').innerHTML = icon('send'); $('#syaVoice').innerHTML = icon('volume');
     $('#syaForm').onsubmit = e => { e.preventDefault(); this.send($('#syaIn').value); };
     $('#syaMic').onclick = () => this.listen();
     $('#syaVoice').onclick = () => { const m = this.mem(); m.voice = !m.voice; this.save(m); $('#syaVoice').classList.toggle('on', m.voice); UI.toast(m.voice ? 'SIYA will read her replies aloud.' : 'Voice replies off.'); if (!m.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
