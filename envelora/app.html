@@ -9172,8 +9172,9 @@ const Siya = {
     }
 
     // any place in India: a full travel card (about, state, best time, food, top places nearby)
-    mm = raw.match(/\b(?:tell me about|what is|whats|who is|about|kya hai|ke baare mein|info on|information about)\s+(.+?)\??$/i);
-    const topic = mm ? mm[1].replace(/\b(place|city|town|trip)\b/gi, '').trim() : place;
+    mm = raw.match(/\b(?:tell me (?:something )?about|tell about|what is|whats|who is|about|details? (?:of|about)|info(?:rmation)? (?:on|about)|history of|story of|explain)\s+(.+?)[?.!]*$/i)
+      || raw.match(/^(.+?)\s+(?:ke baare me(?:in)?|ke bare me(?:in)?|kya hai|details|info|history|ki jankari|batao|bataiye)\b.*$/i);
+    const topic = mm ? mm[1].replace(/\b(place|city|town|trip)\b/gi, '').trim() : place && q.trim().split(' ').length <= 4 ? raw.trim().replace(/[?.!]+$/, '') : place;
     if (topic) {
       const pl = place || topic, cd = await this.card(pl, topic);
       if (cd) { learnPlace(pl); this.save(m); return R(cd, this.placeChips(pl)); }
@@ -9181,7 +9182,7 @@ const Siya = {
     }
     // any other short message may just be a place name ("Konark", "Hampi ruins"): look it up
     const guess = place || (q.trim().split(' ').length <= 4 ? raw.trim().replace(/[?.!]+$/, '') : '');
-    if (guess) { const cd = await this.card(guess); if (cd) { learnPlace(guess); this.save(m); return R(cd, this.placeChips(guess)); } }
+    if (guess) { const cd = await this.card(guess, q.trim().split(' ').length <= 4 ? raw.trim().replace(/[?.!]+$/, '') : guess); if (cd) { learnPlace(guess); this.save(m); return R(cd, this.placeChips(guess)); } }
     return R("I'm still learning, so I didn't get that. Try asking about places, food, weather, distance, budget or your trip plan.", this.suggest(m));
   },
 
@@ -9189,7 +9190,7 @@ const Siya = {
   async card(p, topic) {
     const esc = Util.esc, g = guideFor(p), city = g && !g.auto, hit = PLACES.find(x => x.v.toLowerCase() === String(p).toLowerCase());
     const state = city ? g.state : g && g.auto ? (g.state === 'India' ? '' : g.state) : hit && hit.meta !== 'State' && hit.meta !== 'Guide available' ? hit.meta : '';
-    const [w, near] = await Promise.all([this.wikiFull(topic || p), Nearby.find(p).catch(() => [])]);
+    const [w, near] = await Promise.all([this.within(this.wikiFull(topic || p), 12000, null), this.within(Nearby.find(p), 6000, [])]);
     const food = (g && g.food || []).slice(0, 3).map(x => x[0]);
     const own = city ? g.attractions.slice(0, 3).map(x => x[0]) : [];
     const sights = own.concat((near || []).map(x => x.n).filter(n => !own.includes(n))).slice(0, 6);
@@ -9244,12 +9245,26 @@ const Siya = {
     return `Best time for <b>${e}</b>: usually <b>October to March</b>, when it is cool and dry. Summer (April–June) can be hot; monsoon is July–September.`;
   },
   async wikiFull(topic) {
-    try {
-      const j = await Nearby.getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(topic).trim().replace(/\s+/g, '_')), {}, 8000);
-      if (!j || j.type === 'disambiguation' || !j.extract) return null;
-      return { title: j.title, text: j.extract.split(/(?<=\.)\s/).slice(0, 3).join(' '), img: j.thumbnail && j.thumbnail.source, desc: j.description || '', geo: !!j.coordinates };
-    } catch (e) { return null; }
+    const sum = async t => {
+      try {
+        const j = await Nearby.getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(t).trim().replace(/\s+/g, '_')), {}, 7000);
+        if (!j || j.type === 'disambiguation' || !j.extract) return null;
+        return { title: j.title, text: j.extract.split(/(?<=\.)\s/).slice(0, 3).join(' '), img: j.thumbnail && j.thumbnail.source, desc: j.description || '', geo: !!j.coordinates };
+      } catch (e) { return null; }
+    };
+    const t = String(topic || '').trim(); if (!t) return null;
+    let w = await sum(t.replace(/\b\w/g, c => c.toUpperCase()));
+    if (!w) {
+      try {
+        const s = await Nearby.getJSON('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&format=json&origin=*&srsearch=' + encodeURIComponent(t + ' India'), {}, 7000);
+        const hit = s && s.query && s.query.search && s.query.search[0];
+        if (hit) w = await sum(hit.title);
+      } catch (e) { }
+    }
+    return w;
   },
+  /** wait for a promise, but never longer than ms (then use the fallback) */
+  within(pr, ms, fb) { return Promise.race([pr.catch(() => fb), new Promise(r => setTimeout(() => r(fb), ms))]); },
   async wiki(topic) {
     try {
       const j = await Nearby.getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(topic).trim().replace(/\s+/g, '_')), {}, 8000);
