@@ -2137,6 +2137,12 @@ body.mode-sealed .now-card .clock b#nowTime{color:#e6f6fc;text-shadow:0 0 10px r
 body.mode-open .adv-foot{--adv-acc:#0f4c45;--adv-q:#5d7a74;--adv-line:#1f7a6f;--adv-bg:rgba(255,255,255,.5);border-color:rgba(31,122,111,.25)}
 body.mode-sealed .adv-foot{--adv-acc:#e6f6fc;--adv-q:#a9bcc4;--adv-line:#cfe6ef;--adv-bg:#1c1d21;--adv-ink:.12;border-color:rgba(207,230,239,.18)}
 body.mode-sealed .adv-foot::before{filter:invert(1)}
+
+/* activity form: same driver for the whole trip */
+.same-cab{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:4px 0 10px;border-radius:12px;background:rgba(212,178,106,.12);border:1px solid rgba(212,178,106,.35);cursor:pointer}
+.same-cab input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold-d);flex:none}
+.same-cab b{display:block;font-size:.9rem;color:var(--navy)}
+.same-cab small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -4267,6 +4273,9 @@ const Planner = {
   activityForm(idx) {
     const t = this.trip, d = t.days[this.day];
     const a = idx == null ? this.blankAct() : Util.clone(d.items[idx]);
+    // one driver for the whole trip: new activities start with the saved driver & vehicle
+    const CAB = ['driver', 'driverPhone', 'vehicleNo', 'vehicleName', 'vehicleType', 'vehicleColor'];
+    if (idx == null && t.cab && t.cab.driver) { CAB.forEach(k => a[k] = t.cab[k] || ''); a.sameCab = true; }
     const inp = (k, label, type = 'text', ph = '') => `<div class="field"><label class="f" for="af-${k}">${label}</label><input class="input" id="af-${k}" type="${type}" placeholder="${ph}" value="${Util.esc(a[k])}" /></div>`;
     UI.sheet(idx == null ? `Add activity · Day ${this.day + 1}` : 'Edit activity', `
       <form id="actForm" novalidate autocomplete="off">
@@ -4275,6 +4284,7 @@ const Planner = {
         ${inp('place', 'Place / location', 'text', 'e.g. Candolim, North Goa')}
         <div class="grid2">${inp('from', 'Departure', 'text', 'From')}${inp('to', 'Arrival', 'text', 'To')}</div>
         <details class="grp" ${a.pickup || a.driver || a.vehicleNo ? 'open' : ''}><summary>${icon('car', 'sm')}Cab, driver & vehicle</summary>
+          <label class="same-cab"><input type="checkbox" id="af-same" ${a.sameCab ? 'checked' : ''}/><span><b>Same driver & vehicle for the whole trip</b><small>${t.cab && t.cab.driver ? `Saved: ${Util.esc(t.cab.driver)}${t.cab.vehicleNo ? ' · ' + Util.esc(t.cab.vehicleNo) : ''}. Changes here update every activity that uses it.` : 'Fill it once and every new activity gets it automatically.'}</small></span></label>
           <div class="grid2">${inp('pickup', 'Pickup point', 'text', 'Hotel lobby')}${inp('cabTime', 'Cab arrival time', 'time')}</div>
           <div class="grid2">${inp('driver', 'Driver name', 'text', 'Ramesh')}${inp('driverPhone', 'Driver phone', 'tel', '98xxxxxxxx')}</div>
           <div class="grid2">${inp('vehicleNo', 'Vehicle number', 'text', 'GA 03 AB 1234')}${inp('vehicleName', 'Vehicle name', 'text', 'Innova Crysta')}</div>
@@ -4298,9 +4308,17 @@ const Planner = {
         if (!a.title) { $('#af-err', body).textContent = 'Please add an activity title.'; $('#af-title', body).classList.add('err'); return; }
         if (a.driverPhone && !/^[+\d\s-]{8,15}$/.test(a.driverPhone)) { $('#af-err', body).textContent = 'Driver phone looks invalid.'; return; }
         if (a.checkIn && a.checkOut && a.checkOut < a.checkIn) { $('#af-err', body).textContent = 'Check-out must be after check-in.'; return; }
+        a.sameCab = $('#af-same', body).checked;
+        if (a.sameCab && !a.driver && !a.vehicleNo) { $('#af-err', body).textContent = 'Add the driver name or vehicle number to use it for the whole trip.'; return; }
         if (idx == null) d.items.push(a); else d.items[idx] = a;
+        let n = 0;
+        if (a.sameCab) {
+          // save once for the trip and copy to every activity that uses the trip driver
+          t.cab = {}; CAB.forEach(k => t.cab[k] = a[k]);
+          t.days.forEach(dd => (dd.items || []).forEach(x => { if (x.sameCab && x !== a) { CAB.forEach(k => x[k] = a[k]); n++; } }));
+        }
         this.persist();
-        UI.closeSheet(() => { this.renderTabsOnly(); UI.toast(idx == null ? 'Activity added.' : 'Activity updated.'); });
+        UI.closeSheet(() => { this.renderTabsOnly(); UI.toast((idx == null ? 'Activity added.' : 'Activity updated.') + (n ? ` Driver details updated in ${n} other activit${n > 1 ? 'ies' : 'y'}.` : '')); });
       });
     });
   },
