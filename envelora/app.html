@@ -2145,6 +2145,21 @@ body.mode-sealed .adv-foot::before{filter:invert(1)}
 .same-cab small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35;margin-top:2px}
 
 .tm .tm-to{display:block;margin-top:3px;font-size:.66rem;font-weight:600;color:var(--muted);white-space:nowrap}
+
+/* from–to tracker in the day plan card */
+.act.has-trk{min-height:150px}
+.act .tm.trk{bottom:14px;display:flex;flex-direction:column;align-items:center;--p:0}
+.act .tm.trk::after{display:none}
+.trk-t{display:block;line-height:1.2}
+.trk-t.end{color:var(--muted);font-size:.74rem}
+.trk-line{position:relative;flex:1;width:2px;min-height:26px;margin:6px 0;border-radius:2px;background:repeating-linear-gradient(to bottom,rgba(180,143,69,.55) 0 4px,transparent 4px 8px)}
+.trk-fill{position:absolute;left:0;top:0;width:100%;height:calc(var(--p) * 100%);background:var(--gold-d);border-radius:2px;transition:height 1s linear}
+.trk-dot{position:absolute;left:50%;top:calc(var(--p) * 100%);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--paper);border:2px solid var(--gold-d);box-shadow:0 0 0 3px rgba(212,178,106,.2);transition:top 1s linear}
+.trk.live .trk-dot{background:var(--gold);animation:trkPulse 1.8s ease-in-out infinite}
+.trk.done .trk-dot{background:var(--gold-d)}
+.trk.done .trk-t.end{color:var(--navy)}
+@keyframes trkPulse{50%{box-shadow:0 0 0 7px rgba(212,178,106,.28)}}
+@media (prefers-reduced-motion: reduce){.trk.live .trk-dot{animation:none}}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -4209,6 +4224,16 @@ const Planner = {
   },
 
   /* ---------- A. DAY PLAN ---------- */
+  /** move every tracker dot to where the clock is now (top = start, bottom = end) */
+  trackTick(root = document) {
+    const now = Date.now();
+    $$('.trk', root).forEach(el => {
+      const s = +el.dataset.s, e = +el.dataset.e; if (!s || !e || e <= s) return;
+      const p = Math.max(0, Math.min(1, (now - s) / (e - s)));
+      el.style.setProperty('--p', p.toFixed(4));
+      el.classList.toggle('live', now >= s && now < e); el.classList.toggle('done', now >= e);
+    });
+  },
   renderDay(host) {
     const t = this.trip, ed = this.canEdit();
     if (this.day >= t.days.length) this.day = 0;
@@ -4248,6 +4273,7 @@ const Planner = {
       if (a === 'del') UI.confirm('Delete this activity?', `"${items[i].title}" will be removed from Day ${this.day + 1}.`, { ok: 'Delete' }).then(ok => { if (ok) { items.splice(i, 1); this.persist(); this.renderDay(host); UI.toast('Activity deleted.'); } });
       if (a === 'remind') Alerts.remindActivity(t, this.day, items[i].id);
     };
+    this.trackTick(host); clearInterval(this._trk); this._trk = setInterval(() => { if (!document.hidden && Nav.has('planner')) this.trackTick(host); }, 20000);
   },
   blankAct(o = {}) { return Object.assign({ id: Util.uid('act'), time: '', title: '', place: '', from: '', to: '', mode: '', timeEnd: '', pickup: '', cabTime: '', driver: '', driverPhone: '', vehicleNo: '', vehicleName: '', vehicleType: '', vehicleColor: '', notes: '', nightHalt: '', hotel: '', checkIn: '', checkOut: '' }, o); },
   actCard(a, i, n, ed) {
@@ -4259,8 +4285,14 @@ const Planner = {
     if (a.vehicleNo || a.vehicleName) tags.push(icon('car', 'sm') + Util.esc([a.vehicleColor, a.vehicleName, a.vehicleType].filter(Boolean).join(' ')) + (a.vehicleNo ? ' · ' + Util.esc(a.vehicleNo) : ''));
     if (a.nightHalt) tags.push(icon('bed', 'sm') + 'Night halt: ' + Util.esc(a.nightHalt));
     if (a.hotel || a.checkIn) tags.push(icon('bed', 'sm') + Util.esc(a.hotel || 'Hotel') + (a.checkIn ? ' · in ' + Util.fmtDT(a.checkIn) : '') + (a.checkOut ? ' · out ' + Util.fmtDT(a.checkOut) : ''));
-    return `<div class="act">
-      <div class="tm">${a.time ? Util.fmtTime(a.time).replace(' ', '<br/>') + (a.timeEnd ? `<small class="tm-to">to ${Util.fmtTime(a.timeEnd)}</small>` : '') : '—'}</div>
+    // from–to activities: start time on top, end time at the bottom, and a dot that travels down the line with the clock
+    const date = (this.trip.days[this.day] || {}).date, at = hm => date && hm ? (() => { const d = Util.parseYmd(date); const [h, m] = hm.split(':').map(Number); d.setHours(h, m, 0, 0); return d.getTime(); })() : 0;
+    const span = a.time && a.timeEnd;
+    const tm = span
+      ? `<div class="tm trk" data-s="${at(a.time)}" data-e="${at(a.timeEnd)}"><span class="trk-t">${Util.fmtTime(a.time).replace(' ', '<br/>')}</span><span class="trk-line"><i class="trk-fill"></i><i class="trk-dot"></i></span><span class="trk-t end">${Util.fmtTime(a.timeEnd).replace(' ', '<br/>')}</span></div>`
+      : `<div class="tm">${a.time ? Util.fmtTime(a.time).replace(' ', '<br/>') : '—'}</div>`;
+    return `<div class="act${span ? ' has-trk' : ''}">
+      ${tm}
       <h4>${Util.esc(a.title)}</h4>
       ${a.place ? `<div class="pl">${icon('pin', 'sm')}${Util.esc(a.place)}</div>` : ''}
       ${tags.length ? `<div class="tags">${tags.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
