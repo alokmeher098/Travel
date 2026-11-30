@@ -2391,6 +2391,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .now-card .wx .ic svg,.now-card .wx .ic{max-width:clamp(30px,9vw,44px)}
 .now-card .wx-grid{font-size:clamp(.62rem,2.9vw,.74rem)}
 .now-card .wx-grid b{font-size:clamp(.78rem,3.6vw,.92rem)}
+
+.wv-del{opacity:.75;font-size:.8rem;margin-top:6px}
+.wv-del.armed{opacity:1;color:#ffb3a7}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -6754,8 +6757,10 @@ const Wraps = {
     if (this.busy) return; this.busy = true;
     try {
       c = Clans.get(c.id); if (!c) return;
+      const end = this.endTs(c), real = isFinite(end) && (!c.createdAt || c.createdAt < end) && Util.parseYmd(c.trip.start) <= new Date();
       for (const m of c.members) {
         if (!m.accountId) continue;
+        if (!real) { Clans.unlinkAccount(m.accountId, c.id); continue; }   // never ran as a trip: no Wrap
         const w = await this.build(c, m.accountId), l = this.list(m.accountId).filter(x => x.clanId !== c.id);
         l.unshift(w); if (!Store.set(this.key(m.accountId), l.slice(0, 12))) { w.pics = []; l[0] = w; Store.set(this.key(m.accountId), l.slice(0, 12)); }
         Clans.unlinkAccount(m.accountId, c.id);
@@ -6827,7 +6832,7 @@ const Wraps = {
     if (m.games) S.push(['g7', '🎲', `<small>Game time</small><h2 class="big">${m.pts}</h2><p>points across ${m.games} game${m.games === 1 ? '' : 's'}</p><p class="wv-sub">${m.wins ? `${m.wins} win${m.wins === 1 ? '' : 's'} 🏆` : 'Next time, champ.'}</p>`]);
     S.push(['g9', w.badge.e, `<small>Your trip personality</small><h2>${w.badge.t}</h2><p>${w.badge.d}</p>`]);
     if (w.awards.length && w.members > 1) S.push(['g2', '🎖️', `<small>Clan awards</small><ul class="wv-awards">${w.awards.map(a => `<li><span>${a.e}</span><div><small>${a.l}</small><b>${Util.esc(a.n)}</b></div><em>${a.v}</em></li>`).join('')}</ul>`]);
-    S.push(['g1', '🎁', `<small>That's a wrap</small><div class="wv-card" id="wvCard"><b>${place}</b><span>${w.days} day${w.days === 1 ? '' : 's'} · ${(m.steps * .00075).toFixed(1)} km · ${m.photos} photo${m.photos === 1 ? '' : 's'} · ${(m.places || []).length} place${(m.places || []).length === 1 ? '' : 's'}</span><span>${w.badge.e} ${w.badge.t}</span></div><div class="wv-acts"><button class="btn gold" id="wvPdf">⬇ Download PDF</button><button class="btn soft" id="wvShare">Share image</button></div><button class="wv-again" id="wvAgain">↺ Watch again</button>`]);
+    S.push(['g1', '🎁', `<small>That's a wrap</small><div class="wv-card" id="wvCard"><b>${place}</b><span>${w.days} day${w.days === 1 ? '' : 's'} · ${(m.steps * .00075).toFixed(1)} km · ${m.photos} photo${m.photos === 1 ? '' : 's'} · ${(m.places || []).length} place${(m.places || []).length === 1 ? '' : 's'}</span><span>${w.badge.e} ${w.badge.t}</span></div><div class="wv-acts"><button class="btn gold" id="wvPdf">⬇ Download PDF</button><button class="btn soft" id="wvShare">Share image</button></div><button class="wv-again" id="wvAgain">↺ Watch again</button><button class="wv-again wv-del" id="wvDel">Remove this Wrap</button>`]);
     return S;
   },
   show(w) {
@@ -6844,7 +6849,8 @@ const Wraps = {
       el.querySelector('.wv-x').onclick = () => Nav.back();
       el.querySelector('.wv-nav.l').onclick = () => go(i - 1);
       el.querySelector('.wv-nav.r').onclick = () => i < S.length - 1 && go(i + 1);
-      const sh = $('#wvShare'); if (sh) { sh.onclick = () => this.share(w); $('#wvAgain').onclick = () => go(0); $('#wvPdf').onclick = e => this.pdf(w, e.currentTarget); el.querySelectorAll('.wv-nav').forEach(b => b.style.display = 'none'); }
+      const sh = $('#wvShare'); if (sh) { sh.onclick = () => this.share(w); $('#wvAgain').onclick = () => go(0);
+        const del = $('#wvDel'); if (del) del.onclick = e => UI.armed(e.currentTarget, () => { const u = Auth.user; if (u) Store.set(this.key(u.id), this.list(u.id).filter(x => x.id !== w.id)); close(); this.renderHome(); UI.toast('Wrap removed.'); }, 'Tap again to remove'); $('#wvPdf').onclick = e => this.pdf(w, e.currentTarget); el.querySelectorAll('.wv-nav').forEach(b => b.style.display = 'none'); }
       el.querySelectorAll('.big').forEach(h => { const txt = h.textContent, n = +txt.replace(/[^\d]/g, ''), pre = txt.match(/^[^\d]*/)[0]; if (!n || n < 10) return; const t0 = performance.now(); const tick = now => { const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3); h.textContent = pre + Math.round(n * e).toLocaleString('en-IN'); if (k < 1 && h.isConnected) requestAnimationFrame(tick); else h.textContent = txt; }; requestAnimationFrame(tick); });
       if (i < S.length - 1) timer = setTimeout(() => go(i + 1), S[i][0].includes('photo') ? 7000 : 5500);
     };
