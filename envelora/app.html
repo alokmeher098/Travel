@@ -2411,7 +2411,6 @@ body.mode-sealed .siya-bar::before{background:linear-gradient(90deg,#cfe6ef,#fff
     </div>
     <p class="foot-note">Free beta · everything is free while we test. Your trips sync securely to servers in India.<br/>A copy stays on this phone so the app also works offline.</p>
   </main>
-  <button class="siya-fab" id="siyaFab" type="button" aria-label="Ask SIYA, your travel assistant"></button>
 </div>
 
 <!-- =====================================================================
@@ -9182,11 +9181,9 @@ const Siya = {
     if (fn) setTimeout(fn, 820);
   },
   init() {
-    const fab = $('#siyaFab'); if (!fab) return;
+    if (!$('#siya')) return;
     document.documentElement.style.setProperty('--spz-img', `url("data:image/svg+xml,${encodeURIComponent(this.stampSVG())}")`);
-    fab.innerHTML = `<span class="sf-ring" aria-hidden="true"></span><span class="spz sf-pz" aria-hidden="true"></span><span class="sf-t">Ask SIYA</span>`;
     $$('.spz').forEach(el => this.puzzle(el));
-    fab.onclick = () => this.burst($('.sf-pz', fab), () => this.open());
     // the search bar on the home pages: tap → the stamp breaks apart and SIYA opens
     const bar = $('#siyaBar');
     if (bar) {
