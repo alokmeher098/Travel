@@ -4608,14 +4608,17 @@ const Planner = {
   /** "Recommended for your trip": picks and tips from the guide, matched to your dates, days and group size */
   recos(t, g, ed) {
     const days = t.days.length, ppl = (t.travellers || []).length || 1, m = Util.parseYmd(t.start).getMonth();
-    const hills = /himachal|uttarakhand|sikkim|jammu|kashmir|ladakh|meghalaya|arunachal|darjeeling|manali|shimla|munnar|ooty|coorg|mussoorie|nainital/i.test(g.state + ' ' + g.name + ' ' + (g.tagline || ''));
-    const beach = /goa|andaman|lakshadweep|beach|coast|pondicherry|puducherry|gokarna|varkala/i.test(g.state + ' ' + g.name + ' ' + (g.tagline || ''));
+    g = g || { name: t.destination, state: '', tagline: '', attractions: [], food: [] };
+    const where = g.state + ' ' + g.name + ' ' + t.destination + ' ' + (g.tagline || '');
+    const hills = /himachal|uttarakhand|sikkim|jammu|kashmir|ladakh|meghalaya|arunachal|darjeeling|manali|shimla|munnar|ooty|coorg|mussoorie|nainital|spiti|kasol|leh|gangtok|shillong/i.test(where);
+    const beach = /goa|andaman|lakshadweep|beach|coast|pondicherry|puducherry|gokarna|varkala|havelock/i.test(where);
     const season = m >= 2 && m <= 5 ? (hills ? ['sun', 'Great time for the hills', 'Pleasant days and cool nights. Carry a light jacket.'] : ['sun', 'Hot months', 'See places early morning and after 4 PM. Keep water and sunscreen.'])
       : m >= 6 && m <= 8 ? ['cloud', 'Monsoon trip', hills ? 'Landslides can close hill roads. Keep a spare day and check road updates.' : beach ? 'Rough sea: water sports are usually closed. Enjoy the green views.' : 'Expect showers. Carry an umbrella and plan indoor stops.']
       : (hills ? ['cloud', 'Cold season', 'Very cold mornings, snow on high passes. Pack thermals and gloves.'] : ['sun', 'Best season', 'Pleasant weather. Book stays early, it is peak time.']);
     const pace = days <= 1 ? `One-day trip: pick 3–4 nearby places and start early.` : days <= 3 ? `${days} days: about 3 places a day, with a slow evening.` : `${days} days: keep one free half-day to rest or explore on your own.`;
     const ride = ppl >= 7 ? `Group of ${ppl}: a Tempo Traveller is cheaper per person than two cars.` : ppl >= 4 ? `Group of ${ppl}: an SUV (Innova / Ertiga) fits everyone with bags.` : ppl >= 2 ? `${ppl} travellers: a sedan or hatchback is enough.` : 'Solo: local buses, autos and shared cabs save money.';
-    const picks = (g.attractions || []).slice(0, Math.min(6, Math.max(3, days * 2)));
+    // a state-level guide lists other towns of the state, so only a city guide's own sights count as picks here
+    const picks = g.auto ? [] : (g.attractions || []).slice(0, this.recN(t));
     const food = (g.food || []).slice(0, 2).map(x => x[0]).join(' and ');
     return `<div class="card guide-sec rec-card"><h3>${icon('sparkle')}Recommended for your trip</h3>
       <div class="rec-tips">
@@ -4624,18 +4627,37 @@ const Planner = {
         <div><span>${icon('car', 'sm')}</span><p><b>Getting around</b>${Util.esc(ride)}</p></div>
         ${food ? `<div><span>${icon('star', 'sm')}</span><p><b>Don't miss</b>Try ${Util.esc(food)}.</p></div>` : ''}
       </div>
-      ${picks.length ? `<h4 class="rec-h">Top picks for ${days} day${days > 1 ? 's' : ''}</h4><ul>${picks.map(([n, d]) => `<li>${ed ? `<button class="btn soft sm add" data-add="${Util.esc(n)}" data-note="${Util.esc(d)}">${icon('plus', 'sm')}Add</button>` : ''}<b>${Util.esc(n)}</b><small>${Util.esc(d)}</small></li>`).join('')}</ul>` : ''}
+      <h4 class="rec-h">Top picks in ${Util.esc(t.destination)} for ${days} day${days > 1 ? 's' : ''}</h4>
+      <ul id="recPicks">${picks.length ? this.recList(picks.map(([n, d]) => ({ n, d })), ed) : `<li class="hint">Finding the best places in and around ${Util.esc(t.destination)}…</li>`}</ul>
     </div>`;
+  },
+  recN(t) { return Math.min(8, Math.max(4, t.days.length * 3)); },
+  recList(l, ed) { return l.map(x => `<li>${ed ? `<button class="btn soft sm add" data-add="${Util.esc(x.n)}" data-note="${Util.esc(x.d)}">${icon('plus', 'sm')}Add</button>` : ''}<b>${Util.esc(x.n)}</b><small>${Util.esc(x.d)}</small></li>`).join(''); },
+  /** fill the picks with real places around the traveller's destination (nearest famous first), then the city guide's own sights */
+  recFill(host, t, g, ed, near) {
+    const box = $('#recPicks', host); if (!box) return;
+    const own = g && !g.auto ? (g.attractions || []).map(([n, d]) => ({ n, d })) : [];
+    const nb = (near || []).map(x => ({ n: x.n, d: `${x.type} · ${x.km < 1 ? 'in ' + t.destination : x.km + ' km from ' + t.destination}` }));
+    const seen = new Set(), out = [];
+    [...own.slice(0, 3), ...nb.slice(0, 5), ...own.slice(3), ...nb.slice(5)].forEach(x => { const k = x.n.toLowerCase(); if (!seen.has(k) && out.length < this.recN(t)) { seen.add(k); out.push(x); } });
+    box.innerHTML = out.length ? this.recList(out, ed) : `<li class="hint">No famous places found near ${Util.esc(t.destination)} yet. Check the spelling of the destination, or add places from the map.</li>`;
   },
   renderGuide(host) {
     const t = this.trip, g = guideFor(t.destination), ed = this.canEdit();
     setTimeout(() => this.heroPhoto(host, t.destination), 0);
     if (!g) {
       host.innerHTML = `<div class="guide-hero" style="background:linear-gradient(135deg,var(--navy),var(--navy-3))"><span class="big">🧭</span><h2>${Util.esc(t.destination)}</h2><p>Detailed guide coming soon for this destination.</p></div>
+        ${this.recos(t, null, ed)}
         <div class="card"><h3>General tips for India travel</h3><ul style="padding-left:18px;margin:0">
         <li>Keep digital + paper copies of ID for hotel check-ins.</li><li>UPI works almost everywhere; carry some cash for small towns.</li>
         <li>Save the local emergency number 112.</li><li>Book trains on IRCTC early during holidays.</li></ul></div>
         <div class="card"><h3>Explore our ready guides</h3><div class="share-chips">${Object.values(DESTINATIONS).map(d => `<span class="chip">${d.emoji} ${d.name}</span>`).join('')}</div></div>`;
+      Nearby.find(t.destination).then(l => this.recFill(host, t, null, ed, l)).catch(() => this.recFill(host, t, null, ed, []));
+      host.onclick = e => {
+        const b = e.target.closest('[data-add]'); if (!b) return;
+        t.days[this.day].items.push(this.blankAct({ title: b.dataset.add, place: t.destination, notes: b.dataset.note }));
+        this.persist(); UI.toast(`Added to Day ${this.day + 1}.`); b.disabled = true; b.innerHTML = icon('check', 'sm') + 'Added';
+      };
       return;
     }
     const sec = (k, title, ic) => `<div class="card guide-sec"><h3>${icon(ic)}${title}</h3><ul>${g[k].map(([n, d]) => `<li>${ed && k !== 'food' ? `<button class="btn soft sm add" data-add="${Util.esc(n)}" data-note="${Util.esc(d)}">${icon('plus', 'sm')}Day ${this.day + 1}</button>` : ''}<b>${Util.esc(n)}</b><br/><span class="hint">${Util.esc(d)}</span></li>`).join('')}</ul></div>`;
@@ -4648,9 +4670,10 @@ const Planner = {
       ${sec('shopping', 'Shopping', 'bag')}${sec('activities', 'Activities', 'sparkle')}
       <div class="card guide-sec"><h3>${icon('info')}Travel tips</h3><ul>${g.tips.map(x => `<li>${Util.esc(x)}</li>`).join('')}</ul></div>`;
     Nearby.find(t.destination).then(list => {
+      this.recFill(host, t, g, ed, list);
       const box = $('#nearbySec', host); if (!box) return;
       box.innerHTML = `<h3>${icon('pin')}Famous places within 30 km</h3>` + (list.length ? `<ul>${list.map(x => `<li>${ed ? `<button class="btn soft sm add" data-add="${Util.esc(x.n)}" data-note="${Util.esc(x.type + ' · ' + x.km + ' km away')}">${icon('plus', 'sm')}Day ${this.day + 1}</button>` : ''}<b>${x.ic} ${Util.esc(x.n)}</b><br/><span class="hint">${Util.esc(x.type)} · ${x.km} km away</span></li>`).join('')}</ul>` : '<p class="hint" style="margin:0">No well-known places found within 30 km.</p>') + '<p class="hint" style="margin:8px 0 0">Live from OpenStreetMap. Distances are straight-line.</p>';
-    }).catch(() => { const box = $('#nearbySec', host); if (box) box.querySelector('.hint').textContent = 'Could not load nearby places right now (no internet, or blocked in this preview). The list below still works.'; });
+    }).catch(() => { this.recFill(host, t, g, ed, []); const box = $('#nearbySec', host); if (box) box.querySelector('.hint').textContent = 'Could not load nearby places right now (no internet, or blocked in this preview). The list below still works.'; });
     host.onclick = e => {
       const b = e.target.closest('[data-add]'); if (!b) return;
       t.days[this.day].items.push(this.blankAct({ title: b.dataset.add, place: g.name, notes: b.dataset.note }));
