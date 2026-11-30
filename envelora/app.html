@@ -2199,6 +2199,16 @@ body.mode-sealed .adv-foot::before{filter:invert(1)}
 .rt-pin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0D1B2A;color:#e9d29c;font:700 13px/1 var(--sans);border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .rt-pin.first{background:#2f7a57;color:#fff}.rt-pin.last{background:#a8443a;color:#fff}
 .rt-note{margin:10px 0 0}
+
+/* place guide: recommendations */
+.rec-card{border:1px solid rgba(212,178,106,.55);background:linear-gradient(180deg,rgba(212,178,106,.12),rgba(255,255,255,.6))}
+.rec-tips{display:grid;gap:10px;margin:4px 0 6px}
+.rec-tips>div{display:flex;gap:10px;align-items:flex-start}
+.rec-tips span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(212,178,106,.22);color:var(--gold-d)}
+.rec-tips p{margin:0;font-size:.86rem;line-height:1.4;color:var(--ink)}
+.rec-tips b{display:block;color:var(--navy);font-size:.88rem}
+.rec-h{margin:14px 0 4px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-family:var(--sans)}
+.rec-card li b{display:block}.rec-card li small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -4595,6 +4605,28 @@ const Planner = {
       h.classList.add('has-photo'); h.style.backgroundImage = `linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.6)),url("${p.src.replace(/"/g, '%22')}")`;
     }).catch(() => { });
   },
+  /** "Recommended for your trip": picks and tips from the guide, matched to your dates, days and group size */
+  recos(t, g, ed) {
+    const days = t.days.length, ppl = (t.travellers || []).length || 1, m = Util.parseYmd(t.start).getMonth();
+    const hills = /himachal|uttarakhand|sikkim|jammu|kashmir|ladakh|meghalaya|arunachal|darjeeling|manali|shimla|munnar|ooty|coorg|mussoorie|nainital/i.test(g.state + ' ' + g.name + ' ' + (g.tagline || ''));
+    const beach = /goa|andaman|lakshadweep|beach|coast|pondicherry|puducherry|gokarna|varkala/i.test(g.state + ' ' + g.name + ' ' + (g.tagline || ''));
+    const season = m >= 2 && m <= 5 ? (hills ? ['sun', 'Great time for the hills', 'Pleasant days and cool nights. Carry a light jacket.'] : ['sun', 'Hot months', 'See places early morning and after 4 PM. Keep water and sunscreen.'])
+      : m >= 6 && m <= 8 ? ['cloud', 'Monsoon trip', hills ? 'Landslides can close hill roads. Keep a spare day and check road updates.' : beach ? 'Rough sea: water sports are usually closed. Enjoy the green views.' : 'Expect showers. Carry an umbrella and plan indoor stops.']
+      : (hills ? ['cloud', 'Cold season', 'Very cold mornings, snow on high passes. Pack thermals and gloves.'] : ['sun', 'Best season', 'Pleasant weather. Book stays early, it is peak time.']);
+    const pace = days <= 1 ? `One-day trip: pick 3–4 nearby places and start early.` : days <= 3 ? `${days} days: about 3 places a day, with a slow evening.` : `${days} days: keep one free half-day to rest or explore on your own.`;
+    const ride = ppl >= 7 ? `Group of ${ppl}: a Tempo Traveller is cheaper per person than two cars.` : ppl >= 4 ? `Group of ${ppl}: an SUV (Innova / Ertiga) fits everyone with bags.` : ppl >= 2 ? `${ppl} travellers: a sedan or hatchback is enough.` : 'Solo: local buses, autos and shared cabs save money.';
+    const picks = (g.attractions || []).slice(0, Math.min(6, Math.max(3, days * 2)));
+    const food = (g.food || []).slice(0, 2).map(x => x[0]).join(' and ');
+    return `<div class="card guide-sec rec-card"><h3>${icon('sparkle')}Recommended for your trip</h3>
+      <div class="rec-tips">
+        <div><span>${icon(season[0], 'sm')}</span><p><b>${season[1]}</b>${Util.esc(season[2])}</p></div>
+        <div><span>${icon('route', 'sm')}</span><p><b>Pace</b>${Util.esc(pace)}</p></div>
+        <div><span>${icon('car', 'sm')}</span><p><b>Getting around</b>${Util.esc(ride)}</p></div>
+        ${food ? `<div><span>${icon('star', 'sm')}</span><p><b>Don't miss</b>Try ${Util.esc(food)}.</p></div>` : ''}
+      </div>
+      ${picks.length ? `<h4 class="rec-h">Top picks for ${days} day${days > 1 ? 's' : ''}</h4><ul>${picks.map(([n, d]) => `<li>${ed ? `<button class="btn soft sm add" data-add="${Util.esc(n)}" data-note="${Util.esc(d)}">${icon('plus', 'sm')}Add</button>` : ''}<b>${Util.esc(n)}</b><small>${Util.esc(d)}</small></li>`).join('')}</ul>` : ''}
+    </div>`;
+  },
   renderGuide(host) {
     const t = this.trip, g = guideFor(t.destination), ed = this.canEdit();
     setTimeout(() => this.heroPhoto(host, t.destination), 0);
@@ -4609,6 +4641,7 @@ const Planner = {
     const sec = (k, title, ic) => `<div class="card guide-sec"><h3>${icon(ic)}${title}</h3><ul>${g[k].map(([n, d]) => `<li>${ed && k !== 'food' ? `<button class="btn soft sm add" data-add="${Util.esc(n)}" data-note="${Util.esc(d)}">${icon('plus', 'sm')}Day ${this.day + 1}</button>` : ''}<b>${Util.esc(n)}</b><br/><span class="hint">${Util.esc(d)}</span></li>`).join('')}</ul></div>`;
     host.innerHTML = `
       <div class="guide-hero" style="background:${g.grad}"><span class="big">${g.emoji}</span><p>${Util.esc(g.state)}</p><h2>${Util.esc(g.name)}</h2><p>${Util.esc(g.tagline)}</p></div>
+      ${this.recos(t, g, ed)}
       ${g.maps ? `<div class="card"><h3>${icon('pin')}Open in Google Maps</h3><div class="share-chips"><a class="chip" target="_blank" rel="noopener" href="${g.maps.sights}">📍 Sights</a><a class="chip" target="_blank" rel="noopener" href="${g.maps.food}">🍽️ Restaurants</a><a class="chip" target="_blank" rel="noopener" href="${g.maps.stay}">🏨 Hotels</a></div><p class="hint" style="margin:8px 0 0">Quick guide based on ${Util.esc(g.state === 'India' ? g.name : g.state)}. Check timings and prices locally.</p></div>` : ''}
       <div class="card guide-sec" id="nearbySec"><h3>${icon('pin')}Famous places within 30 km</h3><p class="hint" style="margin:0">Finding forts, beaches, waterfalls, temples and more near ${Util.esc(g.name)}…</p></div>
       ${sec('attractions', 'Tourist attractions', 'pin')}${sec('food', 'Famous food', 'sun')}${sec('restaurants', 'Restaurants', 'star')}
@@ -8759,8 +8792,8 @@ const Home = {
   /** Clan trips open in the clan itself: the leader edits the shared plan, members only view it. */
   openTrip(el) {
     const c = el.dataset.tclan && Clans.get(el.dataset.tclan), u = Auth.user;
-    if (c && u && Clans.member(c, u.id)) return Planner.open({ clanId: c.id, readOnly: !Perm.can(c, u.id, 'editTrip') });
-    Planner.open({ tripId: el.dataset.trip });
+    if (c && u && Clans.member(c, u.id)) return Planner.open({ clanId: c.id, readOnly: !Perm.can(c, u.id, 'editTrip'), tab: 0 });
+    Planner.open({ tripId: el.dataset.trip, tab: 0 });
   },
   /** one quiet line under the trips row: "Photos · Wikimedia Commons · Credits" */
   creditNote() {
