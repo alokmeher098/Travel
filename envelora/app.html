@@ -2211,6 +2211,23 @@ body.mode-sealed .adv-foot::before{filter:invert(1)}
 .rec-card li b{display:block}.rec-card li small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
 
 #recPicks .linkish{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--gold-d);text-decoration:underline;cursor:pointer}
+
+/* trip form: route with stops */
+.sf-route .btn.sm{margin:8px 0 4px}
+.rb{position:relative;padding:4px 0 0 6px}
+.rb::before{content:'';position:absolute;left:12px;top:16px;bottom:16px;width:2px;background:repeating-linear-gradient(to bottom,rgba(180,143,69,.6) 0 4px,transparent 4px 8px)}
+.rb-end,.rb-stop{position:relative;display:flex;align-items:center;gap:8px;padding:5px 0}
+.rb-end b{font-weight:600;color:var(--navy);font-size:.92rem}
+.rb-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--gold-d);z-index:1}
+.rb-dot.a{background:#2f7a57;border-color:#2f7a57}.rb-dot.b{background:#a8443a;border-color:#a8443a}
+.rb-stop .ac{flex:1;min-width:0}.rb-stop .input{padding:9px 12px}
+.rb-stop select.input{flex:none;width:auto;max-width:42%}
+.rb-stop .icon-btn{flex:none}
+.rb-map{margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--rule,#d9c9a3);background:#e8e2d4}
+.rb-mapin{height:190px}
+.rb-sum{padding:8px 12px;font-size:.8rem;color:var(--muted);background:rgba(255,255,255,.6)}.rb-sum b{color:var(--navy)}
+.rb-map[hidden]{display:none}
+.sf-route .hint{display:block}.sf-route .btn.sm{display:inline-flex}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -4204,6 +4221,12 @@ const Planner = {
         <div class="field"><label class="f" for="sf-from">Starting from</label>
           <div class="ac"><input class="input" id="sf-from" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac-from" autocomplete="off" placeholder="e.g. Delhi" value="${Util.esc(t ? t.from : '')}" />
           <ul class="ac-list" id="ac-from" role="listbox" hidden></ul></div></div>
+        <div class="field sf-route"><label class="f">Route</label>
+          <div class="rb" id="sfRoute"></div>
+          <button type="button" class="btn soft sm" id="sfAddStop">${icon('plus', 'sm')}Add a stop on the way</button>
+          <small class="hint">Exploring a city on the way? Add it as a stop, like Delhi between Raipur and Manali.</small>
+          <div class="rb-map" id="sfMapBox" hidden><div id="sfMap" class="rb-mapin" role="application" aria-label="Route preview"></div><div class="rb-sum" id="sfSum"></div></div>
+        </div>
         <div class="grid2">
           <div class="field"><label class="f" for="sf-start">Trip start${lockDates ? ' 🔒' : ''}</label><input class="input" type="date" id="sf-start" min="${editing && t.start < today ? t.start : today}" value="${start}" ${lockDates ? 'readonly aria-readonly="true"' : ''}/><small class="hint">${lockDates ? 'The day you leave home · locked after payment' : 'The day you leave home'}</small></div>
           <div class="field"><label class="f" for="sf-end">Trip end</label><input class="input" type="date" id="sf-end" min="${lockDates ? t.end : start}" value="${end}" /><small class="hint">${lockDates ? 'The day you reach back home · can only be moved later (extra days are paid)' : 'The day you reach back home'}</small></div>
@@ -4228,6 +4251,7 @@ const Planner = {
     const byName = n => PLACES.find(p => p.v === n);
     Autocomplete.attach($('#sf-dest'), $('#ac-dest'), PLACES, DEST_SUGGEST.map(byName).filter(Boolean));
     Autocomplete.attach($('#sf-from'), $('#ac-from'), PLACES.filter(p => p.meta !== 'Guide available' && p.meta !== 'State'), ORIGIN_SUGGEST.map(n => PLACES.find(p => p.v === n || p.alias === n)).filter(Boolean));
+    this.routeBuilder(f, t ? (t.stops || []) : []);
     if (!editing) {
       const cur = names.slice();
       const drawNames = () => {
@@ -4286,7 +4310,7 @@ const Planner = {
         if (destChanged) {
           t.days.forEach(d => { d.items = []; });
         }
-        Object.assign(t, { destination: dest, from, start: s, end: en });
+        Object.assign(t, { destination: dest, from, start: s, end: en, stops: this.readStops(f) });
         Trips.syncDays(t);
         if (destChanged) this.syncPack(t);
         this.persist(); this.editingSetup = false; this.render();
@@ -4298,6 +4322,7 @@ const Planner = {
       const nm = $$('#sf-names input').map((i, k) => i.value.trim() || (k === 0 ? '' : 'Traveller ' + (k + 1)));
       if (!nm[0]) { err.textContent = 'Please enter the trip leader\'s name.'; $('#sf-names input').focus(); return; }
       this.trip = Trips.create({ destination: dest, from, start: s, end: en, names: nm });
+      this.trip.stops = this.readStops(f);
       if (this.kind && this.kind !== 'plan') { this.trip.kind = this.kind; }
       this.persist(); this.tab = 0; this.day = 0; this.render();
       UI.toast('Your trip letter is drafted. Add your day plan!');
@@ -4674,6 +4699,54 @@ const Planner = {
     if (out.length) box.innerHTML = this.recList(out, ed);
     else if (failed) { box.innerHTML = `<li class="hint">Could not load places right now. <button class="linkish" type="button" id="recRetry">Try again</button></li>`; $('#recRetry', box).onclick = () => { box.innerHTML = `<li class="hint">Finding the best places in and around ${Util.esc(t.destination)}…</li>`; Nearby.find(t.destination).then(l => this.recFill(host, t, g, ed, l)).catch(() => this.recFill(host, t, g, ed, [], true)); }; }
     else box.innerHTML = `<li class="hint">We couldn't find well-known sights around ${Util.esc(t.destination)}. Add your own places in the Day Plan.</li>`;
+  },
+  /** stops between start and destination: [{ name, nights }] */
+  readStops(f) { return $$('.rb-stop', f).map(r => ({ name: $('input', r).value.trim().slice(0, 80), nights: +$('select', r).value || 0 })).filter(x => x.name).slice(0, 8); },
+  routeBuilder(f, stops) {
+    const box = $('#sfRoute', f), opts = n => [0, 1, 2, 3, 4, 5].map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${k === 0 ? 'Pass through' : k + ' night' + (k > 1 ? 's' : '')}</option>`).join('');
+    const row = (s, i) => `<div class="rb-stop"><span class="rb-dot"></span><div class="ac"><input class="input" placeholder="Stop ${i + 1}, e.g. Delhi" value="${Util.esc(s.name || '')}" aria-label="Stop ${i + 1}"/><ul class="ac-list" hidden></ul></div><select class="input" aria-label="Stay at this stop">${opts(s.nights || 0)}</select><button type="button" class="icon-btn sm" data-rm aria-label="Remove stop">${icon('close', 'sm')}</button></div>`;
+    const ends = () => ({ a: $('#sf-from').value.trim(), b: $('#sf-dest').value.trim() });
+    const draw = list => {
+      const e = ends();
+      box.innerHTML = `<div class="rb-end"><span class="rb-dot a"></span><b>${Util.esc(e.a || 'Starting place')}</b></div>${list.map(row).join('')}<div class="rb-end"><span class="rb-dot b"></span><b>${Util.esc(e.b || 'Destination')}</b></div>`;
+      $$('.rb-stop input', box).forEach(inp => Autocomplete.attach(inp, inp.nextElementSibling, PLACES.filter(p => p.meta !== 'State')));
+      preview();
+    };
+    const cur = () => this.readStopsRaw(box);
+    let tm;
+    const preview = () => { clearTimeout(tm); tm = setTimeout(() => this.routePreview(f), 900); };
+    $('#sfAddStop', f).onclick = () => { const l = cur(); if (l.length >= 8) return UI.toast('Up to 8 stops.'); l.push({ name: '', nights: 0 }); draw(l); const ins = $$('.rb-stop input', box); ins[ins.length - 1].focus(); };
+    box.onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return; const i = $$('.rb-stop', box).indexOf(b.closest('.rb-stop')), l = cur(); l.splice(i, 1); draw(l); };
+    box.addEventListener('change', preview);
+    ['#sf-from', '#sf-dest'].forEach(id => ['change', 'blur'].forEach(ev => $(id, f).addEventListener(ev, () => { const e = ends(), en = $$('.rb-end b', box); if (en[0]) en[0].textContent = e.a || 'Starting place'; if (en[1]) en[1].textContent = e.b || 'Destination'; preview(); })));
+    draw(stops.map(s => ({ name: s.name, nights: s.nights || 0 })));
+  },
+  readStopsRaw(box) { return $$('.rb-stop', box).map(r => ({ name: $('input', r).value, nights: +$('select', r).value || 0 })); },
+  /** small map of start → stops → destination (only when start and destination are filled) */
+  async routePreview(f) {
+    const a = $('#sf-from', f).value.trim(), b = $('#sf-dest', f).value.trim(), mb = $('#sfMapBox', f); if (!mb) return;
+    const names = [a, ...this.readStops(f).map(s => s.name), b].filter(Boolean);
+    if (!a || !b) { mb.hidden = true; return; }
+    const seq = this._rpSeq = (this._rpSeq || 0) + 1;
+    mb.hidden = false; $('#sfSum', f).textContent = 'Finding your route…';
+    try { await LiveMap.load(); } catch (e) { $('#sfSum', f).textContent = 'Map could not load. Check your internet.'; return; }
+    const pts = [];
+    for (const n of names) { const p = await RouteMap.geocode(n, ''); if (seq !== this._rpSeq) return; if (p) pts.push({ n, p }); }
+    if (!document.body.contains(mb)) return;
+    if (!this._rpMap || !document.body.contains(this._rpMap.getContainer())) {
+      this._rpMap = L.map($('#sfMap', f), { zoomControl: false, attributionControl: true, dragging: true, scrollWheelZoom: false });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(this._rpMap);
+    }
+    const m = this._rpMap; if (this._rpLayer) this._rpLayer.remove();
+    if (pts.length < 2) { $('#sfSum', f).textContent = 'Some places could not be found on the map. Check the spelling.'; m.setView([22.5, 79], 4); return; }
+    const rd = await RouteMap.road(pts.map(x => x.p)); if (seq !== this._rpSeq) return;
+    const g = L.layerGroup();
+    if (rd) { L.polyline(rd.line, { color: '#0D1B2A', weight: 6, opacity: .25 }).addTo(g); L.polyline(rd.line, { color: '#b48f45', weight: 4 }).addTo(g); }
+    else L.polyline(pts.map(x => x.p), { color: '#b48f45', weight: 3, dashArray: '6 8' }).addTo(g);
+    pts.forEach((x, i) => L.marker(x.p, { icon: L.divIcon({ html: `<span class="rt-pin${i === 0 ? ' first' : i === pts.length - 1 ? ' last' : ''}">${i + 1}</span>`, className: 'rt-ic', iconSize: [26, 26], iconAnchor: [13, 13] }), title: x.n }).addTo(g));
+    g.addTo(m); this._rpLayer = g;
+    setTimeout(() => { m.invalidateSize(); m.fitBounds(L.latLngBounds(rd ? rd.line : pts.map(x => x.p)).pad(.15)); }, 60);
+    $('#sfSum', f).innerHTML = `${pts.map(x => Util.esc(x.n)).join(' → ')}${rd ? ` · <b>${Math.round(rd.km)} km</b> · about <b>${rd.min >= 60 ? Math.floor(rd.min / 60) + ' h ' + Math.round(rd.min % 60) + ' min' : Math.round(rd.min) + ' min'}</b> driving` : ''}`;
   },
   renderGuide(host) {
     const t = this.trip, g = guideFor(t.destination), ed = this.canEdit();
@@ -7043,6 +7116,12 @@ const RouteMap = {
   cache() { return Store.get(this.GEO_KEY, {}) || {}; },
   /** ordered stops for one day: travel "from → to", otherwise the place */
   stops(t, di) {
+    if (di < 0) {                                   // whole trip: start → stops → destination
+      const S = [{ name: t.from, acts: [{ title: 'Start of the trip', time: '' }] }]
+        .concat((t.stops || []).map(s => ({ name: s.name, acts: [{ title: s.nights ? `Stop · ${s.nights} night${s.nights > 1 ? 's' : ''}` : 'Stop on the way', time: '' }] })))
+        .concat([{ name: t.destination, acts: [{ title: 'Destination', time: '' }] }]).filter(x => x.name);
+      return { stops: S, missing: [] };
+    }
     const items = (t.days[di].items || []).slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
     const out = [];
     const push = (name, a, kind) => {
@@ -7069,7 +7148,8 @@ const RouteMap = {
     };
     // the place near the trip city first, then the place on its own
     let p = near && !name.toLowerCase().includes(near.toLowerCase()) ? await q(name + ', ' + near) : null;
-    if (!p) { await new Promise(r => setTimeout(r, 1100)); p = await q(name); }
+    const tried = !!(near && !name.toLowerCase().includes(near.toLowerCase()));
+    if (!p) { if (tried) await new Promise(r => setTimeout(r, 1100)); p = await q(name); }   // be gentle with the free map server
     if (p) { const cc = this.cache(); cc[k] = p; const keys = Object.keys(cc); if (keys.length > 300) delete cc[keys[0]]; Store.set(this.GEO_KEY, cc); }
     return p;
   },
@@ -7091,9 +7171,9 @@ const RouteMap = {
   todayIdx(t) { const i = t.days.findIndex(d => d.date === Util.ymd(new Date())); return i < 0 ? 0 : i; },
   open(c) {
     const t = c && c.trip; if (!t || !t.days || !t.days.length) return UI.toast('Add a day plan first.', 'err');
-    this.clanId = c.id; this.day = this.todayIdx(t);
+    this.clanId = c.id; this.day = t.days.some(d => d.date === Util.ymd(new Date())) ? this.todayIdx(t) : -1;   // before the trip: the whole route
     UI.sheet('Sightseeing route', `
-      <div class="rt-days" id="rtDays">${t.days.map((d, i) => `<button class="chip${i === this.day ? ' on' : ''}" data-rd="${i}">Day ${i + 1}<small>${Util.fmtDate(d.date, { day: 'numeric', month: 'short' })}</small></button>`).join('')}</div>
+      <div class="rt-days" id="rtDays"><button class="chip${this.day === -1 ? ' on' : ''}" data-rd="-1">Whole trip<small>${Util.esc(t.from || 'Start')} → ${Util.esc(t.destination)}</small></button>${t.days.map((d, i) => `<button class="chip${i === this.day ? ' on' : ''}" data-rd="${i}">Day ${i + 1}<small>${Util.fmtDate(d.date, { day: 'numeric', month: 'short' })}</small></button>`).join('')}</div>
       <div class="lm-wrap rt-wrap"><div id="rtMap" class="lm-map rt-map" role="application" aria-label="Route map"></div><div class="rt-load" id="rtLoad">Finding places…</div></div>
       <div class="rt-sum" id="rtSum"></div>
       <ol class="rt-list" id="rtList"></ol>
@@ -7111,7 +7191,7 @@ const RouteMap = {
   /** stop list under the map (also works without the map) */
   list(stops) {
     const c = Clans.get(this.clanId), t = c.trip, { stops: s, missing } = stops ? { stops, missing: this._missing || [] } : this.stops(t, this.day);
-    const nowT = Util.pad(new Date().getHours()) + ':' + Util.pad(new Date().getMinutes()), isT = t.days[this.day].date === Util.ymd(new Date());
+    const nowT = Util.pad(new Date().getHours()) + ':' + Util.pad(new Date().getMinutes()), isT = this.day >= 0 && t.days[this.day].date === Util.ymd(new Date());
     $('#rtList').innerHTML = s.length ? s.map((x, i) => {
       const a = x.acts[0], done = isT && x.acts.every(y => y.time && (y.timeEnd || y.time) < nowT);
       return `<li class="${done ? 'done' : ''}${x.pt === null ? ' nf' : ''}"><span class="rt-n">${i + 1}</span><div><b>${Util.esc(x.name)}</b><small>${a.time ? Util.fmtSpan(a) + ' · ' : ''}${Util.esc(x.acts.map(y => y.title).join(', '))}${x.pt === null ? ' · not found on the map' : ''}</small></div></li>`;
@@ -7126,7 +7206,7 @@ const RouteMap = {
     this.list(stops); sum.innerHTML = '';
     if (!stops.length) { load.textContent = 'No places to show for this day.'; load.hidden = false; return; }
     load.textContent = 'Finding places…'; load.hidden = false;
-    const near = t.destination || '';
+    const near = this.day < 0 ? '' : t.destination || '';
     for (const s of stops) { s.pt = await this.geocode(s.name, near); if (seq !== this.seq) return; }
     this.list(stops);
     const pts = stops.filter(s => s.pt).map(s => s.pt);
