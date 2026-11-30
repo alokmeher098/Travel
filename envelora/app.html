@@ -2376,8 +2376,8 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 .sya-msg.siya .sya-b:has(.sya-img){padding-top:10px}
 .sya-pt{font-family:var(--serif);font-size:1.05rem}
 
-/* full-screen SIYA: rises in and sinks away straight (no sideways slide) */
-#siya:not(.sya-pop){transform:translateY(28px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,visibility .3s}
+/* full-screen SIYA: drops in from the top and goes back up (no sideways slide) */
+#siya:not(.sya-pop){transform:translateY(-36px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,visibility .3s}
 #siya:not(.sya-pop).open{transform:none;opacity:1}
 </style>
 </head>
