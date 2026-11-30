@@ -2359,6 +2359,14 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 .sya-scrim[hidden]{display:none}
 #siya.sya-pop{z-index:59 !important}
 #syaScrim svg{display:none}
+
+/* smoother SIYA open/close */
+#siya{will-change:transform;contain:layout paint}
+#siya.sya-pop{transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility .34s}
+#siya.sya-pop:not(.open){transition:transform .28s cubic-bezier(.4,0,1,1),visibility .28s}
+#siya.sya-pop{height:min(74dvh,620px)}
+.sya-body{overscroll-behavior:contain;scroll-padding-bottom:12px}
+.sya-scrim{transition:opacity .28s ease}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -9229,18 +9237,23 @@ const Siya = {
     ov.classList.toggle('sya-pop', !!opts.popup);
     if (opts.popup) { scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add('on')); }
     UI.openOverlay('siya', () => { scrim.classList.remove('on'); setTimeout(() => { if (!ov.classList.contains('open')) { scrim.hidden = true; ov.classList.remove('sya-pop'); } }, 380); });
-    this.burst($('#siya .sya-logo'));
+    if (!opts.popup) setTimeout(() => this.burst($('#siya .sya-logo')), 380);
     const m = this.mem(), log = $('#syaLog');
     $('#syaVoice').classList.toggle('on', !!m.voice);
     if (!m.msgs.length) this.add('siya', `${this.hello(m)} I'm <b>SIYA</b>, your travel buddy. Ask me about places, food, weather, distance, budget or your trip.`, this.suggest(m), true);
     else { log.innerHTML = ''; m.msgs.forEach(x => this.paint(x.who, x.html, [])); this.chips(this.suggest(m)); }
-    log.scrollTop = log.scrollHeight;
+    this.toEnd(false);
     setTimeout(() => $('#syaIn').focus({ preventScroll: true }), 300);
+  },
+  toEnd(smooth) {
+    const sc = $('#siya .sya-body'); if (!sc) return;
+    const go = () => sc.scrollTo({ top: sc.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    go(); requestAnimationFrame(go); setTimeout(go, 320);          // again after the keyboard / layout settles
   },
   paint(who, html, chips) {
     const log = $('#syaLog'), d = document.createElement('div');
     d.className = 'sya-msg ' + who; d.innerHTML = who === 'siya' ? `<span class="sya-av" aria-hidden="true"></span><div class="sya-b">${html}</div>` : `<div class="sya-b">${html}</div>`;
-    log.appendChild(d); this.chips(chips); log.scrollTop = log.scrollHeight;
+    log.appendChild(d); this.chips(chips); this.toEnd(true);
   },
   chips(list) {
     const box = $('#syaChips'); if (!box) return;
@@ -9255,7 +9268,7 @@ const Siya = {
     this.busy = true; $('#syaIn').value = '';
     this.add('me', Util.esc(text), []);
     const typing = document.createElement('div'); typing.className = 'sya-msg siya typing'; typing.innerHTML = `<span class="sya-av"></span><div class="sya-b"><i></i><i></i><i></i></div>`;
-    $('#syaLog').appendChild(typing); $('#syaLog').scrollTop = 1e9;
+    $('#syaLog').appendChild(typing); this.toEnd(true);
     let r; try { r = await Promise.all([this.reply(text), new Promise(z => setTimeout(z, 450))]).then(x => x[0]); } catch (e) { r = { html: 'Sorry, something went wrong. Please try again.', chips: [] }; }
     typing.remove(); this.add('siya', r.html, r.chips); this.busy = false;
     if (this.mem().voice) this.speak(r.html);
@@ -9326,7 +9339,7 @@ const Siya = {
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return fn && fn();
     el.classList.remove('boom'); void el.offsetWidth; el.classList.add('boom');
     clearTimeout(el._b); el._b = setTimeout(() => el.classList.remove('boom'), 950);
-    if (fn) setTimeout(fn, 880);
+    if (fn) setTimeout(fn, 180);
   },
   init() {
     if (!$('#siya')) return;
@@ -9356,6 +9369,8 @@ const Siya = {
       }, 3000);
     }
     $('#syaMic').innerHTML = icon('mic'); $('#siyaBar .sb-search') && ($('#siyaBar .sb-search').innerHTML = icon('search')); $('#syaSend').innerHTML = icon('send'); $('#syaVoice').innerHTML = icon('volume');
+    $('#syaIn').addEventListener('focus', () => setTimeout(() => this.toEnd(false), 300));
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { if ($('#siya').classList.contains('open')) this.toEnd(false); });
     $('#syaForm').onsubmit = e => { e.preventDefault(); this.send($('#syaIn').value); };
     $('#syaMic').onclick = () => this.listen();
     $('#syaVoice').onclick = () => { const m = this.mem(); m.voice = !m.voice; this.save(m); $('#syaVoice').classList.toggle('on', m.voice); UI.toast(m.voice ? 'SIYA will read her replies aloud.' : 'Voice replies off.'); if (!m.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
