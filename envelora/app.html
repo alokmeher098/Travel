@@ -2411,6 +2411,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* home Today card: just what's on now + a button for the full day */
 .ht-full{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;padding:10px;border:1px solid rgba(180,143,69,.45);border-radius:12px;background:rgba(212,178,106,.1);font:600 .86rem var(--sans);color:var(--navy);cursor:pointer}
 .ht-full:active{transform:scale(.99)}
+
+/* live tracker everywhere (home Today, full plan, clan Today) */
+.trk-col{display:flex;flex-direction:column;align-items:center;align-self:stretch;--p:0;min-height:64px;line-height:1.15;text-align:center}
+.trk-col .trk-t{font-size:.78rem}
+.trk-col .trk-line{min-height:16px;margin:4px 0}
+.trk-bar{display:flex;align-items:center;gap:8px;--p:0;margin:6px 0 4px;font-size:.74rem;font-weight:700;color:var(--gold-d);white-space:nowrap}
+.trk-bar .trk-line{flex:1;width:auto;height:3px;min-height:0;margin:0;background:repeating-linear-gradient(90deg,rgba(180,143,69,.55) 0 4px,transparent 4px 8px)}
+.trk-bar .trk-fill{height:100%;width:calc(var(--p) * 100%);transition:width 1s linear}
+.trk-bar .trk-dot{top:50%;left:calc(var(--p) * 100%);margin:-6px 0 0 -6px;transition:left 1s linear}
+.fp-it .trk-col{width:64px;color:var(--gold)}
+.fp-it .trk-col .trk-dot{background:#141414}
+.fp-it .trk-col .trk-t.end{color:#a59c8a}
+.tl .trk-col{width:52px}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -2754,6 +2767,7 @@ const Util = {
   addDays(s, n) { const d = Util.parseYmd(s); d.setDate(d.getDate() + n); return Util.ymd(d); },
   daysBetween(a, b) { return Math.round((Util.parseYmd(b) - Util.parseYmd(a)) / 864e5); },
   fmtDate(s, o = { day: 'numeric', month: 'short' }) { return s ? Util.parseYmd(s).toLocaleDateString('en-IN', o) : ''; },
+  fmtSpanPlain(a) { return Util.fmtSpan(a); },
   fmtSpan(a) { return a && a.time ? Util.fmtTime(a.time) + (a.timeEnd ? ' – ' + Util.fmtTime(a.timeEnd) : '') : '—'; },
   fmtTime(t) { if (!t) return '—'; const [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return ((h % 12) || 12) + ':' + Util.pad(m) + ' ' + ap; },
   fmtClock(ts) { return new Date(ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); },
@@ -3066,6 +3080,33 @@ $('#scrim').addEventListener('click', () => UI.closeSheet());
 /** Policies page (Privacy, Terms, Refunds, Delivery, Contact) */
 const CONSENT_VERSION = '2026-11-25'; // bump when the Privacy Policy changes in an important way
 const LEGAL = 'https://alokmeher098.github.io/Travel/envelora/legal.html';
+
+/* =============================================================================
+   TRACK — the live from–to tracker (start · moving dot · end), used everywhere
+   ============================================================================= */
+const Track = {
+  ts(date, hm) { if (!date || !hm) return 0; const d = Util.parseYmd(date); const [h, m] = hm.split(':').map(Number); d.setHours(h, m, 0, 0); return d.getTime(); },
+  attrs(a, date) { return `data-s="${this.ts(date, a.time)}" data-e="${this.ts(date, a.timeEnd)}"`; },
+  /** vertical: start on top, end at the bottom (for lists) */
+  col(a, date) {
+    if (!(a.time && a.timeEnd)) return `<span class="t">${Util.fmtSpan(a)}</span>`;
+    return `<span class="t trk trk-col" ${this.attrs(a, date)}><span class="trk-t">${Util.fmtTime(a.time)}</span><span class="trk-line"><i class="trk-fill"></i><i class="trk-dot"></i></span><span class="trk-t end">${Util.fmtTime(a.timeEnd)}</span></span>`;
+  },
+  /** horizontal: start · line with the dot · end (for the "now / next up" box) */
+  bar(a, date) {
+    if (!(a.time && a.timeEnd)) return '';
+    return `<div class="trk trk-bar" ${this.attrs(a, date)}><span class="trk-t">${Util.fmtTime(a.time)}</span><span class="trk-line"><i class="trk-fill"></i><i class="trk-dot"></i></span><span class="trk-t end">${Util.fmtTime(a.timeEnd)}</span></div>`;
+  },
+  tick(root = document) {
+    const now = Date.now();
+    root.querySelectorAll('.trk').forEach(el => {
+      const s = +el.dataset.s, e = +el.dataset.e; if (!s || !e || e <= s) return;
+      el.style.setProperty('--p', Math.max(0, Math.min(1, (now - s) / (e - s))).toFixed(4));
+      el.classList.toggle('live', now >= s && now < e); el.classList.toggle('done', now >= e);
+    });
+  }
+};
+setInterval(() => { if (!document.hidden) Track.tick(document); }, 20000);
 
 /* =============================================================================
    CLOUD — Supabase login (email / mobile OTP) + sync of trips, clans, chat, tickets
@@ -5612,7 +5653,7 @@ const Chat = {
     const th = `<div class="today-in">
       <button class="today-h" id="todayToggle">${icon('sun', 'sm')}<b>Today</b><small>${!this.todayOpen && nx ? `Next ${Util.fmtSpan(nx)} · ${Util.esc(nx.title)}` : Util.esc(info.label)}</small><i class="today-car">${this.todayOpen ? '▴' : '▾'}</i></button>
       <div class="today-b">
-        ${nx ? `<div class="nx-box"><div class="lbl">Next up · ${Util.fmtSpan(nx)}</div>
+        ${nx ? `<div class="nx-box"><div class="lbl">${info.isToday && nx.time && nx.time <= info.nowT ? 'Happening now' : 'Next up'}${nx.time && !nx.timeEnd ? ' · ' + Util.fmtTime(nx.time) : ''}</div>${Track.bar(nx, t.days[info.idx].date)}
           <b style="font-family:var(--serif);font-size:1.05rem">${Util.esc(nx.title)}</b>
           ${nx.place ? `<div class="hint">${icon('pin', 'sm')} ${Util.esc(nx.place)}</div>` : ''}
           <div class="nx-grid">
@@ -5623,10 +5664,10 @@ const Chat = {
           </div>
           <div class="row" style="margin-top:8px"><button class="btn soft sm" id="tdRemind">${icon('bell', 'sm')}Remind me</button><button class="btn soft sm" id="tdAlert">${icon('users', 'sm')}Alert the clan</button></div>
         </div>` : `<p class="hint" style="margin:6px 0">${info.items.length ? 'All of today\'s plans are done. Rest well! 🌙' : 'No activities planned for this day yet.'}</p>`}
-        ${info.items.map(a => `<div class="tl ${a === nx ? 'nx' : ''} ${info.isToday && a.time && (a.timeEnd || a.time) < info.nowT && a !== nx ? 'past' : ''}"><span class="t">${Util.fmtSpan(a)}</span><span><b>${Util.esc(a.title)}</b>${a.place ? '<br/><span class="hint">' + Util.esc(a.place) + '</span>' : ''}</span></div>`).join('')}
+        ${info.items.map(a => `<div class="tl ${a === nx ? 'nx' : ''} ${info.isToday && a.time && (a.timeEnd || a.time) < info.nowT && a !== nx ? 'past' : ''}">${Track.col(a, t.days[info.idx].date)}<span><b>${Util.esc(a.title)}</b>${a.place ? '<br/><span class="hint">' + Util.esc(a.place) + '</span>' : ''}</span></div>`).join('')}
         <div class="exp-status">${me ? ExpensesUI.myStatus(t, me.id) : '<span>Expenses</span><b>—</b>'}</div>
       </div></div>`;
-    if (th !== this._todayHtml) { this._todayHtml = th; el.innerHTML = th; }
+    if (th !== this._todayHtml) { this._todayHtml = th; el.innerHTML = th; } Track.tick(el);
     $('#todayToggle').onclick = () => { this.todayOpen = !this.todayOpen; this.renderToday(); };
     if (nx) {
       $('#tdRemind').onclick = () => Alerts.remindActivity(t, info.idx, nx.id);
@@ -9605,7 +9646,7 @@ const Home = {
       return `<div class="today-card home-today" data-ht="${t.id}"><div class="today-in">
         <div class="today-h">${icon('sun', 'sm')}<b>${Util.esc(t.destination)}</b><small>${Util.esc(info.label)}</small></div>
         <div class="today-b">
-          ${nx ? `<div class="nx-box"><div class="lbl">${info.isToday && nx.time && nx.time <= info.nowT ? 'Happening now' : 'Next up'} · ${nx.time ? Util.fmtSpan(nx) : 'today'}</div>
+          ${nx ? `<div class="nx-box"><div class="lbl">${info.isToday && nx.time && nx.time <= info.nowT ? 'Happening now' : 'Next up'}${nx.time && !nx.timeEnd ? ' · ' + Util.fmtTime(nx.time) : nx.time ? '' : ' · today'}</div>${Track.bar(nx, t.days[info.idx].date)}
             <b style="font-family:var(--serif);font-size:1.05rem">${Util.esc(nx.title)}</b>
             ${nx.place ? `<div class="hint">${icon('pin', 'sm')} ${Util.esc(nx.place)}</div>` : ''}
             ${nx.pickup || nx.driver || nx.vehicleNo ? `<div class="nx-grid">
@@ -9617,7 +9658,7 @@ const Home = {
         </div></div></div>`;
     }).join('');
     if (html === this._todayHtml) return;
-    this._todayHtml = html; host.innerHTML = html;
+    this._todayHtml = html; host.innerHTML = html; Track.tick(host);
     host.onclick = e => {
       const r = e.target.closest('[data-hrem]'), ch = e.target.closest('[data-hchat]'), pl = e.target.closest('[data-hplan]');
       if (r) { const t = live.find(x => x.id === r.closest('[data-ht]').dataset.ht), [i, id] = r.dataset.hrem.split('|'); Alerts.remindActivity(t, +i, id); }
@@ -9639,10 +9680,10 @@ const Home = {
         <h3>Day ${i + 1} in ${Util.esc(t.destination)}${isT ? ' <span class="fp-tag">Today</span>' : ''}</h3>
         <div class="fp-sub"><span>Day ${i + 1} of ${n} · ${Util.fmtDate(d.date, { weekday: 'long', day: 'numeric', month: 'short' })}</span>${items.length && (isT || past) ? `<b>${nDone} of ${items.length} done</b>` : `<b>${items.length} plan${items.length === 1 ? '' : 's'}</b>`}</div>
         <div class="fp-bar"><i style="width:${pct}%"></i></div>
-        ${items.length ? items.map(a => `<div class="fp-it${done(a) ? ' done' : ''}${a === nx ? ' nx' : ''}"><span class="t">${Util.fmtSpan(a)}</span><span><b>${done(a) ? '✓ ' : ''}${Util.esc(a.title)}</b>${a.place ? `<small>${icon('pin', 'sm')} ${Util.esc(a.place)}</small>` : ''}${a === nx && (a.driver || a.vehicleNo || a.pickup) ? `<small class="fp-cab">🚕 ${Util.esc([a.pickup && 'Pickup: ' + a.pickup, a.driver, a.vehicleNo].filter(Boolean).join(' · '))}</small>` : ''}</span></div>`).join('') : '<p class="hint" style="margin:8px 0 0">Nothing planned for this day yet.</p>'}
+        ${items.length ? items.map(a => `<div class="fp-it${done(a) ? ' done' : ''}${a === nx ? ' nx' : ''}">${Track.col(a, d.date)}<span><b>${done(a) ? '✓ ' : ''}${Util.esc(a.title)}</b>${a.place ? `<small>${icon('pin', 'sm')} ${Util.esc(a.place)}</small>` : ''}${a === nx && (a.driver || a.vehicleNo || a.pickup) ? `<small class="fp-cab">🚕 ${Util.esc([a.pickup && 'Pickup: ' + a.pickup, a.driver, a.vehicleNo].filter(Boolean).join(' · '))}</small>` : ''}</span></div>`).join('') : '<p class="hint" style="margin:8px 0 0">Nothing planned for this day yet.</p>'}
       </section>`;
     };
-    UI.sheet('Trip to ' + t.destination, `<div class="fp">${t.days.map(day).join('')}</div>`, () => { const e = $('#fpToday'); e && e.scrollIntoView({ block: 'start' }); });
+    UI.sheet('Trip to ' + t.destination, `<div class="fp">${t.days.map(day).join('')}</div>`, b => { Track.tick(b); const e = $('#fpToday'); e && e.scrollIntoView({ block: 'start' }); });
   },
   /** Clan trips open in the clan itself: the leader edits the shared plan, members only view it. */
   openTrip(el) {
