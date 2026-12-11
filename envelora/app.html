@@ -2234,7 +2234,7 @@ body.mode-sealed .adv-foot::before{filter:invert(1)}
 .pg-places .chip{flex:none;flex-direction:column;align-items:flex-start;gap:0;line-height:1.15;padding:.45em .95em}
 .pg-places .chip small{font-size:.66rem;font-weight:500;opacity:.75}
 
-/* ===== SIYA assistant ===== */
+/* ===== ENVI assistant ===== */
 .siya-fab{position:fixed;right:16px;bottom:calc(18px + var(--safe-b));z-index:40;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border:none;border-radius:999px;cursor:pointer;
   background:linear-gradient(135deg,#0D1B2A,#1f3650);color:#f1e6cc;font:700 .86rem var(--sans);letter-spacing:.02em;box-shadow:0 10px 26px rgba(13,27,42,.4),inset 0 1px 0 rgba(255,255,255,.15)}
 .siya-fab .sf-ic{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#f0d999,#b48f45);color:#0D1B2A}
@@ -2270,7 +2270,7 @@ body.mode-sealed .siya-fab .sf-ic{background:linear-gradient(135deg,#ffffff,#9fc
 .sya-send{background:var(--navy);color:var(--gold-l)}
 #syaMic.on{background:#c0392b;color:#fff;animation:sfPulse 1.4s ease-out infinite}
 
-/* ===== SIYA jigsaw-stamp mark ===== */
+/* ===== ENVI jigsaw-stamp mark ===== */
 .spz{position:relative;display:inline-block;width:38px;height:38px;flex:none;filter:drop-shadow(0 2px 4px rgba(13,27,42,.25))}
 .spz .pzs{display:block;width:100%;height:100%;overflow:visible}
 .spz .pz{transform-box:view-box;transform-origin:30px 30px}
@@ -2301,13 +2301,13 @@ body.mode-sealed .siya-bar::before{background:linear-gradient(90deg,#cfe6ef,#fff
 .sya-logo{background:none;box-shadow:none;border-radius:0;width:38px;height:38px}
 .siya-bar .sb-ph{display:flex;align-items:center;min-height:2.75em}
 
-/* SIYA bar sticks under the top bar while scrolling */
+/* ENVI bar sticks under the top bar while scrolling */
 .mode-switch{position:sticky;top:calc(var(--topbar-h,62px) + 8px);z-index:17}
 .siya-bar{position:sticky;top:calc(var(--topbar-h,62px) + var(--ms-h,56px) + 16px);z-index:16;transition:box-shadow .25s ease}
 .siya-bar.stuck{box-shadow:0 10px 24px rgba(13,27,42,.14)}
 body.mode-sealed .siya-bar.stuck{box-shadow:0 10px 24px rgba(0,0,0,.45)}
 
-/* frosted glass panel behind the pinned toggle and SIYA bar */
+/* frosted glass panel behind the pinned toggle and ENVI bar */
 .pin-glass{position:fixed;left:0;right:0;top:var(--topbar-h,62px);height:calc(var(--ms-h,56px) + 98px);z-index:15;pointer-events:none;opacity:0;transition:opacity .25s ease;
   background:linear-gradient(180deg,rgba(245,239,227,.72),rgba(245,239,227,.5));-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
   border-bottom:1px solid rgba(255,255,255,.55);box-shadow:0 10px 26px rgba(13,27,42,.10);border-radius:0 0 22px 22px}
@@ -2316,7 +2316,7 @@ body.mode-open .pin-glass{background:linear-gradient(180deg,rgba(227,240,236,.72
 body.mode-sealed .pin-glass{background:linear-gradient(180deg,rgba(26,27,30,.7),rgba(26,27,30,.45));border-bottom-color:rgba(255,255,255,.1);box-shadow:0 10px 26px rgba(0,0,0,.45)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pin-glass{background:rgba(245,239,227,.96)}body.mode-open .pin-glass{background:rgba(227,240,236,.96)}body.mode-sealed .pin-glass{background:rgba(26,27,30,.96)}}
 
-/* SIYA chat follows the page you are on (the chat itself is the same everywhere) */
+/* ENVI chat follows the page you are on (the chat itself is the same everywhere) */
 body.mode-open #siya{background:#E3F0EC}
 body.mode-open #siya .ov-head{background:rgba(227,240,236,.94);border-bottom-color:rgba(31,122,111,.28)}
 body.mode-open #siya .ov-head h2{color:#0f4c45}body.mode-open #siya .ov-head small{color:#2a7d72}
@@ -2341,7 +2341,7 @@ body.mode-sealed .sya-msg.typing i{background:#cfe9f3}
 body.mode-sealed #siya .sya-send{background:#e9f5fa;color:#15181b;border-color:#e9f5fa}
 body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 
-/* SIYA inside the planner */
+/* ENVI inside the planner */
 .pl-siya{flex:none;display:grid;place-items:center;width:44px;height:44px;border:none;background:none;padding:0;cursor:pointer}
 .pl-siya .spz{width:34px;height:34px}
 .f-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -2349,7 +2349,7 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 .sya-write .spz{width:22px;height:22px}
 .sya-write:disabled{opacity:.7;cursor:wait}
 
-/* SIYA as a drop-down panel (inside the planner) */
+/* ENVI as a drop-down panel (inside the planner) */
 #siya.sya-pop{bottom:auto;height:min(74vh,620px);border-radius:0 0 24px 24px;transform:translateY(-105%);box-shadow:0 24px 60px rgba(13,27,42,.35);overflow:hidden}
 #siya.sya-pop.open{transform:none}
 #siya.sya-pop .sya-foot{border-radius:0 0 24px 24px}
@@ -2360,7 +2360,7 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 #siya.sya-pop{z-index:59 !important}
 #syaScrim svg{display:none}
 
-/* smoother SIYA open/close */
+/* smoother ENVI open/close */
 #siya{will-change:transform;contain:layout paint}
 #siya.sya-pop{transition:transform .34s cubic-bezier(.2,.8,.2,1),visibility .34s}
 #siya.sya-pop:not(.open){transition:transform .28s cubic-bezier(.4,0,1,1),visibility .28s}
@@ -2368,7 +2368,7 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 .sya-body{overscroll-behavior:contain;scroll-padding-bottom:12px}
 .sya-scrim{transition:opacity .28s ease}
 
-/* SIYA: stop button + place card */
+/* ENVI: stop button + place card */
 .sya-send.stop{background:#c0392b !important;color:#fff !important}
 .sya-stop{display:block;width:12px;height:12px;border-radius:2px;background:currentColor}
 .sya-stopped{color:var(--muted);font-style:italic}
@@ -2376,7 +2376,7 @@ body.mode-open #siya .sya-send{background:#0f4c45;color:#e3f0ec}
 .sya-msg.siya .sya-b:has(.sya-img){padding-top:10px}
 .sya-pt{font-family:var(--serif);font-size:1.05rem}
 
-/* full-screen SIYA: drops in from the top and goes back up (no sideways slide) */
+/* full-screen ENVI: drops in from the top and goes back up (no sideways slide) */
 #siya:not(.sya-pop){transform:translateY(-36px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease,visibility .3s}
 #siya:not(.sya-pop).open{transform:none;opacity:1}
 
@@ -2491,9 +2491,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <button type="button" role="tab" data-mode="open" aria-selected="false"><span class="ms-ic" data-ic="backpack"></span>Open trips</button>
       <button type="button" role="tab" data-mode="sealed" aria-selected="false"><span class="ms-ic" data-ic="mail"></span>Sealed trip</button>
     </div>
-    <div class="siya-bar" id="siyaBar" role="button" tabindex="0" aria-label="Ask SIYA: know about places, search destinations, plan trips and more">
+    <div class="siya-bar" id="siyaBar" role="button" tabindex="0" aria-label="Ask ENVI: know about places, search destinations, plan trips and more">
       <span class="sb-search" aria-hidden="true"></span>
-      <span class="sb-ph"><span id="siyaBarPh">Know about places, search destinations, plan trips &amp; more with SIYA</span></span>
+      <span class="sb-ph"><span id="siyaBarPh">Know about places, search destinations, plan trips &amp; more with ENVI</span></span>
       <span class="spz" id="siyaBarPz" aria-hidden="true"></span>
     </div>
     <section class="now-card" id="nowCard" aria-label="Today's date, time and weather"></section>
@@ -2573,11 +2573,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
      OVERLAY: TRIP PLANNER
      ===================================================================== -->
 <div class="sya-scrim" id="syaScrim" data-nav-back hidden></div>
-<section class="overlay" id="siya" aria-label="SIYA travel assistant">
+<section class="overlay" id="siya" aria-label="ENVI travel assistant">
   <div class="ov-head sya-head">
     <button class="icon-btn" data-nav-back aria-label="Back"></button>
     <span class="sya-logo spz" aria-hidden="true"></span>
-    <div class="tt"><h2>SIYA</h2><small>Your travel buddy · learns on this phone</small></div>
+    <div class="tt"><h2>ENVI</h2><small>Your travel buddy · learns on this phone</small></div>
     <button class="icon-btn" id="syaVoice" type="button" aria-label="Read replies aloud"></button>
     <button class="btn ghost sm" id="syaClear" type="button">Clear</button>
   </div>
@@ -2586,7 +2586,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <div class="sya-chips" id="syaChips"></div>
     <form class="sya-form" id="syaForm" autocomplete="off">
       <button class="icon-btn" id="syaMic" type="button" aria-label="Speak"></button>
-      <input class="input" id="syaIn" placeholder="Ask SIYA about any place in India…" maxlength="300" enterkeyhint="send"/>
+      <input class="input" id="syaIn" placeholder="Ask ENVI about any place in India…" maxlength="300" enterkeyhint="send"/>
       <button class="icon-btn sya-send" id="syaSend" type="submit" aria-label="Send"></button>
     </form>
   </div>
@@ -2596,7 +2596,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     <button class="icon-btn" data-nav-back aria-label="Back"></button>
     <div class="tt"><h2 id="plTitle">Plan your trip</h2><small id="plSub"></small></div>
     <span class="save-ind" id="saveInd"></span>
-    <button class="pl-siya" id="plSiya" type="button" aria-label="Ask SIYA"><span class="spz" aria-hidden="true"></span></button>
+    <button class="pl-siya" id="plSiya" type="button" aria-label="Ask ENVI"><span class="spz" aria-hidden="true"></span></button>
     <button class="icon-btn" id="plEdit" aria-label="Edit trip details" hidden></button>
   </div>
   <nav class="tabs" id="plTabs" hidden></nav>
@@ -4779,19 +4779,19 @@ const Planner = {
           ${inp('hotel', 'Hotel name', 'text', 'e.g. Casa Lisboa')}
           <div class="grid2">${inp('checkIn', 'Check-in', 'datetime-local')}${inp('checkOut', 'Check-out', 'datetime-local')}</div>
         </details>
-        <div class="field"><div class="f-row"><label class="f" for="af-notes">Notes about the place</label><button type="button" class="sya-write" id="af-siya"><span class="spz" aria-hidden="true"></span><span class="sw-t">Write with SIYA</span></button></div><textarea class="input" id="af-notes" placeholder="Entry fee, timings, what to carry…">${Util.esc(a.notes)}</textarea></div>
+        <div class="field"><div class="f-row"><label class="f" for="af-notes">Notes about the place</label><button type="button" class="sya-write" id="af-siya"><span class="spz" aria-hidden="true"></span><span class="sw-t">Write with ENVI</span></button></div><textarea class="input" id="af-notes" placeholder="Entry fee, timings, what to carry…">${Util.esc(a.notes)}</textarea></div>
         <div class="err-msg" id="af-err"></div>
         <button class="btn gold block" type="submit">${idx == null ? 'Add to Day ' + (this.day + 1) : 'Save changes'}</button>
       </form>`, body => {
       $$('.spz', body).forEach(el => Siya.puzzle(el));
       $('#af-siya', body).onclick = async e => {
         const b = e.currentTarget, lab = $('.sw-t', b), title = $('#af-title', body).value.trim(), place = $('#af-place', body).value.trim(), from = $('#af-from', body).value.trim(), to = $('#af-to', body).value.trim();
-        if (!title && !place && !to) { $('#af-err', body).textContent = 'Add a title or place first, then SIYA can write about it.'; return; }
-        $('#af-err', body).textContent = ''; Siya.burst($('.spz', b)); b.disabled = true; lab.textContent = 'SIYA is writing…';
+        if (!title && !place && !to) { $('#af-err', body).textContent = 'Add a title or place first, then ENVI can write about it.'; return; }
+        $('#af-err', body).textContent = ''; Siya.burst($('.spz', b)); b.disabled = true; lab.textContent = 'ENVI is writing…';
         try {
           const txt = await Siya.describe({ title, place, from, to, mode: $('#af-mode', body).value, time: $('#af-time', body).value, dest: t.destination });
           const n = $('#af-notes', body); n.value = n.value.trim() ? n.value.trim() + '\n\n' + txt : txt;
-        } finally { b.disabled = false; lab.textContent = 'Write with SIYA'; }
+        } finally { b.disabled = false; lab.textContent = 'Write with ENVI'; }
       };
       let cm = a.cabMode;
       $('.cab-seg', body).onclick = e => { const b = e.target.closest('[data-cm]'); if (!b || b.disabled) return; cm = b.dataset.cm; $$('.cab-seg [data-cm]', body).forEach(x => x.classList.toggle('on', x === b)); $('#af-cdef', body).hidden = cm !== 'default'; $('#af-cown', body).hidden = cm !== 'own';
@@ -6748,7 +6748,7 @@ const Stories = {
     el.hidden = false; if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
     el.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; el.hidden = true; if (a.dataset.a !== 'x') this.openFor(hit.title, a.dataset.a === 'listen'); };
   },
-  /** open the Place story of any place (used by SIYA) */
+  /** open the Place story of any place (used by ENVI) */
   async openPlace(title) {
     if (!this.c) this.c = { trip: { destination: title } };
     if (!Nav.has('story')) UI.openOverlay('story', () => this.stopSpeech());
@@ -9213,7 +9213,7 @@ const Sealed = {
 HomeMode.init();
 
 /* =============================================================================
-   SIYA — Envelora's travel assistant.
+   ENVI — Envelora's travel assistant.
    Runs on the phone: understands common travel questions (English + a little
    Hinglish), answers from the app's guides, your trips, live weather, maps and
    Wikipedia, and can open the right screen for you. She "learns" by remembering
@@ -9274,7 +9274,7 @@ const Siya = {
     const GREET = /^ (hi|hy|hey|hai|hay|helo|hlo|hel|halo|hola|yo|sup|wasup|whats up|namaste|namaskar|namaskaram|vanakam|sat sri akal|ram ram|jai shri ram|jai hind|salam|asalam alaikum|god (morning|afternoon|evening|night)|gm|gn|morning|evening|siya|hi siya|hey siya|helo siya)( siya| there| dear| ji| yar| bro)? $/;
     if (GREET.test(sq)) {
       if (/ (god night|gn) $/.test(sq)) return R(`Good night${m.name ? ', ' + esc(m.name.split(' ')[0]) : ''}! Sleep well, and dream of your next trip.`);
-      return R(`${this.hello(m)} ${m.msgs.length > 4 ? 'Good to see you again.' : "I'm SIYA, your travel buddy."} What can I help you with?`, this.suggest(m));
+      return R(`${this.hello(m)} ${m.msgs.length > 4 ? 'Good to see you again.' : "I'm ENVI, your travel buddy."} What can I help you with?`, this.suggest(m));
     }
     // "hi, weather in goa" → answer the question part
     const lead = sq.match(/^ (hi|hy|hey|hai|helo|hlo|namaste|siya|hey siya|hi siya)\b/);
@@ -9282,12 +9282,12 @@ const Siya = {
     if (/^ (ok|okay|k|kk|fine|cool|nice|great|good|wow|awesome|super|hmm|hm|accha|acha|thik hai|theek hai|alright|sure|yes|ya|yeah|haan|ha) $/.test(sq)) return R(['Great!', 'Alright!', 'Sounds good!'][Math.floor(Math.random() * 3)] + ' Anything else I can help with?', this.suggest(m));
     if (/^ (no|nope|nahi|na|nothing|no thanks) $/.test(sq)) return R('Okay! I am right here whenever you need me.');
     if (/\b(who (made|created|built) you|your (creator|maker)|kisne banaya)\b/.test(q)) return R('I was made by the <b>Envelora</b> team to help Indian travellers plan better trips.');
-    if (/\b(are you (a )?(robot|bot|human|ai|real)|tum kaun ho|aap kaun ho|who r u)\b/.test(q)) return R("I'm SIYA, Envelora's travel assistant. I'm not a human, but I know a lot about travelling in India!", this.suggest(m));
+    if (/\b(are you (a )?(robot|bot|human|ai|real)|tum kaun ho|aap kaun ho|who r u)\b/.test(q)) return R("I'm ENVI, Envelora's travel assistant. I'm not a human, but I know a lot about travelling in India!", this.suggest(m));
     if (/\b(joke|make me laugh|funny)\b/.test(q)) return R(['Why did the traveller bring a ladder to the hill station? To reach new heights!', 'My favourite exercise? Running late for a train.', 'I told my suitcase there will be no vacation this year. Now I am dealing with emotional baggage.'][Math.floor(Math.random() * 3)]);
     if (/\b(sorry|my bad|maaf)\b/.test(q)) return R('No problem at all! How can I help?');
     if (/\b(love you|you are (great|good|awesome|best|smart)|good job|well done)\b/.test(q)) return R('Aww, thank you! You are a great traveller yourself.');
     if (/\b(bored|boring)\b/.test(q)) return R('Bored? Let me suggest a quick getaway!', ['Suggest a weekend trip', 'Surprise me']);
-    if (/\b(who are you|your name|what can you do|help|kya kar sakti)\b/.test(q)) return R(`I'm <b>SIYA</b>, your Envelora travel buddy. I can:<ul><li>Suggest places, food and shopping for any place in India</li><li>Tell the weather, best season and a rough budget</li><li>Find the distance between two places</li><li>Show today's plan, next activity, driver, packing and expenses of your trip</li><li>Open the planner, route map, open trips or sealed trips</li></ul>Ask me in simple words, English or Hinglish.`, this.suggest(m));
+    if (/\b(who are you|your name|what can you do|help|kya kar sakti)\b/.test(q)) return R(`I'm <b>ENVI</b>, your Envelora travel buddy. I can:<ul><li>Suggest places, food and shopping for any place in India</li><li>Tell the weather, best season and a rough budget</li><li>Find the distance between two places</li><li>Show today's plan, next activity, driver, packing and expenses of your trip</li><li>Open the planner, route map, open trips or sealed trips</li></ul>Ask me in simple words, English or Hinglish.`, this.suggest(m));
     if (/\b(thank|thanks|thx|dhanyavad|shukriya)\b/.test(q)) return R(`Happy to help${m.name ? ', ' + esc(m.name.split(' ')[0]) : ''}! Have a lovely trip.`);
     if (/^ (bye|goodbye|see you|tata) /.test(q)) return R('Bye! Tap me anytime you need travel help.');
     if (/\b(how are you|how r u|how ru|kaise ho|kaisi ho|kya hal|kya haal|whats up|wassup)\b/.test(q)) return R("I'm great and ready to travel! Where shall we go?", this.suggest(m));
@@ -9516,7 +9516,7 @@ const Siya = {
     if (!opts.popup) setTimeout(() => this.burst($('#siya .sya-logo')), 380);
     const m = this.mem(), log = $('#syaLog');
     $('#syaVoice').classList.toggle('on', !!m.voice);
-    if (!m.msgs.length) this.add('siya', `${this.hello(m)} I'm <b>SIYA</b>, your travel buddy. Ask me about places, food, weather, distance, budget or your trip.`, this.suggest(m), true);
+    if (!m.msgs.length) this.add('siya', `${this.hello(m)} I'm <b>ENVI</b>, your travel buddy. Ask me about places, food, weather, distance, budget or your trip.`, this.suggest(m), true);
     else { log.innerHTML = ''; m.msgs.forEach(x => this.paint(x.who, x.html, [])); this.chips(this.suggest(m)); }
     this.toEnd(false);
     setTimeout(() => $('#syaIn').focus({ preventScroll: true }), 300);
@@ -9551,11 +9551,11 @@ const Siya = {
     typing.remove(); this.thinking(false); this.add('siya', r.html, r.chips); this.busy = false;
     if (this.mem().voice) this.speak(r.html);
   },
-  /** the send button turns into a stop button while SIYA is thinking */
+  /** the send button turns into a stop button while ENVI is thinking */
   thinking(on) {
     const b = $('#syaSend'); if (!b) return;
     b.classList.toggle('stop', on); b.innerHTML = on ? '<span class="sya-stop" aria-hidden="true"></span>' : icon('send');
-    b.setAttribute('aria-label', on ? 'Stop SIYA' : 'Send'); b.type = on ? 'button' : 'submit';
+    b.setAttribute('aria-label', on ? 'Stop ENVI' : 'Send'); b.type = on ? 'button' : 'submit';
   },
   stop() {
     if (!this.busy) return;
@@ -9581,7 +9581,7 @@ const Siya = {
     r.onend = () => { b.classList.remove('on'); this.rec = null; };
     r.start();
   },
-  /** SIYA's mark: an Envelora stamp with the V in the middle, cut into tiny puzzle pieces */
+  /** ENVI's mark: an Envelora stamp with the V in the middle, cut into tiny puzzle pieces */
   /** the stamp drawing (Envelora V in the middle); p = id prefix so it can sit in several SVGs */
   stampInner(p) {
     const holes = r => { const o = []; for (let i = 3; i < 60; i += 6) o.push(`<circle cx="${i}" cy="0" r="${r}"/><circle cx="${i}" cy="60" r="${r}"/><circle cx="0" cy="${i}" r="${r}"/><circle cx="60" cy="${i}" r="${r}"/>`); return o.join(''); };
@@ -9589,7 +9589,7 @@ const Siya = {
     return `<defs><mask id="${p}h"><rect width="60" height="60" fill="#fff"/><g fill="#000">${holes(2.25)}</g></mask><mask id="${p}o"><rect width="60" height="60" fill="#fff"/><g fill="#000">${holes(1.45)}</g></mask><linearGradient id="${p}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/><stop offset="1" stop-color="#b48f45"/></linearGradient><radialGradient id="${p}b" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#22405f"/><stop offset="1" stop-color="#0D1B2A"/></radialGradient></defs>`
       + `<rect width="60" height="60" fill="#a8843c" mask="url(#${p}o)"/><rect x=".8" y=".8" width="58.4" height="58.4" fill="#F5EBD3" mask="url(#${p}h)"/><rect x="5.5" y="5.5" width="49" height="49" rx="2" fill="url(#${p}b)"/><rect x="8" y="8" width="44" height="44" rx="1" fill="none" stroke="url(#${p}g)" stroke-width=".9" stroke-dasharray="2 1.4"/>`
       + `<g transform="translate(17.9 12.5) scale(.55)" fill="none" stroke="url(#${p}g)" stroke-linecap="round"><path d="M4 6 L22 42" stroke-width="2.6"/><path d="M40 4 L22 42" stroke-width="4"/><circle cx="22" cy="45.5" r="3.4" fill="url(#${p}g)" stroke="none"/></g>`
-      + `<text x="30" y="49.6" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" letter-spacing="1.6" fill="#e9d29c">SIYA</text>`;
+      + `<text x="30" y="49.6" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" letter-spacing="1.6" fill="#e9d29c">ENVI</text>`;
   },
   stampSVG() { return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">${this.stampInner('s')}</svg>`; },
   /** 3×3 jigsaw pieces with knobs; neighbours share the exact same curve, so they lock together */
@@ -9636,7 +9636,7 @@ const Siya = {
     if (!$('#siya')) return;
     document.documentElement.style.setProperty('--spz-img', `url("data:image/svg+xml,${encodeURIComponent(this.stampSVG())}")`);
     $$('.spz').forEach(el => this.puzzle(el));
-    // the search bar on the home pages: tap → the stamp breaks apart and SIYA opens
+    // the search bar on the home pages: tap → the stamp breaks apart and ENVI opens
     const bar = $('#siyaBar');
     if (bar) {
       bar.onclick = () => this.burst($('#siyaBarPz'), () => this.open());
@@ -9650,7 +9650,7 @@ const Siya = {
       const stuck = () => { const tb = parseFloat(getComputedStyle(root).getPropertyValue('--topbar-h')) || 62, on = scrollY > 4 && sw.getBoundingClientRect().top <= tb + 9; sw.classList.toggle('stuck', on); bar.classList.toggle('stuck', on); glass.classList.toggle('on', on); };
       addEventListener('scroll', stuck, { passive: true }); stuck();
       bar.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bar.click(); } };
-      const tips = ['Know about places, search destinations, plan trips & more', 'Know about Hampi', 'Search destination: Manali', 'Plan a trip to Goa', 'Find places to visit in Jaipur', 'Check weather in Shimla', 'Find distance from Delhi to Jaipur', 'Discover famous food in Amritsar', 'Plan a budget for Udaipur', 'Find the best time to visit Kerala', "Check today's plan"].map(x => x + ' with SIYA');
+      const tips = ['Know about places, search destinations, plan trips & more', 'Know about Hampi', 'Search destination: Manali', 'Plan a trip to Goa', 'Find places to visit in Jaipur', 'Check weather in Shimla', 'Find distance from Delhi to Jaipur', 'Discover famous food in Amritsar', 'Plan a budget for Udaipur', 'Find the best time to visit Kerala', "Check today's plan"].map(x => x + ' with ENVI');
       let ti = 0; clearInterval(this._ph);
       // the hint scrolls up every 3 seconds, like a ticker
       this._ph = setInterval(() => {
@@ -9667,7 +9667,7 @@ const Siya = {
       const ov = $('#siya'), vv = window.visualViewport, foot = $('#siya .sya-foot'); if (!ov || !vv || !foot) return;
       if (!ov.classList.contains('open') || this.closing) return;   // closing: leave the layout alone so it doesn't jump
       ov.style.height = ''; ov.style.top = ''; ov.style.bottom = ''; foot.style.paddingBottom = '';
-      // how much of SIYA's screen is hidden under the keyboard (measured, so it works in every browser)
+      // how much of ENVI's screen is hidden under the keyboard (measured, so it works in every browser)
       const visBottom = vv.offsetTop + vv.height, hidden = Math.ceil(ov.getBoundingClientRect().bottom - visBottom);
       if (hidden > 4) {
         if (ov.classList.contains('sya-pop')) ov.style.height = Math.max(240, ov.getBoundingClientRect().height - hidden - 8) + 'px';
@@ -9680,7 +9680,7 @@ const Siya = {
     $('#syaForm').onsubmit = e => { e.preventDefault(); if (this.busy) return this.stop(); this.send($('#syaIn').value); };
     $('#syaSend').addEventListener('click', e => { if (this.busy) { e.preventDefault(); this.stop(); } });
     $('#syaMic').onclick = () => this.listen();
-    $('#syaVoice').onclick = () => { const m = this.mem(); m.voice = !m.voice; this.save(m); $('#syaVoice').classList.toggle('on', m.voice); UI.toast(m.voice ? 'SIYA will read her replies aloud.' : 'Voice replies off.'); if (!m.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+    $('#syaVoice').onclick = () => { const m = this.mem(); m.voice = !m.voice; this.save(m); $('#syaVoice').classList.toggle('on', m.voice); UI.toast(m.voice ? 'ENVI will read her replies aloud.' : 'Voice replies off.'); if (!m.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
     $('#syaClear').onclick = e => UI.armed(e.currentTarget, () => { const m = this.mem(); m.msgs = []; this.save(m); $('#syaLog').innerHTML = ''; this.add('siya', `Chat cleared. ${this.hello(m)} How can I help?`, this.suggest(m)); }, 'Tap again');
     document.addEventListener('click', e => {
       const s = e.target.closest('#syaChips [data-say]'); if (s) return this.send(s.dataset.say);
