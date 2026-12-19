@@ -2452,6 +2452,31 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cu.dim{opacity:.4;transition:opacity .4s}.cu.dim.picked{opacity:.75}.cu.up.has{z-index:200!important}
 .cu-stage.done .cu{cursor:default}
 .cu-foot{min-height:44px;margin-top:14px}
+
+/* Camera Laser Tag */
+.lt-wrap{background:radial-gradient(120% 80% at 50% 20%,#1d2a22,#0b100d 75%)!important}
+.lt-msg{color:var(--cream);margin:0 0 8px;font-weight:600}.lt-msg b{color:#39ff88}
+.lt-cam{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 2px rgba(57,255,136,.35),0 10px 30px rgba(0,0,0,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lt-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.lt-x{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #39ff88;border-radius:50%;box-shadow:0 0 12px #39ff88,inset 0 0 8px rgba(57,255,136,.6);pointer-events:none}
+.lt-x i{position:absolute;background:#39ff88;box-shadow:0 0 6px #39ff88}.lt-x i:first-child{left:50%;top:-40%;bottom:-40%;width:2px;margin-left:-1px}.lt-x i:nth-child(2){top:50%;left:-40%;right:-40%;height:2px;margin-top:-1px}
+.lt-x b{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ff2d55;box-shadow:0 0 8px #ff2d55}
+.lt-flash{position:absolute;inset:0;pointer-events:none;opacity:0}
+.lt-flash.hit{animation:ltHit .6s ease-out}.lt-flash.miss{animation:ltMiss .4s ease-out}
+.lt-flash.hit::before,.lt-flash.miss::before{content:"";position:absolute;left:50%;bottom:0;width:4px;height:50%;margin-left:-2px;background:linear-gradient(#ff2d55,transparent);box-shadow:0 0 12px #ff2d55;animation:ltBeam .25s ease-out}
+@keyframes ltHit{0%{opacity:1;background:radial-gradient(circle,rgba(255,45,85,.75),rgba(255,45,85,.15) 40%,transparent 70%)}100%{opacity:0}}
+@keyframes ltMiss{0%{opacity:1;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 30%)}100%{opacity:0}}
+@keyframes ltBeam{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1)}}
+.lt-hud{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:.2s;pointer-events:none;font:700 .9rem sans-serif;color:#fff;text-align:center;text-shadow:0 2px 8px #000}
+.lt-hud b{display:block;font:900 2rem/1 sans-serif;letter-spacing:.06em}.lt-hud.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.lt-hud.hit b{color:#ff2d55}.lt-hud.miss b{color:#cfd8d2}
+.lt-bar{display:flex;justify-content:space-between;margin:10px 4px 0;color:#39ff88;font:700 .9rem ui-monospace,monospace}.lt-bar #ltAmmo{color:#ff2d55;letter-spacing:2px}
+.lt-fire{margin:14px auto 4px;display:block;width:96px;height:96px;border-radius:50%;border:4px solid #ff8fa3;background:radial-gradient(circle at 40% 35%,#ff6b85,#d1002e 70%);color:#fff;font:900 1rem sans-serif;letter-spacing:.08em;box-shadow:0 0 24px rgba(255,45,85,.6),0 6px 0 #7a0019;-webkit-tap-highlight-color:transparent}
+.lt-fire:active{transform:translateY(4px);box-shadow:0 0 30px rgba(255,45,85,.8),0 2px 0 #7a0019}.lt-fire:disabled{opacity:.4}
+.lt-live{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0;color:var(--cream);font-size:.85rem}.lt-live i{width:26px;height:26px;border-radius:50%;border:2px solid #fff}
+.lt-team{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}.lt-team span{display:flex;align-items:center;gap:5px;color:var(--cream);font-size:.82rem}
+.lt-team i{width:16px;height:16px;border-radius:50%;border:2px dashed rgba(241,230,204,.5)}
+.lt-nocam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;color:var(--cream);font-size:2rem}.lt-nocam b{font-size:1rem}.lt-nocam small{font-size:.8rem;opacity:.75}
 </style>
 </head>
 <body class="launch-mode lock">
@@ -8563,6 +8588,131 @@ GAME_IMPL.cups = function (api) {
       };
       ask();
     };
+  };
+  intro();
+};
+/* =============================================================================
+   CAMERA LASER TAG — each player scans the colour of their shirt. The shooter
+   aims the phone's crosshair at someone and fires; the colour under the
+   crosshair says who was hit. Pass the phone for turns.
+   ============================================================================= */
+Games.LIST.push({ id: 'laser', name: 'Camera Laser Tag', emoji: '🔫', desc: 'Scan everyone’s shirt colour, then aim the camera and fire. The colour you hit tells who got tagged.', min: 2 });
+
+GAME_IMPL.laser = function (api) {
+  const P = api.players, N = P.length;
+  const cols = new Array(N).fill(null);
+  let stream = null, turnSec = 45, ammoMax = 8;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const stopCam = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  api.onCleanup(stopCam);
+  const hsv = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx]; };
+  const dist = (a, b) => { const A = hsv(a), B = hsv(b), dh = Math.min(Math.abs(A[0] - B[0]), 360 - Math.abs(A[0] - B[0])) / 180;
+    const sat = Math.min(A[1], B[1]); return dh * 2.2 * sat + Math.abs(A[1] - B[1]) + Math.abs(A[2] - B[2]) * .6; };
+  const rgbCss = c => `rgb(${c.map(Math.round).join(',')})`;
+  /** average colour in the middle of the camera picture */
+  const sample = v => {
+    const s = Math.min(v.videoWidth, v.videoHeight) * .09;
+    ctx.drawImage(v, (v.videoWidth - s) / 2, (v.videoHeight - s) / 2, s, s, 0, 0, 32, 32);
+    const d = ctx.getImageData(0, 0, 32, 32).data; let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    const n = d.length / 4; return [r / n, g / n, b / n];
+  };
+  const cam = async () => {
+    if (stream) return stream;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 } }, audio: false });
+    return stream;
+  };
+  const view = async (host) => {
+    const v = host.querySelector('video');
+    try { v.srcObject = await cam(); await v.play(); return v; }
+    catch (e) {
+      host.innerHTML = `<div class="lt-nocam">📷<b>Camera not available</b><small>Allow camera access for this site in your browser settings, then tap Try again.</small><button class="btn gold" id="ltRetry">Try again</button></div>`;
+      $('#ltRetry').onclick = () => intro(); return null;
+    }
+  };
+  const scope = `<div class="lt-cam"><video playsinline muted autoplay></video><div class="lt-x"><i></i><i></i><b></b></div><div class="lt-flash"></div><div class="lt-hud" id="ltHud"></div></div>`;
+  const intro = () => {
+    api.area.innerHTML = `<div class="g-panel lt-wrap" style="text-align:center"><div class="big-letter" style="font-size:3rem">🔫</div>
+      <h3 style="color:var(--cream);margin:4px 0">Camera Laser Tag</h3>
+      <p class="hint" style="color:rgba(241,230,204,.8)">1. Everyone wears a <b style="color:var(--gold)">different bright colour</b> (red, blue, green, yellow…).<br>2. Scan each player’s shirt.<br>3. Take turns: aim the crosshair at a player and fire. Hit = +10.</p>
+      <h3 style="color:var(--cream);margin:12px 0 6px;font-size:1rem">Turn length</h3>
+      <div class="share-chips" id="ltT" style="justify-content:center">${[30, 45, 60, 90].map(n => `<button class="chip ${n === turnSec ? 'on' : ''}" data-t="${n}">${n}s</button>`).join('')}</div>
+      <h3 style="color:var(--cream);margin:12px 0 6px;font-size:1rem">Shots per turn</h3>
+      <div class="share-chips" id="ltA" style="justify-content:center">${[5, 8, 12].map(n => `<button class="chip ${n === ammoMax ? 'on' : ''}" data-a="${n}">${n}</button>`).join('')}</div>
+      <div class="lt-team">${P.map((p, i) => `<span><i style="background:${cols[i] ? rgbCss(cols[i]) : 'transparent'}"></i>${Util.esc(p)}</span>`).join('')}</div>
+      <button class="btn gold xl" id="ltScan" style="margin-top:12px">${cols.every(Boolean) ? 'Rescan colours' : 'Scan shirt colours'}</button>
+      ${cols.every(Boolean) ? '<button class="btn gold xl" id="ltGo" style="margin-top:8px">Start the battle</button>' : ''}
+      <p class="hint" style="color:rgba(241,230,204,.55);font-size:.75rem;margin-top:10px">Play outdoors or in good light. Never aim at eyes, roads or strangers. The camera picture stays on this phone.</p></div>`;
+    $('#ltT').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { turnSec = +b.dataset.t; intro(); } };
+    $('#ltA').onclick = e => { const b = e.target.closest('[data-a]'); if (b) { ammoMax = +b.dataset.a; intro(); } };
+    $('#ltScan').onclick = () => scan(0);
+    const g = $('#ltGo'); if (g) g.onclick = () => turn(0);
+  };
+  /* ---- scan every player's colour ---- */
+  const scan = async i => {
+    if (i >= N) { stopCam(); return clash() ; }
+    api.turn(i);
+    api.area.innerHTML = `<div class="g-panel lt-wrap" style="text-align:center"><p class="lt-msg">Point the circle at <b>${Util.esc(P[i])}</b>’s shirt</p>${scope}
+      <div class="lt-live"><i id="ltSw"></i><span id="ltSwT">Hold steady…</span></div>
+      <button class="btn gold xl" id="ltCap">Scan ${Util.esc(P[i])}</button></div>`;
+    const v = await view(api.area.querySelector('.lt-cam')); if (!v) return;
+    const tick = () => { const sw = $('#ltSw'); if (!sw || !v.videoWidth) return; sw.style.background = rgbCss(sample(v)); };
+    const iv = api.interval(tick, 200);
+    $('#ltCap').onclick = () => { if (!v.videoWidth) return; clearInterval(iv); cols[i] = sample(v); if (navigator.vibrate) navigator.vibrate(30); scan(i + 1); };
+  };
+  /* warn when two shirts look alike */
+  const clash = () => {
+    const pairs = [];
+    for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) if (dist(cols[a], cols[b]) < .32) pairs.push(`${P[a]} & ${P[b]}`);
+    intro();
+    if (pairs.length) UI.toast && UI.toast(`Colours look alike: ${pairs.join(', ')}. Change shirts or rescan.`);
+  };
+  /* ---- a shooter's turn ---- */
+  const turn = k => {
+    if (k >= N) return finish();
+    stopCam(); api.turn(k);
+    api.area.innerHTML = `<div class="g-panel lt-wrap" style="text-align:center"><div class="big-letter" style="font-size:2.6rem">📱</div>
+      <h3 style="color:var(--cream)">Pass the phone to<br/><b style="color:var(--gold);font-size:1.5rem">${Util.esc(P[k])}</b></h3>
+      <p class="hint" style="color:rgba(241,230,204,.75)">${turnSec}s · ${ammoMax} shots. Everyone else — run and hide!</p>
+      <button class="btn gold xl" id="ltReady">I’m ready</button></div>`;
+    $('#ltReady').onclick = () => fight(k);
+  };
+  const fight = async k => {
+    let left = turnSec, ammo = ammoMax, hits = 0, busy = false;
+    api.area.innerHTML = `<div class="g-panel lt-wrap lt-play" style="text-align:center">${scope}
+      <div class="lt-bar"><span id="ltTime">${left}s</span><span id="ltAmmo">${'●'.repeat(ammo)}</span><span id="ltHits">0 hits</span></div>
+      <button class="lt-fire" id="ltFire" aria-label="Fire">FIRE</button></div>`;
+    const v = await view(api.area.querySelector('.lt-cam')); if (!v) return;
+    const hud = $('#ltHud'), fl = api.area.querySelector('.lt-flash');
+    const end = () => { clearInterval(iv); api.timeout(() => turn(k + 1), 1200); hud.innerHTML = `<b>Time!</b>${hits} hit${hits === 1 ? '' : 's'}`; hud.className = 'lt-hud show'; $('#ltFire').disabled = true; };
+    const iv = api.interval(() => { left--; const t = $('#ltTime'); if (t) t.textContent = left + 's'; if (left <= 0) end(); }, 1000);
+    const fire = () => {
+      if (busy || ammo <= 0 || left <= 0 || !v.videoWidth) return;
+      busy = true; ammo--; $('#ltAmmo').textContent = '●'.repeat(ammo) + '○'.repeat(ammoMax - ammo);
+      const c = sample(v); let best = -1, bd = 9;
+      cols.forEach((cc, i) => { if (i === k) return; const d = dist(c, cc); if (d < bd) { bd = d; best = i; } });
+      const hit = best >= 0 && bd < .3 && hsv(c)[2] > .12;
+      fl.className = 'lt-flash ' + (hit ? 'hit' : 'miss');
+      if (hit) { hits++; api.add(k, 10); $('#ltHits').textContent = hits + ' hit' + (hits === 1 ? '' : 's'); if (navigator.vibrate) navigator.vibrate([40, 30, 80]); }
+      hud.innerHTML = hit ? `<b>TAGGED!</b>${Util.esc(P[best])}` : '<b>Miss</b>';
+      hud.className = 'lt-hud show ' + (hit ? 'hit' : 'miss');
+      api.timeout(() => { fl.className = 'lt-flash'; hud.className = 'lt-hud'; busy = false; if (ammo <= 0) { left = 0; end(); } }, 650);
+    };
+    $('#ltFire').onclick = fire;
+    api.area.querySelector('.lt-cam').onclick = fire;
+  };
+  const finish = () => {
+    stopCam();
+    const best = Math.max(...P.map((_, i) => Games.scores[i] || 0)), w = P.filter((_, i) => (Games.scores[i] || 0) === best);
+    api.area.innerHTML = `<div class="g-panel" style="text-align:center"><div class="big-letter" style="font-size:3rem">🏆</div>
+      <h3 style="color:var(--cream)">${best ? `${w.map(Util.esc).join(' & ')} win${w.length > 1 ? '' : 's'}!` : 'Nobody got tagged!'}</h3>
+      <p class="hint" style="color:rgba(241,230,204,.75)">${best / 10} hit${best === 10 ? '' : 's'} on target.</p>
+      <div class="row" style="justify-content:center;gap:8px"><button class="btn gold" id="ltAgain">Another round</button><button class="btn ghost-light" id="ltSet">Settings</button></div></div>`;
+    $('#ltAgain').onclick = () => turn(0); $('#ltSet').onclick = intro;
   };
   intro();
 };
