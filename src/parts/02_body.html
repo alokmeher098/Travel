@@ -1,0 +1,241 @@
+<body class="launch-mode lock">
+
+<!-- =====================================================================
+     OPENING EXPERIENCE — envelope, wax seal, rising letter, glass login
+     ===================================================================== -->
+<section id="intro" class="intro" aria-label="Welcome to Envelora">
+  <div class="stamps" id="stamps" aria-hidden="true"></div>
+  <div class="splash" id="splash" role="img" aria-label="Envelora">
+    <div class="sp-word" id="spWord">
+      <span class="sp-ch sp-l">E</span><span class="sp-ch sp-l">N</span><span class="sp-v" id="spV"><span class="sp-vin" data-vmark></span><i class="sp-shine"></i></span><span class="sp-ch sp-r">E</span><span class="sp-ch sp-r">L</span><span class="sp-ch sp-r">O</span><span class="sp-ch sp-r">R</span><span class="sp-ch sp-r">A</span>
+    </div>
+    <div class="sp-rule"></div>
+    <p class="sp-tag">Open the envelope · Begin the journey</p>
+  </div>
+  <div class="auth-host" id="introAuth"></div>
+</section>
+
+<!-- =====================================================================
+     APP SHELL — header + home
+     ===================================================================== -->
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <button class="logo" id="logoBtn" aria-label="Envelora home">
+      <span class="wordmark" data-brand></span><span class="beta-pill">BETA</span>
+    </button>
+    <button class="icon-btn" id="clanBtn" aria-label="Open my clan" hidden></button>
+    <button class="acct-btn" id="acctBtn" aria-haspopup="menu" aria-expanded="false"></button>
+    <div class="menu" id="acctMenu" role="menu" hidden></div>
+  </header>
+
+  <main class="home" id="home">
+    <div class="mode-switch" id="modeSwitch" data-mode="plan" role="tablist" aria-label="Plan your own trip, join an open trip or seal a mystery trip">
+      <span class="ms-thumb" aria-hidden="true"></span>
+      <button type="button" role="tab" data-mode="plan" aria-selected="true"><span class="ms-ic" data-ic="edit"></span>Plan my trip</button>
+      <button type="button" role="tab" data-mode="open" aria-selected="false"><span class="ms-ic" data-ic="backpack"></span>Open trips</button>
+      <button type="button" role="tab" data-mode="sealed" aria-selected="false"><span class="ms-ic" data-ic="mail"></span>Sealed trip</button>
+    </div>
+    <div class="siya-bar" id="siyaBar" role="button" tabindex="0" aria-label="Ask ENVI: know about places, search destinations, plan trips and more">
+      <span class="sb-search" aria-hidden="true"></span>
+      <span class="sb-ph"><span id="siyaBarPh">Know about places, search destinations, plan trips &amp; more with ENVI</span></span>
+      <span class="spz" id="siyaBarPz" aria-hidden="true"></span>
+    </div>
+    <section class="now-card" id="nowCard" aria-label="Today's date, time and weather"></section>
+    <div class="mode-pane" id="panePlan">
+    <div id="homeToday"></div>
+    <article class="hero-letter">
+      <div class="air t"></div>
+      <div class="pm" aria-hidden="true">ENVELORA</div>
+      <div class="salute">Dear traveller,</div>
+      <h1>Every great journey<br/>begins with a letter.</h1>
+      <p>Write your itinerary, pack together, split every rupee fairly — then seal it into a private <b>Clan</b> where friends and family plan, chat and play all the way.</p>
+      <div class="cta-wrap">
+        <button class="btn gold xl" id="planBtn"></button>
+        <span class="hint" id="planHint"></span>
+      </div>
+      <div class="air b"></div>
+    </article>
+
+    <div id="homeTrip"></div>
+    <div id="homeClans"></div>
+
+    <div class="section-t"><h2>Inside every Envelora trip</h2></div>
+    <div class="features" id="features"></div>
+
+    <!-- ===================== LAUNCH MODE: hidden sections ===================== -->
+    <!-- LAUNCH MODE — Packaged trips (hidden via body.launch-mode .launch-hidden) -->
+    <section class="launch-hidden" data-launch-mode="packaged-trips">
+      <div class="section-t"><h2>Packaged Trips</h2></div>
+      <div class="card">Curated packages — coming after launch.</div>
+    </section>
+    <!-- LAUNCH MODE — Managed trip services (hidden via body.launch-mode .launch-hidden) -->
+    <section class="launch-hidden" data-launch-mode="managed-trips">
+      <div class="section-t"><h2>Managed Trips</h2></div>
+      <div class="card">Envelora trip managers — coming after launch.</div>
+    </section>
+    <!-- ========================================================================= -->
+    </div>
+    <div class="mode-pane" id="paneOpen" hidden><div id="openHome"></div></div>
+    <div class="mode-pane" id="paneSealed" hidden><div id="sealedHome"></div></div>
+
+    <section class="adv-foot" aria-label="Made with love in India">
+      <div class="adv-top">
+        <div class="adv-txt">
+          <p class="adv-q">Every road in India</p>
+          <h2 class="adv-h">has a story.</h2>
+          <span class="adv-tri" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p class="adv-love">Go find yours. Made with <span class="adv-heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span> in Bharat.</p>
+        </div>
+        <svg class="adv-mark" viewBox="0 0 120 120" aria-label="Proud to be Indian">
+          <defs><path id="advRing" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs>
+          <circle cx="60" cy="60" r="56" class="m1"/><circle cx="60" cy="60" r="31" class="m2"/>
+          <g class="adv-spin"><text><textPath href="#advRing" startOffset="0" textLength="266" lengthAdjust="spacing">PROUD TO BE INDIAN • MADE WITH LOVE • </textPath></text></g>
+          <g class="adv-hb"><path transform="translate(44 45) scale(1.34)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></g>
+        </svg>
+      </div>
+      <svg class="adv-sky" viewBox="0 0 400 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <path d="M0 60H400"/>
+        <path d="M14 60V30M84 60V30M12 30h4M82 30h4M24 60V42h8v-8c0-9 6-15 12-17 6 2 12 8 12 17v8h8v18M44 17v-5M36 60v-8a8 8 0 0 1 16 0v8"/>
+        <path d="M110 60V26h32v34M118 60V44a8 8 0 0 1 16 0v16M106 26h40M112 26v-5h28v5M120 21v-3h12v3"/>
+        <path d="M172 60V22M212 60V22M170 22l2-7 2 7M210 22l2-7 2 7M172 34h40M172 42h40M184 60v-10a8 8 0 0 1 16 0v10M184 34v-5h16v5"/>
+        <path d="M240 60l6-36h26l6 36M248 24l3-10h16l3 10M255 14V7h8v7M244 48h30M246 36h26M253 60v-6a6 6 0 0 1 12 0v6"/>
+        <path d="M300 60c0-15 10-23 20-27 10 4 20 12 20 27M308 60c0-10 5-17 12-21 7 4 12 11 12 21M320 33v-6"/>
+        <path d="M352 60V32h40v28M364 60V46a8 8 0 0 1 16 0v14M352 32l4-6h32l4 6M358 26v-7M386 26v-7M356 19h4M384 19h4"/>
+      </svg>
+    </section>
+
+    <div class="brand-lockup" aria-label="Envelora. Open the envelope, begin the journey.">
+      <span class="wordmark" data-brand></span>
+      <div class="brand-rule"></div>
+      <p class="brand-tag">Open the envelope · Begin the journey</p>
+    </div>
+    <p class="foot-note">Free beta · everything is free while we test. Your trips sync securely to servers in India.<br/>A copy stays on this phone so the app also works offline.</p>
+  </main>
+</div>
+
+<!-- =====================================================================
+     OVERLAY: TRIP PLANNER
+     ===================================================================== -->
+<div class="sya-scrim" id="syaScrim" data-nav-back hidden></div>
+<section class="overlay" id="siya" aria-label="ENVI travel assistant">
+  <div class="ov-head sya-head">
+    <button class="icon-btn" data-nav-back aria-label="Back"></button>
+    <span class="sya-logo spz" aria-hidden="true"></span>
+    <div class="tt"><h2>ENVI</h2><small>Your travel buddy · learns on this phone</small></div>
+    <button class="icon-btn" id="syaVoice" type="button" aria-label="Read replies aloud"></button>
+    <button class="btn ghost sm" id="syaClear" type="button">Clear</button>
+  </div>
+  <div class="ov-body sya-body"><div class="sya-log" id="syaLog" aria-live="polite"></div></div>
+  <div class="sya-foot">
+    <div class="sya-chips" id="syaChips"></div>
+    <form class="sya-form" id="syaForm" autocomplete="off">
+      <button class="icon-btn" id="syaMic" type="button" aria-label="Speak"></button>
+      <input class="input" id="syaIn" placeholder="Ask ENVI about any place in India…" maxlength="300" enterkeyhint="send"/>
+      <button class="icon-btn sya-send" id="syaSend" type="submit" aria-label="Send"></button>
+    </form>
+  </div>
+</section>
+<section class="overlay" id="planner" aria-label="Trip planner">
+  <div class="ov-head">
+    <button class="icon-btn" data-nav-back aria-label="Back"></button>
+    <div class="tt"><h2 id="plTitle">Plan your trip</h2><small id="plSub"></small></div>
+    <span class="save-ind" id="saveInd"></span>
+    <button class="pl-siya" id="plSiya" type="button" aria-label="Ask ENVI"><span class="spz" aria-hidden="true"></span></button>
+    <button class="icon-btn" id="plEdit" aria-label="Edit trip details" hidden></button>
+  </div>
+  <nav class="tabs" id="plTabs" hidden></nav>
+  <div class="ov-body"><div class="wrap" id="plBody"></div></div>
+  <div class="ov-foot" id="plFoot" hidden>
+    <button class="btn ghost" id="plPrev"></button>
+    <button class="btn gold next" id="plNext"></button>
+  </div>
+</section>
+
+<!-- =====================================================================
+     OVERLAY: CLAN CREATION + PAYMENT
+     ===================================================================== -->
+<section class="overlay" id="clanPay" aria-label="Make your clan">
+  <div class="ov-head">
+    <button class="icon-btn" data-nav-back aria-label="Back"></button>
+    <div class="tt"><h2>Make Your Clan</h2><small>Seal your trip into a private group</small></div>
+  </div>
+  <div class="ov-body"><div class="wrap" id="payBody" style="max-width:520px"></div></div>
+</section>
+
+<!-- =====================================================================
+     OVERLAY: CLAN CHAT
+     ===================================================================== -->
+<section class="overlay" id="chat" aria-label="Clan chat">
+  <div class="ov-head">
+    <button class="icon-btn dark plain" data-nav-back aria-label="Back"></button>
+    <div class="grp-photo" id="chPhoto"></div>
+    <button class="chat-title" id="chTitle" aria-label="Open clan settings">
+      <h2 id="chName"></h2><small id="chCount"></small>
+    </button>
+    <button class="icon-btn dark plain" id="chSettings" aria-label="Clan settings"></button>
+  </div>
+  <div class="chat-chips" id="chChips"></div>
+  <div class="chat-scroll" id="chScroll">
+    <div class="today-card" id="todayCard"></div>
+    <div class="msgs" id="msgs"></div>
+  </div>
+  <button class="to-bottom" id="chDown" type="button" aria-label="Go to newest message" hidden>⌄</button>
+  <form class="composer" id="composer" autocomplete="off">
+    <textarea id="chInput" rows="1" placeholder="Write a message…" aria-label="Message"></textarea>
+    <button class="send-btn" type="submit" aria-label="Send" id="sendBtn"></button>
+  </form>
+</section>
+
+<!-- =====================================================================
+     OVERLAY: CLAN SETTINGS
+     ===================================================================== -->
+<section class="overlay dark" id="clanSettings" aria-label="Clan settings">
+  <div class="ov-head">
+    <button class="icon-btn dark" id="csHome" aria-label="Back to chat"></button>
+    <div class="tt"></div>
+  </div>
+  <div class="ov-body" id="csBody"></div>
+</section>
+
+<!-- =====================================================================
+     OVERLAY: GAMES
+     ===================================================================== -->
+<section class="overlay" id="openBrowse" aria-label="Open trips">
+  <div class="ov-head">
+    <button class="icon-btn" data-nav-back aria-label="Back"></button>
+    <div class="tt"><h2>Open trips</h2><small id="obSub">Group trips by travel agencies</small></div>
+  </div>
+  <div class="ov-body"><div id="openHost"></div></div>
+</section>
+<section class="overlay" id="story" aria-label="Place stories">
+  <div class="ov-head">
+    <button class="icon-btn" data-nav-back aria-label="Back"></button>
+    <div class="tt"><h2 id="syTitle">Place stories</h2><small id="sySub"></small></div>
+  </div>
+  <div class="ov-body"><div id="syBody" class="sy-wrap"></div></div>
+</section>
+<section class="overlay dark" id="studio" aria-label="Photo and video studio">
+  <div class="ov-head">
+    <button class="icon-btn dark" data-nav-back aria-label="Back"></button>
+    <div class="tt"><h2 id="stTitle">Studio</h2><small id="stSub"></small></div>
+  </div>
+  <div class="ov-body"><div id="stBody" class="st-wrap"></div></div>
+</section>
+<section class="overlay dark" id="games" aria-label="Games">
+  <div class="ov-head">
+    <button class="icon-btn dark" data-nav-back aria-label="Back"></button>
+    <div class="tt"><h2 id="gTitle">Clan Games</h2><small id="gSub">Six games for the road</small></div>
+  </div>
+  <div class="ov-body"><div id="gBody"></div></div>
+</section>
+
+<!-- Modal sheet + dialogs + toasts -->
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="grab"></div>
+  <div class="sh-head"><h3 id="sheetTitle"></h3><button class="icon-btn plain" data-nav-back aria-label="Close"></button></div>
+  <div class="sh-body" id="sheetBody"></div>
+</section>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<input type="file" id="filePick" accept="image/*" class="vh-file" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
