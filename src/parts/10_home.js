@@ -6,13 +6,14 @@ const Home = {
   render() {
     this.header();
     const t = Trips.loadOwn(), u = Auth.user;
-    $('#planBtn').innerHTML = `${icon('edit')}Plan My Own Trip`;
+    $('#planBtn').innerHTML = `${icon('edit')}Plan my own trip`;
     const own = Trips.listOwn(), drafts = own.filter(x => !x.clanId);
     // members also see the clan trips they joined (view only); the leader's own copy is the clan copy
     const joined = u ? Clans.listFor(u.id).filter(c => c.trip && !own.some(x => x.clanId === c.id)).map(c => Clans.syncSeats(c).trip) : [];
     const all = own.concat(joined.filter(t => t.end >= Util.ymd(new Date())));
     const canEditT = t => { if (!t.clanId) return true; const c = Clans.get(t.clanId); return !!(c && u && Perm.can(c, u.id, 'editTrip')); };
     $('#planHint').textContent = all.length ? `Start a new trip · ${drafts.length} draft${drafts.length === 1 ? '' : 's'}${all.length > drafts.length ? ` · ${all.length - drafts.length} in clan` : ''} saved below` : (CONFIG.beta ? 'Free beta · planning and Clans are free' : 'Free to plan · Clan from ₹' + CONFIG.listPrice + ' per person per day');
+    document.body.classList.toggle('has-trips', !!all.length);   // returning travellers see their trips first
     this.renderToday(all);
     // Trips: swipe right-to-left through every trip (drafts + clan trips), newest first
     if (all.length) {
@@ -51,7 +52,7 @@ const Home = {
       if (dots.length) rail.onscroll = () => { const k = Math.round(rail.scrollLeft / (rail.firstElementChild.offsetWidth + 12)); dots.forEach((d, n) => d.classList.toggle('on', n === k)); };
       if (typeof Reels !== 'undefined') Reels.mount($('#homeTrip'));
     } else {
-      $('#homeTrip').innerHTML = `<div class="section-t"><h2>Your journey</h2></div><div class="card paper empty"><div class="em">💌</div><h4>No trip yet</h4><p>Your first letter is waiting to be written. Tap <b>Plan My Own Trip</b> to begin.</p></div>`;
+      $('#homeTrip').innerHTML = `<div class="section-t"><h2>Your journey</h2></div><div class="card paper empty"><div class="em">💌</div><h4>No trip yet</h4><p>Your first letter is waiting to be written. Tap <b>Plan my own trip</b> to begin.</p></div>`;
     }
     // Clans (this page shows only clans of planned trips)
     const clans = this.clansFor('plan');
@@ -78,10 +79,10 @@ const Home = {
   openMenu() {
     const u = Auth.user, m = $('#acctMenu');
     m.innerHTML = `<div class="mh">${u ? `<b>${Util.esc(u.name)}</b><span>${Util.esc(Auth.contactOf(u))}</span>` : '<b>Guest traveller</b><span>Not logged in</span>'}</div>
-      <button data-m="edit">${icon('edit')}Edit Details</button>
-      <button data-m="login">${icon('login')}${u ? 'Log In (switch account)' : 'Log In'}</button>
+      <button data-m="edit">${icon('edit')}Edit details</button>
+      <button data-m="login">${icon('login')}${u ? 'Switch account' : 'Log in'}</button>
       ${u ? `<button data-m="pay">${icon('wallet')}Payments & refunds</button>` : ''}
-      ${u ? `<button data-m="out">${icon('logout')}Sign Out</button>` : ''}
+      ${u ? `<button data-m="out">${icon('logout')}Sign out</button>` : ''}
       <button data-m="privacy">${icon('shield')}Privacy & my data</button>
       <a class="m-link" href="${LEGAL}" target="_blank" rel="noopener">${icon('info')}Terms & policies</a>
       <button data-m="credits">${icon('info')}Credits</button>
@@ -220,7 +221,7 @@ const Home = {
         <div class="field"><label class="f">Name</label><input class="input" id="ed-n" maxlength="40" value="${Util.esc(u.name)}"/></div>
         <div class="field"><label class="f">Mobile number</label><div class="phone-wrap"><span class="cc">+91</span><input class="input" id="ed-p" inputmode="numeric" maxlength="10" value="${Util.esc(u.phone)}"/></div></div>
         <div class="field"><label class="f">Email</label><input class="input" id="ed-e" type="email" value="${Util.esc(u.email)}"/></div>
-        <p class="hint">In production, changing a phone/email requires re-verification by OTP.</p>
+        <p class="hint">Keep at least one: a mobile number or an email.</p>
         <div class="err-msg" id="ed-err"></div><button class="btn gold block">Save details</button></form>`, body => {
         $('#edForm', body).onsubmit = e => {
           e.preventDefault();
@@ -249,7 +250,7 @@ const Home = {
     });
   },
   features() {
-    const f = [['route', 'Day-by-day plan', 'Times, cabs, drivers, hotels'], ['bag', 'Packing list', 'Smart defaults per place'], ['wallet', 'Fair splits', 'Who owes whom, to the rupee'], ['shield', 'Private Clan', 'Chat, roles & invites'], ['game', 'Road-trip games', 'Six games, one tap'], ['bell', 'Alerts', 'Reminders & clan alerts']];
+    const f = [['route', 'Day-by-day plan', 'Times, cabs, drivers, hotels'], ['bag', 'Packing list', 'Smart defaults per place'], ['wallet', 'Fair splits', 'Who owes whom, to the rupee'], ['shield', 'Private Clan', 'Chat, roles & invites'], ['game', 'Road-trip games', 'Ten games, one tap'], ['bell', 'Alerts', 'Reminders & clan alerts']];
     $('#features').innerHTML = f.map(([i, b, s]) => `<div class="feature"><div class="fi">${icon(i)}</div><b>${b}</b><span>${s}</span></div>`).join('');
   }
 };
@@ -272,6 +273,17 @@ $('#clanBtn').addEventListener('click', () => {
    Weather: Open-Meteo (free, no key). Place name: BigDataCloud reverse geocoding.
    Falls back to the trip destination when location is off; cached 15 min.
    ============================================================================= */
+/* The home pictures follow the real sky: colours by the clock (dawn, day, dusk, night), rain, snow
+   and clouds by the weather. All the drawing is CSS: html[data-sky] and html[data-wx] in 01b_design.html. */
+const Sky = {
+  phase(d = new Date()) { const h = d.getHours() + d.getMinutes() / 60; return h < 5 || h >= 19.25 ? 'night' : h < 8 ? 'dawn' : h < 16.5 ? 'day' : 'dusk'; },
+  weather(w) { const c = w ? w.code : 0; return (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 51 ? 'rain' : c >= 3 ? 'cloud' : ''; },
+  set(w) {
+    const r = document.documentElement.dataset, x = this.weather(w); r.sky = this.phase();
+    if (x) r.wx = x; else delete r.wx;
+  }
+};
+Sky.set();
 const Now = {
   CODES: { 0: ['☀️', 'Clear sky'], 1: ['🌤️', 'Mostly clear'], 2: ['⛅', 'Partly cloudy'], 3: ['☁️', 'Cloudy'], 45: ['🌫️', 'Fog'], 48: ['🌫️', 'Fog'],
     51: ['🌦️', 'Light drizzle'], 53: ['🌦️', 'Drizzle'], 55: ['🌧️', 'Heavy drizzle'], 61: ['🌦️', 'Light rain'], 63: ['🌧️', 'Rain'], 65: ['🌧️', 'Heavy rain'],
@@ -303,14 +315,14 @@ const Now = {
     const c = $('#nowTime'); if (!c) return;
     const d = new Date();
     c.textContent = d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
-    if (d.getSeconds() === 0) $('#nowDate').textContent = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (d.getSeconds() === 0) Sky.set(this.wx), $('#nowDate').textContent = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   },
   render() {
     const el = $('#nowCard'); if (!el) return;
     const d = new Date(), w = this.wx;
-    el.className = 'now-card ' + this.theme(w);
+    el.className = 'now-card ' + this.theme(w); Sky.set(w);
     const [ic, txt] = w ? (this.CODES[w.code] || ['🌡️', 'Weather']) : ['', ''];
-    el.innerHTML = `<div class="clock"><small>Today</small><b id="nowTime">${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</b><span id="nowDate">${d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+    el.innerHTML = `<div class="clock"><small>Today</small><b id="nowTime">${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</b><span id="nowDate">${d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
       <div class="wx">${w ? `<span class="ic" aria-hidden="true">${w.day === 0 && w.code <= 1 ? '🌙' : ic}</span><div><div class="t">${Math.round(w.temp)}°C</div><div class="d"><b>${Util.esc(txt)}</b><br/>${Util.esc(w.place)}</div></div>`
         : `<div class="d">${Util.esc(this.msg)}<br/><button class="wx-btn" id="wxRetry" type="button">${icon('pin', 'sm')} Use my location</button></div>`}</div>
       ${w ? `<div class="wx-grid"><div>Feels like<b>${Math.round(w.feels)}°</b></div><div>High / Low<b>${Math.round(w.hi)}° / ${Math.round(w.lo)}°</b></div><div>Humidity<b>${w.hum}%</b></div><div>Wind<b>${Math.round(w.wind)} km/h</b></div></div>` : ''}`;

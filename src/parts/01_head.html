@@ -33,15 +33,16 @@
 
   --navy-2:#15283d;
   --navy-3:#1f3650;
-  --gold-d:#b48f45;
+  --gold-d:#8c6b2e;
   --gold-l:#e9d29c;
   --ink:#1b2533;
   --muted:#6f6a5e;
-  --line:rgba(13,27,42,.12);
+  --line:rgba(13,27,42,.1);
+  --card:#fffdf9;
   --danger:#a8443a;
   --ok:#2f7a57;
-  --rose:#c06b63;
-  --sage:#6f9278;
+  --rose:#a9534b;
+  --sage:#4f7a5b;
 
   /* Brand typography from the Envelora logo:
      Classic display serif (Marcellus) + spaced geometric sans (Jost). */
@@ -49,13 +50,12 @@
   --sans:'Jost', 'Futura', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --r-sm:10px; --r:16px; --r-lg:24px;
-  --shadow:0 10px 30px rgba(13,27,42,.12), 0 2px 6px rgba(13,27,42,.06);
-  --shadow-lg:0 24px 60px rgba(13,27,42,.28);
+  --shadow:0 1px 2px rgba(13,27,42,.05), 0 4px 14px rgba(13,27,42,.05);
+  --shadow-lg:0 20px 50px rgba(13,27,42,.22);
   --ease:cubic-bezier(.22,.8,.26,1);
   --safe-b:env(safe-area-inset-bottom, 0px);
 
-  /* Subtle paper grain (inline SVG noise) */
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain:none;   /* the old paper noise; kept as a hook */
 }
 
 /* ==========================================================================
@@ -2515,4 +2515,3 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lt-table>div{display:grid;grid-template-columns:30px 1fr 40px 50px;padding:6px 10px;background:rgba(0,0,0,.35);border-radius:4px}
 .lt-table .h{background:none;color:rgba(255,255,255,.55);font-size:.7rem}.lt-table .w{background:linear-gradient(90deg,rgba(255,178,44,.35),rgba(0,0,0,.3));color:#ffe0a0}
 </style>
-</head>

@@ -46,7 +46,6 @@ const Sealed = {
     const list = this.all().sort((a, b) => a.reveal.localeCompare(b.reveal));
     host.innerHTML = `
       <article class="sl-hero">
-        <div class="sl-band t"></div><div class="sl-band b"></div>
         <div class="sl-env" aria-hidden="true"><span class="sl-flap"></span><span class="seal sl-seal" data-vmark></span></div>
         <h2>A trip you won't see coming</h2>
         <p>Pick your mood, budget and dates. We choose the place and seal it in an envelope. It opens on the day you choose.</p>

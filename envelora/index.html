@@ -1,475 +1,400 @@
-<title>Envelora App</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Envelora: plan your trip day by day, seal it into a private Clan, and travel together with a shared chat, fair expense splits, alerts and games.">
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Envelora: plan group trips across India</title>
+<meta name="description" content="Plan your trip day by day, seal it into a private Clan, and travel together with one shared chat, fair expense splits, a live map and games for the road.">
+<meta name="theme-color" content="#0D1B2A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Envelora: plan the trip together, travel as a Clan">
+<meta property="og:description" content="A group trip planner for friends and family travelling across India. Free during beta.">
+<meta property="og:url" content="https://alokmeher098.github.io/Travel/envelora/">
+<meta property="og:image" content="https://alokmeher098.github.io/Travel/envelora/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D1B2A'/%3E%3Cpath d='M17 15 L32 46' stroke='%23D4B26A' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M47 13 L32 46' stroke='%23D4B26A' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='49' r='3.6' fill='%23D4B26A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@400;500;600&display=swap">
+<script>/* the pictures follow the visitor's own sky */
+(function(){var h=new Date().getHours()+new Date().getMinutes()/60;document.documentElement.dataset.sky=h<5||h>=19.25?'night':h<8?'dawn':h<16.5?'day':'dusk'})()</script>
 <style>
-/* Layout: a travel letter unfolding — navy "envelope" hero with a phone, then cream paper
-   sections (steps, features, price calculator, postcards), closing on navy again.
-   One committed brand look (navy · gold · cream), not theme-switched. */
 :root{
-  --navy:#0D1B2A; --navy-2:#132840; --navy-3:#1d3652;
-  --gold:#D4B26A; --gold-d:#9c7a36; --gold-l:#ecd8a6;
-  --cream:#F1E6CC; --paper:#F5EFE3; --ink:#18222e; --muted:#5f6670; --rule:#d9c9a3;
-  --rose:#b8645c; --sage:#5f8a6c;
-  --display:'Marcellus','Georgia','Times New Roman',serif;
-  --sans:'Jost','Futura','Avenir Next',system-ui,sans-serif;
-  --r:18px;
-  color-scheme:light;
+  --navy:#0D1B2A;--navy-2:#15283d;--gold:#D4B26A;--gold-d:#84642a;--cream:#F1E6CC;--paper:#F5EFE3;--card:#fffdf9;
+  --ink:#18222e;--muted:#57564f;--line:rgba(13,27,42,.13);--sea:#1f7a6f;--sea-d:#0f4c45;
+  --display:'Marcellus','Georgia','Times New Roman',serif;--sans:'Jost','Futura','Avenir Next',system-ui,sans-serif;
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}img,svg{max-width:100%}img{display:block}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.12;margin:0;text-wrap:balance;color:var(--navy)}
+h2{font-size:clamp(32px,4.4vw,50px)}h3{font-size:25px}
+p{margin:0;text-wrap:pretty}ul{margin:0;padding:0;list-style:none}
+.in{max-width:1180px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px))}
+.band{padding-block:clamp(64px,8.5vw,116px)}
+.head{max-width:680px;margin-bottom:clamp(32px,4.5vw,56px)}.head p{margin-top:16px;color:var(--muted);font-size:18.5px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:14px;font-weight:600;font-size:17px;text-decoration:none;background:var(--gold);color:var(--navy);transition:background .2s}
+.btn:hover{background:#e0c283}
+.btn.line{background:rgba(255,255,255,.09);color:#fff}.btn.line:hover{background:rgba(255,255,255,.18)}
+.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.word{display:inline-flex;align-items:flex-start;font-family:var(--display);letter-spacing:.3em;line-height:1;white-space:nowrap;margin-right:-.3em;text-decoration:none}
+.word svg{width:.8em;height:.98em;margin:.04em .3em 0 0;color:var(--gold);flex:none;fill:none;stroke:currentColor;stroke-linecap:round}.word circle{fill:currentColor;stroke:none}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--navy);color:var(--cream);padding-top:env(safe-area-inset-top,0px)}
+.bar .in{display:flex;align-items:center;gap:30px;min-height:68px}
+.bar .word{font-size:20px;margin-right:auto;color:var(--cream)}
+.bar nav{display:flex;gap:30px}.bar nav a{color:#d5cdb9;text-decoration:none;font-size:16px;padding-block:10px}.bar nav a:hover{color:#fff}
+.bar .btn{min-height:44px;padding:0 20px;font-size:16px;border-radius:12px}
+@media(max-width:860px){.bar nav{display:none}.bar .in{gap:12px;min-height:62px}.bar .word{font-size:18px}.bar .btn{padding:0 16px}}
+
+/* ---------- living pictures: colours follow the clock (html[data-sky]), rain and snow follow the weather (html[data-wx]) ---------- */
+:root{--k0:#0D1B2A;--k1:#1d3652;--k2:#6f7276;--k3:#e0bd7a;--k4:#f1dcae;--disc:#fff3d3;--m1:#8a8375;--l1:#f6e7c3;--m2:#4d5661;--l2:#a58f66;--m3:#22364b;--g1:#13253a;--g2:#0a1522;--r0:#e9d29c;--r1:#8d7b57;--cl:#e9cf9d;--clo:.28;--sto:0;--moo:0;--suo:1;--sup:0;--bmo:.5}
+:root[data-sky=dawn]{--k0:#1b2f4d;--k1:#4a5c7c;--k2:#a98a8c;--k3:#efb98f;--k4:#fbe0bb;--disc:#fff1dc;--m1:#8d8391;--l1:#fde3cb;--m2:#5b627b;--l2:#b48f86;--m3:#33445e;--g1:#1d3047;--g2:#0f1c2d;--r0:#f3d6b4;--r1:#9a8168;--cl:#fbd9c0;--clo:.5;--bmo:0}
+:root[data-sky=day]{--k0:#174a6e;--k1:#2f7199;--k2:#7fb0c6;--k3:#c4dde0;--k4:#eef3e4;--disc:#fffbe9;--m1:#7d94a3;--l1:#ffffff;--m2:#557388;--l2:#a9c0c8;--m3:#3b6360;--g1:#2c5046;--g2:#14302c;--r0:#f3e8cb;--r1:#b9a67c;--cl:#ffffff;--clo:.8;--sup:1;--bmo:0}
+:root[data-sky=night]{--k0:#081220;--k1:#0f2138;--k2:#1b3350;--k3:#2b4866;--k4:#3a5875;--m1:#38495f;--l1:#a9b9c9;--m2:#233449;--l2:#4a5f78;--m3:#17283c;--g1:#0f1e30;--g2:#060e18;--r0:#8b98a5;--r1:#3d4a5a;--cl:#6d8098;--clo:.22;--sto:1;--moo:1;--suo:0;--bmo:.8}
+.sea{--k0:#0f4c45;--k1:#2f8a7d;--k4:#f0d6a0;--disc:#ffeec2;--m1:#5a9c8f;--w0:#8cc4b4;--w1:#2f8a7d;--w2:#10534b;--gl:#ffe9b5;--sd:#e6cf9c;--fo:#fff6e2}
+:root[data-sky=dawn] .sea{--k0:#1f5658;--k1:#6ba39b;--k4:#fbd3b0;--disc:#fff0dc;--m1:#83a9a2;--w0:#cfd3bf;--w1:#5b9f96;--w2:#1c5e58;--gl:#fff0d8}
+:root[data-sky=day] .sea{--k0:#0c5a63;--k1:#38a0a3;--k4:#d6f0e4;--disc:#fffbe6;--m1:#4f9c8c;--w0:#8fd6cc;--w1:#2aa198;--w2:#0d6a66;--gl:#f4fff8;--sd:#f0dcae}
+:root[data-sky=night] .sea{--k0:#051f1d;--k1:#0c3a38;--k4:#1f5f5a;--m1:#154b46;--w0:#2a6a64;--w1:#12453f;--w2:#07211f;--gl:#d9efe6;--sd:#7d8468;--fo:#a9c0b2}
+.scene .k0{stop-color:var(--k0)}.scene .k1{stop-color:var(--k1)}.scene .k2{stop-color:var(--k2)}.scene .k3{stop-color:var(--k3)}.scene .k4{stop-color:var(--k4)}
+.scene .r0{stop-color:var(--r0)}.scene .r1{stop-color:var(--r1)}.scene .w0{stop-color:var(--w0)}.scene .w1{stop-color:var(--w1)}.scene .w2{stop-color:var(--w2)}
+.scene .m1{fill:var(--m1)}.scene .l1{fill:var(--l1)}.scene .m2{fill:var(--m2)}.scene .l2{fill:var(--l2)}.scene .m3{fill:var(--m3)}.scene .g1{fill:var(--g1)}.scene .g2{fill:var(--g2)}
+.scene .disc{fill:var(--disc)}.scene .sun{opacity:calc(var(--suo)*var(--dim,1));transform:translateY(calc(var(--up)*var(--sup)))}
+.scene .moon{fill:#f6eccf;opacity:calc(var(--moo)*var(--dim,1))}.scene .stars{fill:#fff;opacity:calc(var(--sto)*var(--dim,1))}.scene .clouds{fill:var(--cl);opacity:var(--clo)}
+.scene .glit{fill:var(--gl);opacity:.75}.scene .sand{fill:var(--sd)}.scene .foam{fill:var(--fo);opacity:.8}.scene .beam{fill:#ffe9ad;opacity:var(--bmo)}
+.scene .rain,.scene .snow{display:none}.scene .rain{fill:none;stroke:#dbe8f2;stroke-width:1.4;opacity:.5}.scene .snow{fill:#fff;opacity:.85}
+:root[data-wx=rain] .scene .rain,:root[data-wx=snow] .scene .snow{display:block}
+:root[data-wx]{--dim:.25}
+:root[data-wx] .scene .clouds{opacity:.75}
+@media(prefers-reduced-motion:no-preference){
+  .scene .tw{animation:scTw 3.6s ease-in-out infinite alternate}
+  .scene .dr1{animation:scDr 70s ease-in-out infinite alternate}.scene .dr2{animation:scDr 46s ease-in-out infinite alternate-reverse}
+  .scene .boat{animation:scBoat 5s ease-in-out infinite alternate}
+  .scene .glit{transform-box:fill-box;transform-origin:center;animation:scGl 3.4s ease-in-out infinite alternate}
+  .scene .palm{transform-box:fill-box;transform-origin:50% 100%;animation:scPalm 6s ease-in-out infinite alternate}
+  .scene .foam{animation:scFoam 5.5s ease-in-out infinite alternate}
+  .scene .rain{animation:scFall .9s linear infinite}.scene .snow{animation:scFall 14s linear infinite}
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
-a{color:inherit}
-img,svg{max-width:100%}
-h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
-p{margin:0}
-.in{max-width:1080px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-.eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-d);font-weight:500}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-family:var(--sans);font-weight:500;font-size:14px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,filter .2s}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.btn.gold{background:linear-gradient(135deg,var(--gold-l),var(--gold) 45%,#b48f45);color:var(--navy);box-shadow:0 10px 26px rgba(180,143,69,.35)}
-.btn.gold:hover{filter:brightness(1.06)}
-.btn.line{border-color:rgba(212,178,106,.55);color:var(--cream)}
-.btn.line.dark{border-color:var(--rule);color:var(--navy)}
-svg.vm path{fill:none;stroke:currentColor;stroke-linecap:round}
-svg.vm circle{fill:currentColor}
-.wordmark{display:inline-flex;align-items:flex-start;font-family:var(--display);letter-spacing:.3em;line-height:1;white-space:nowrap;margin-right:-.3em}
-.wordmark svg{width:.8em;height:.98em;margin:.04em .3em 0 0;color:var(--gold);flex:none}
+@media(prefers-reduced-motion:reduce){.scene .car{display:none}}
+@keyframes scTw{from{opacity:1}to{opacity:.25}}
+@keyframes scDr{from{transform:translateX(-6%)}to{transform:translateX(8%)}}
+@keyframes scBoat{from{transform:translate(-16px,-1px) rotate(-2.2deg)}to{transform:translate(18px,3px) rotate(2.2deg)}}
+@keyframes scGl{from{transform:scaleX(.86)}to{transform:scaleX(1.1)}}
+@keyframes scPalm{from{transform:rotate(-1.1deg)}to{transform:rotate(1.3deg)}}
+@keyframes scFoam{from{transform:translateY(-3px)}to{transform:translateY(5px)}}
+@keyframes scFall{to{transform:translateY(var(--h))}}
 
-/* ---------- Top bar ---------- */
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(13,27,42,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(212,178,106,.25)}
-.bar .in{display:flex;align-items:center;gap:16px;min-height:62px}
-.bar .wordmark{font-size:19px;color:var(--cream)}
-.bar nav{margin-left:auto;display:flex;gap:22px;align-items:center}
-.bar nav a{color:#cfc6b0;text-decoration:none;font-size:15px}
-.bar nav a:hover{color:var(--cream)}
-.bar .btn{min-height:40px;padding:0 18px;font-size:12px}
-@media(max-width:760px){.bar nav a:not(.btn){display:none}}
+.scene{position:absolute;inset:0;z-index:0;overflow:hidden}.scene svg{display:block;width:100%;height:100%}
 
-/* ---------- Hero ---------- */
-.hero{background:radial-gradient(ellipse at 70% 20%,#1c3657 0%,var(--navy) 55%,#081220 100%);color:var(--cream);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset:auto 0 0;height:12px;background:repeating-linear-gradient(-45deg,var(--rose) 0 14px,var(--paper) 14px 28px,var(--navy-3) 28px 42px,var(--paper) 42px 56px)}
-.hero .in{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-block:64px 84px}
-.hero .lock{display:flex;flex-direction:column;gap:14px}
-.hero .wordmark{font-size:clamp(30px,5.4vw,46px);color:var(--cream)}
-.hero .sealed{color:var(--gold);letter-spacing:.5em;font-size:13px}
-.hero .rule{width:180px;height:1px;background:var(--gold);opacity:.7}
-.hero h1{font-size:clamp(34px,5.6vw,58px);margin-top:26px;color:#fbf4e3}
-.hero .lead{margin-top:18px;max-width:34em;color:#cdc3ab;font-size:18px}
-.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.hero .facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:28px;color:#b9ae94;font-size:14px}
-.hero .facts b{color:var(--gold);font-weight:500}
-.stamp-float{position:absolute;width:64px;height:78px;padding:5px;background:radial-gradient(circle,transparent 2.8px,var(--cream) 3.3px) -5px -5px/10px 10px;opacity:.16;pointer-events:none}
-@media(max-width:860px){.hero .in{grid-template-columns:1fr;padding-block:44px 70px}.phone-wrap{order:2}}
+/* hero */
+.hero{position:relative;background:var(--k0);color:#fdf6e6;overflow:hidden;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,var(--k0) 26%,transparent 72%);opacity:.93}
+.hero .in{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:40px;min-height:min(790px,calc(100svh - 68px))}
+.hero .say{padding-block:clamp(56px,9vh,104px) 72px;align-self:center}
+.hero h1 span{display:block}.hero h1{text-wrap:wrap;color:#fdf6e6;font-size:clamp(40px,5.7vw,70px);line-height:1.04}
+.hero .lead{margin-top:22px;font-size:20px;line-height:1.55;max-width:31em;color:rgba(253,246,230,.9)}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero .facts{margin-top:26px;font-size:16px;color:rgba(253,246,230,.86)}
+.show{display:flex;align-items:flex-end;justify-content:flex-end;gap:22px}
+.tabs{display:flex;flex-direction:column;gap:6px;align-self:center}
+.tabs button{border:0;cursor:pointer;text-align:left;font:500 16px/1.2 var(--sans);color:#fdf6e6;background:rgba(9,18,30,.5);border-radius:11px;min-height:44px;padding:0 16px;white-space:nowrap;transition:background .25s,color .25s}
+.tabs button:hover{background:rgba(9,18,30,.75)}
+.tabs button[aria-selected=true]{background:#fdf6e6;color:var(--navy);font-weight:600}
+.phone{position:relative;flex:none;width:318px;background:#070d15;border-radius:46px;padding:11px;box-shadow:0 0 0 1.5px #39485b inset,0 30px 60px rgba(4,9,16,.45)}
+.phone .scr{position:relative;border-radius:36px;overflow:hidden;aspect-ratio:680/1395;background:#f5efe3}
+.phone img{width:100%;height:auto}
+.hero .phone{margin-bottom:-58px;margin-top:44px}
+.hero .scr img{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}.hero .scr img.on{opacity:1}
+@media(max-width:1080px){.hero .in{grid-template-columns:minmax(0,1fr) auto}.tabs{display:none}.hero .phone{width:290px}}
+@media(max-width:760px){
+  .hero .in{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
+  .hero::after{background:linear-gradient(180deg,var(--k0) 34%,transparent 74%);opacity:1}
+  .hero .say{padding-block:46px 30px}.hero .lead{font-size:18.5px}
+  .show{flex-direction:column;align-items:center;gap:20px}
+  .tabs{display:flex;flex-direction:row;overflow-x:auto;scrollbar-width:none;width:calc(100% + 40px);margin-inline:-20px;padding-inline:20px;align-self:auto}.tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none}
+  .hero .phone{width:min(292px,78vw);margin:0 0 -150px}
+  .hero .btn{flex:1 1 auto}}
 
-/* ---------- Phone mockup ---------- */
-.phone-wrap{display:flex;justify-content:center;position:relative}
-.phone{width:min(300px,82vw);aspect-ratio:9/18.6;border-radius:42px;background:#05090f;padding:11px;box-shadow:0 40px 80px rgba(0,0,0,.55),inset 0 0 0 1.5px #2b3a4d;position:relative;max-width:100%}
-.phone::before{content:"";position:absolute;top:18px;left:50%;width:84px;height:22px;border-radius:20px;background:#05090f;transform:translateX(-50%);z-index:3}
-.screen{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#efe6d2;display:flex;flex-direction:column;font-size:11px;line-height:1.35;color:var(--ink)}
-.s-head{background:var(--navy);color:var(--cream);padding:40px 12px 9px;display:flex;align-items:center;gap:8px}
-.s-head .gp{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#a5802f);display:grid;place-items:center;font-size:14px;border:1.5px solid var(--gold);flex:none}
-.s-head b{font-family:var(--display);font-weight:400;font-size:14px;display:block}
-.s-head small{color:#b9ae94;font-size:9.5px}
-.s-chips{display:flex;gap:5px;padding:7px 9px;background:var(--navy-2);overflow:hidden}
-.s-chips span{flex:none;border:1px solid rgba(212,178,106,.4);color:var(--cream);border-radius:99px;padding:2px 8px;font-size:9px}
-.s-body{flex:1;padding:8px 9px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
-.today{background:var(--paper);border:1px solid var(--gold);border-radius:12px;overflow:hidden}
-.today .th{background:linear-gradient(135deg,var(--navy),var(--navy-3));color:var(--cream);padding:6px 9px;display:flex;justify-content:space-between;font-size:10px}
-.today .th b{font-family:var(--display);font-weight:400}
-.today .th span{color:var(--gold)}
-.today .tb{padding:7px 9px;display:flex;flex-direction:column;gap:5px}
-.nx{border:1px solid var(--gold);border-radius:9px;padding:6px 8px;background:rgba(212,178,106,.12)}
-.nx .l{font-size:8px;letter-spacing:.14em;color:var(--gold-d);text-transform:uppercase}
-.nx b{font-family:var(--display);font-weight:400;font-size:12.5px;display:block}
-.nx .g{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:4px;font-size:9px;color:#444}
-.nx .g i{font-style:normal;color:var(--muted);display:block;font-size:8px}
-.owe{display:flex;justify-content:space-between;background:rgba(13,27,42,.06);border-radius:7px;padding:5px 8px;font-size:9.5px}
-.owe b{color:var(--rose)}
-.m{max-width:82%;padding:5px 8px;border-radius:10px 10px 10px 3px;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.06);font-size:10px}
-.m i{display:block;font-style:normal;font-weight:600;font-size:8.5px;color:var(--sage)}
-.m.me{align-self:flex-end;background:#f3e2b5;border-radius:10px 10px 3px 10px}
-.m.sys{align-self:center;background:rgba(13,27,42,.75);color:var(--cream);font-size:8.5px;border-radius:7px;text-align:center}
-.s-comp{display:flex;gap:6px;padding:7px 9px 14px;background:#e6dbc2}
-.s-comp span{flex:1;background:#fff;border-radius:99px;padding:5px 10px;color:#999;font-size:9.5px}
-.s-comp em{width:24px;height:24px;border-radius:50%;background:var(--navy);flex:none}
-.phone-2{position:absolute;right:-6%;bottom:-6%;width:min(170px,40vw);transform:rotate(7deg);opacity:.95}
-@media(max-width:860px){.phone-2{display:none}}
-.mini{width:100%;aspect-ratio:9/16;border-radius:26px;background:#05090f;padding:7px;box-shadow:0 30px 60px rgba(0,0,0,.5);max-width:100%}
-.mini .screen{border-radius:20px;font-size:8px}
-.seal-big{width:64px;height:64px;border-radius:50%;margin:30px auto 10px;display:grid;place-items:center;color:#5c4312;background:radial-gradient(circle at 34% 30%,#f2dc9f 0%,var(--gold) 38%,#a5802f 78%,#7d5f20 100%);box-shadow:0 0 0 3px rgba(165,128,47,.5),0 6px 14px rgba(0,0,0,.4)}
-.seal-big svg{width:26px;height:30px}
+/* three ways to travel: each home of the app keeps its own world */
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.way{position:relative;isolation:isolate;overflow:hidden;min-height:0;padding:52px clamp(22px,3vw,44px) 330px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.way>*{position:relative;z-index:1}.way p{font-size:17.5px;max-width:24em}
+.way.plan{background:var(--cream)}.way.plan p{color:#4b483f}
+.way.open{background:var(--k0)}.way.open h3,.way.seal h3{color:#fdf6e6}.way.open p{color:rgba(253,246,230,.9)}
+.way.seal{background:#17191c}.way.seal p{color:#c7c9cb}
+.way h3{font-size:32px}
+.way .pic{position:absolute;z-index:0;left:0;right:0;bottom:0;height:330px}
+.way.plan .pic{display:flex;justify-content:center;overflow:hidden}.way.plan .phone{width:270px;align-self:flex-start;margin-top:14px}
+.way.open{--sh:360px}.way.open .scene{position:absolute;z-index:0;top:auto;height:var(--sh)}.way.open::after,.end::after{content:"";position:absolute;inset:auto 0 calc(var(--sh) - 119px);height:120px;background:linear-gradient(180deg,var(--k0),transparent);z-index:0}
+.way.seal svg{width:100%;height:100%}
+.flap{transform-box:fill-box;transform-origin:50% 0}
+@media(prefers-reduced-motion:no-preference){.env{animation:envUp 5s ease-in-out infinite alternate}@keyframes envUp{from{transform:translateY(-5px)}to{transform:translateY(7px)}}}
+@media(max-width:900px){.ways{grid-template-columns:minmax(0,1fr)}.way{min-height:0;padding:48px 24px 310px}.way .pic{height:290px}.way.open{--sh:320px}}
 
-/* ---------- Sections ---------- */
-section.blk{padding-block:84px}
-.head{display:flex;flex-direction:column;gap:12px;max-width:640px;margin-bottom:40px}
-.head h2{font-size:clamp(30px,4.4vw,44px);color:var(--navy)}
-.head p{color:var(--muted);font-size:17px}
+/* three steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,3vw,40px)}
+.step{display:flex;flex-direction:column}
+.shot{height:390px;border-radius:22px;overflow:hidden;padding:34px 34px 0;background:#e6dcc5;margin-bottom:24px}
+.step:nth-child(2) .shot{background:var(--navy-2)}
+.shot img{border-radius:20px 20px 0 0;width:100%;height:auto;box-shadow:0 10px 34px rgba(13,27,42,.2)}
+.step h3{margin-bottom:8px}.step p{color:var(--muted)}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr);gap:48px}.shot{height:330px;padding:28px 34px 0}}
 
-/* Steps — a real sequence: write → seal → travel */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.step{background:#fffaf0;border:1px solid var(--rule);border-radius:var(--r);padding:24px 22px 26px;position:relative;display:flex;flex-direction:column;gap:10px}
-.step .no{font-family:var(--display);font-size:15px;color:var(--gold-d);letter-spacing:.16em}
-.step h3{font-size:24px;color:var(--navy)}
-.step p{color:var(--muted);font-size:15.5px}
-.step .tag{margin-top:auto;padding-top:10px;font-size:13px;color:var(--navy)}
-.step .tag b{color:var(--gold-d);font-weight:600}
-@media(max-width:820px){.steps{grid-template-columns:1fr}}
+/* money and ENVI */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo>div{padding:clamp(48px,6vw,88px) clamp(22px,5vw,76px) 0;overflow:hidden;display:flex;flex-direction:column}
+.duo h2{font-size:clamp(30px,3.4vw,42px)}.duo p{margin-top:14px;font-size:18px;max-width:30em}
+.money{background:var(--navy);color:#cfc8b6}.money h2{color:#fdf6e6}
+.envi{background:var(--gold)}.envi p{color:#2f2a1b}
+.duo .phone{width:min(330px,100%);margin:44px auto -260px}
+.owe{margin:36px 0 clamp(48px,6vw,88px);background:var(--card);color:var(--ink);border-radius:18px;padding:22px 24px 8px;max-width:470px;width:100%}
+.owe .t{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px}.owe .t b{font-weight:600;font-size:34px;line-height:1}
+.owe li{padding:13px 0;border-top:1px solid var(--line)}.owe .r{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+.owe .r b{font-weight:600}.owe i{display:block;height:7px;border-radius:9px;margin-top:9px;background:#b4534a}.owe .up i{background:#2f7a57}.owe .up b{color:#2f7a57}.owe .dn b{color:#a8443a}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}}
 
-/* Features */
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.feat{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
-.feat .vis{height:158px;background:linear-gradient(160deg,var(--navy),var(--navy-3));padding:18px;display:flex;align-items:flex-end;position:relative;overflow:hidden}
-.feat .txt{padding:18px 20px 22px;display:flex;flex-direction:column;gap:6px}
-.feat h3{font-size:21px;color:var(--navy)}
-.feat p{color:var(--muted);font-size:15px}
-@media(max-width:900px){.feats{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.feats{grid-template-columns:1fr}}
-/* feature mini-visuals */
-.v-day{display:flex;flex-direction:column;gap:6px;width:100%}
-.v-day div{display:flex;gap:10px;align-items:center;background:rgba(245,239,227,.95);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--ink)}
-.v-day b{font-family:var(--display);font-weight:400;width:44px;color:var(--navy)}
-.v-day div.on{outline:2px solid var(--gold)}
-.v-pack{width:100%;display:flex;flex-direction:column;gap:6px;color:var(--cream);font-size:13px}
-.v-pack .bar2{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
-.v-pack .bar2 i{display:block;height:100%;width:68%;background:var(--gold)}
-.v-pack span{display:flex;gap:8px;align-items:center}
-.v-pack span::before{content:"";width:14px;height:14px;border-radius:4px;border:1.5px solid var(--gold);flex:none}
-.v-pack span.d::before{background:var(--gold)}
-.v-exp{width:100%;display:flex;flex-direction:column;gap:6px}
-.v-exp div{display:flex;justify-content:space-between;background:rgba(212,178,106,.16);border:1px solid rgba(212,178,106,.4);border-radius:9px;padding:7px 11px;color:var(--cream);font-size:12.5px}
-.v-exp b{color:var(--gold);font-weight:500}
-.v-chat{width:100%;display:flex;flex-direction:column;gap:5px}
-.v-chat span{max-width:78%;background:#fff;color:var(--ink);font-size:12px;border-radius:10px 10px 10px 3px;padding:5px 9px}
-.v-chat span.me{align-self:flex-end;background:#f3e2b5;border-radius:10px 10px 3px 10px}
-.v-chat span.sys{align-self:center;background:rgba(255,255,255,.14);color:var(--cream);font-size:10.5px}
-.v-alert{width:100%;display:flex;flex-direction:column;gap:8px}
-.v-alert div{background:var(--paper);border-left:4px solid var(--rose);border-radius:8px;padding:8px 11px;font-size:12.5px;color:var(--ink)}
-.v-alert small{display:block;color:var(--muted);font-size:11px}
-.v-games{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
-.v-games span{background:rgba(255,255,255,.07);border:1px solid rgba(212,178,106,.35);border-radius:10px;padding:7px 4px;text-align:center;color:var(--cream);font-size:10.5px;line-height:1.3}
-.v-games span i{display:block;font-style:normal;font-size:19px}
+/* the rest of the kit */
+.kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 34px}
+.kit .ic{color:var(--gold-d);width:32px;height:32px;margin-bottom:14px}.kit h3{font-size:21px;margin-bottom:6px}.kit p{color:var(--muted);font-size:16.5px}
+@media(max-width:980px){.kit{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}}
+@media(max-width:440px){.kit{grid-template-columns:minmax(0,1fr);gap:26px}.kit li{display:grid;grid-template-columns:46px minmax(0,1fr)}.kit .ic{grid-row:span 2}}
 
-/* Price calculator */
-.price{background:var(--navy);color:var(--cream)}
-.price .head h2{color:#fbf4e3}
-.price .head p{color:#bdb39a}
-.price .head .eyebrow{color:var(--gold)}
-.calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:stretch}
-@media(max-width:820px){.calc{grid-template-columns:1fr}}
-.ctl{background:rgba(255,255,255,.04);border:1px solid rgba(212,178,106,.3);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:22px}
-.ctl label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#bdb39a}
-.stepper{display:flex;align-items:center;gap:12px;margin-top:8px}
-.stepper button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(212,178,106,.55);background:transparent;color:var(--gold);font-size:22px;cursor:pointer;flex:none}
-.stepper output{flex:1;text-align:center;font-family:var(--display);font-size:38px;color:#fbf4e3;font-variant-numeric:tabular-nums}
-.ticket{background:var(--paper);color:var(--ink);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
-.ticket .tt{background:linear-gradient(135deg,var(--navy-2),var(--navy-3));color:var(--cream);padding:18px 22px;border-bottom:2px dashed var(--gold)}
-.ticket .tt small{color:var(--gold);letter-spacing:.2em;font-size:11px}
-.ticket .tt h3{font-size:24px;margin-top:4px}
-.ticket .ln{display:flex;justify-content:space-between;padding:11px 22px;border-bottom:1px solid #eadfc6;font-variant-numeric:tabular-nums}
-.ticket .tot{display:flex;justify-content:space-between;align-items:baseline;padding:16px 22px;background:rgba(212,178,106,.14)}
-.ticket .tot b{font-family:var(--display);font-size:40px;color:var(--navy);font-variant-numeric:tabular-nums}
-.ticket .fm{padding:10px 22px 18px;color:var(--muted);font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
-.price .notes{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:26px;color:#bdb39a;font-size:15px}
-.price .notes b{color:var(--gold);font-weight:500}
+/* games */
+.play{background:var(--sea-d);color:#dcebe5}.play h2{color:#fdf6e6}.play .head p{color:#c3dad2}
+.games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.games li{background:rgba(255,255,255,.08);border-radius:16px;padding:22px 18px;font-size:17px;font-weight:500;color:#fdf6e6;display:flex;flex-direction:column;gap:22px}
+.games .ic{width:34px;height:34px;color:#f0d6a0}
+@media(max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.games li{flex-direction:row;align-items:center;gap:14px;padding:16px}.games .ic{width:28px;height:28px}}
 
-/* Postcards */
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
-.pc{border-radius:14px;overflow:hidden;background:#fffaf0;border:1px solid var(--rule);display:flex;flex-direction:column;min-width:0}
-.pc .ph{height:104px;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;position:relative}
-.pc .ph small{font-size:11px;opacity:.85}
-.pc .ph b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.1}
-.pc .ph em{position:absolute;right:10px;top:8px;font-style:normal;font-size:26px}
-.pc p{padding:10px 14px 14px;font-size:14px;color:var(--muted)}
+/* place stamps */
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 24px}
+.stamp{display:flex;flex-direction:column}
+.perf{padding:11px;background:radial-gradient(circle,transparent 3.6px,var(--card) 4.1px) -7px -7px/14px 14px;filter:drop-shadow(0 6px 12px rgba(13,27,42,.13));width:round(down,100%,14px);height:252px}
+.perf svg{display:block;width:100%;height:100%}
+.stamp h3{font-size:22px;margin-top:14px}.stamp p{color:var(--muted);font-size:16px}
+@media(max-width:900px){.stamps{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}.perf{height:210px;padding:9px}}
 
-/* Roles */
-.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-@media(max-width:820px){.roles{grid-template-columns:1fr}}
-.role{border:1px solid var(--rule);border-radius:var(--r);padding:22px;background:#fffaf0;display:flex;flex-direction:column;gap:10px}
-.role .rb{align-self:flex-start;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;border-radius:6px;font-weight:600}
-.role .rb.l{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:var(--navy)}
-.role .rb.c{background:#2c4b72;color:#dbe7f6}
-.role .rb.m{background:#e7e0cf;color:var(--navy)}
-.role h3{font-size:22px;color:var(--navy)}
-.role ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:4px}
+/* price */
+.price{background:var(--navy);color:#cfc8b6}.price h2{color:#fdf6e6}.price .head p{color:#cfc8b6}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--card);color:var(--ink);border-radius:22px;overflow:hidden}
+.ctl{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:30px}
+.ctl label{font-weight:500;font-size:18px}
+.stepper{display:flex;align-items:center;gap:14px;margin-top:10px}
+.stepper button{width:54px;height:54px;border-radius:14px;border:0;background:#ece4d2;color:var(--navy);font:500 26px/1 var(--sans);cursor:pointer}.stepper button:hover{background:#e1d6bd}
+.stepper output{flex:1;text-align:center;font-weight:500;font-size:42px;line-height:1;font-variant-numeric:tabular-nums}
+.total{background:var(--gold);color:var(--navy);padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;justify-content:center;border-left:3px dashed var(--card)}
+.total span{font-size:18px;font-weight:500}.total b{font-weight:600;font-size:clamp(60px,8vw,104px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:10px 0 14px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 34px;margin-top:34px;font-size:16.5px}.notes b{color:#fdf6e6;font-weight:600;display:block}
+@media(max-width:820px){.calc,.notes{grid-template-columns:minmax(0,1fr)}.total{border-left:0;border-top:3px dashed var(--card)}}
 
-/* Honest note + FAQ */
-.honest{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:820px){.honest{grid-template-columns:1fr}}
-.honest > div{border-radius:var(--r);padding:22px;border:1px solid var(--rule)}
-.honest .real{background:#fffaf0}
-.honest .sim{background:#fbf1dc;border-style:dashed;border-color:#c99c4c}
-.honest h3{font-size:21px;color:var(--navy);margin-bottom:8px}
-.honest ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:4px}
-.faq{display:flex;flex-direction:column;border-top:1px solid var(--rule);max-width:820px}
-.faq details{border-bottom:1px solid var(--rule)}
-.faq summary{cursor:pointer;list-style:none;padding:18px 36px 18px 0;font-family:var(--display);font-size:20px;color:var(--navy);position:relative}
+/* roles, status, questions */
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:300px}
+th,td{padding:15px 12px;border-bottom:1px solid var(--line);text-align:center;font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{font-family:var(--display);font-size:20px;color:var(--navy);vertical-align:bottom}
+td svg{width:22px;height:22px;stroke:#2f7a57;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,84px)}
+.two h2{font-size:clamp(28px,3.2vw,38px);margin-bottom:12px}.two>div>p{color:var(--muted);margin-bottom:22px}
+.now li{padding:13px 0 13px 34px;border-bottom:1px solid var(--line);position:relative}
+.now li::before{content:"";position:absolute;left:3px;top:19px;width:14px;height:8px;border:solid #2f7a57;border-width:0 0 2.4px 2.4px;transform:rotate(-45deg)}
+.now.soon li::before{width:11px;height:11px;border:2px solid var(--gold-d);border-radius:50%;transform:none;top:21px}
+.now+h3{margin:34px 0 6px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:19px 40px 19px 0;font-size:19px;font-weight:500;color:var(--navy);position:relative}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:24px;color:var(--gold-d)}
-.faq details[open] summary::after{content:"–"}
-.faq details p{padding:0 0 18px;color:var(--muted);font-size:16px;max-width:62ch}
+.faq summary::after{content:"";position:absolute;right:8px;top:25px;width:10px;height:10px;border:solid var(--gold-d);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(5px) rotate(-135deg)}
+.faq details p{padding-bottom:20px;color:var(--muted)}
+.white{background:var(--card)}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:64px}th,td{padding:13px 6px;font-size:16px}thead th{font-size:15px;white-space:nowrap}}
 
-/* Closing */
-.close{background:radial-gradient(ellipse at 50% 0%,#1c3657,var(--navy) 60%);color:var(--cream);text-align:center}
-.close .in{display:flex;flex-direction:column;align-items:center;gap:16px;padding-block:80px 60px}
-.close h2{font-size:clamp(30px,4.6vw,46px);color:#fbf4e3}
-.close p{color:#c4ba9f;max-width:32em}
-.foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:40px;padding-top:30px;border-top:1px solid rgba(212,178,106,.25);width:100%}
-.foot .wordmark{font-size:22px;color:var(--cream)}
-.foot .sealed{color:var(--gold);letter-spacing:.5em;font-size:11px}
-.foot .tag{color:var(--gold);letter-spacing:.26em;font-size:11px;text-transform:uppercase}
-.foot small{color:#8f8670;font-size:13px}
-
-@media (prefers-reduced-motion:no-preference){
-  .phone{animation:floaty 6s ease-in-out infinite}
-  @keyframes floaty{50%{transform:translateY(-8px)}}
-}
+/* closing */
+.end{position:relative;isolation:isolate;background:var(--k0);color:#fdf6e6;overflow:hidden}
+.end .in{position:relative;z-index:1;padding-block:clamp(72px,10vw,128px) 380px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.end h2{color:#fdf6e6;font-size:clamp(38px,5.6vw,66px)}.end p{font-size:19px;color:rgba(253,246,230,.9)}.end .btn{margin-top:12px}
+.end{--sh:480px}.end .scene{top:auto;height:var(--sh)}
+@media(max-width:700px){.end .in{padding-bottom:250px}.end{--sh:320px}}
+footer{background:#070f19;color:#a9a596;font-size:16px}
+footer .in{display:flex;flex-wrap:wrap;align-items:center;gap:16px 30px;padding-block:34px}
+footer .word{color:var(--cream);font-size:18px;margin-right:auto}footer a{color:#d5cdb9;text-decoration:none}footer a:hover{color:#fff;text-decoration:underline}
+footer small{flex-basis:100%;font-size:15px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero .scr img{transition:none}}
 </style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="word" href="#top" aria-label="Envelora, top of page">EN<svg viewBox="0 0 44 50" aria-hidden="true"><path d="M4 6 22 42" stroke-width="2"/><path d="M40 4 22 42" stroke-width="3.2"/><circle cx="22" cy="45.5" r="3.6"/></svg>ELORA</a>
+  <nav aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#places">Places</a><a href="#price">Price</a><a href="#faq">Questions</a></nav>
+  <a class="btn" href="app.html">Open the app</a>
+</div></header>
 
-<header class="bar">
+<main id="top">
+<section class="hero" aria-labelledby="h1">
+  <div class="scene"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sts" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="k0"/><stop offset=".45" class="k1"/><stop offset=".72" class="k2"/><stop offset=".9" class="k3"/><stop offset="1" class="k4"/></linearGradient><radialGradient id="stg"><stop offset="0" stop-color="#ffeec2" stop-opacity=".9"/><stop offset=".22" stop-color="#f3d694" stop-opacity=".5"/><stop offset=".55" stop-color="#d4b26a" stop-opacity=".16"/><stop offset="1" stop-color="#d4b26a" stop-opacity="0"/></radialGradient><linearGradient id="str" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="r0"/><stop offset="1" class="r1"/></linearGradient></defs><rect width="1600" height="630" fill="url(#sts)"/><g class="stars"><path d="M994.0 320.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM45.0 201.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM593.1 375.2a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1168.5 176.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1216.5 31.1a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1554.3 2.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM460.3 415.4a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1503.8 298.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1495.5 114.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM952.2 305.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1112.5 79.8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1517.0 154.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM600.4 363.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM188.6 106.3a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM398.8 200.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM57.2 408.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1466.3 146.9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM487.3 345.1a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM255.8 21.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1183.1 148.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1564.7 275.8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM900.7 57.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z"/><path class="tw" d="M1505.3 319.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1037.0 389.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM868.6 247.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1464.8 330.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM986.5 54.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1534.8 71.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1400.4 270.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM476.7 156.0a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM480.8 260.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM494.1 353.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1126.1 24.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM27.1 340.3a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM73.4 78.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM548.4 153.3a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1195.6 344.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM331.8 221.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM870.4 135.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM236.4 297.7a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM852.2 175.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM727.7 182.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM532.1 89.4a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM169.2 187.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z"/></g><g class="sun" style="--up:-117px"><circle cx="960" cy="495" r="480" fill="url(#stg)"/><circle cx="960" cy="495" r="38" class="disc"/></g><g class="moon"><circle cx="1064" cy="315" r="79" opacity=".10"/><circle cx="1064" cy="315" r="30"/><circle cx="1055" cy="309" r="6" opacity=".5" fill="#c9bfa2"/><circle cx="1075" cy="324" r="4" opacity=".5" fill="#c9bfa2"/></g><g class="clouds"><g class="dr1"><path transform="translate(480 360) scale(1.80)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/><path transform="translate(1280 279) scale(1.40)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/></g><g class="dr2"><path transform="translate(832 297) scale(1.10)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/><path transform="translate(1504 387) scale(2.00)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/></g></g><path class="m1" d="M-32 540 -21 529 -6 520 15 512 31 501 46 494 63 484 77 471 96 459 111 465 124 469 135 475 151 477 160 481 171 487 183 490 192 495 210 473 231 457 248 442 272 426 294 412 321 396 335 373 352 351 371 366 384 380 396 395 408 405 422 415 441 429 464 446 480 459 491 452 503 447 518 445 530 441 541 436 555 427 567 421 576 414 595 422 614 435 626 449 644 458 668 476 698 491 715 504 736 513 749 515 762 518 778 524 798 528 818 527 845 529 863 532 880 531 903 522 925 516 943 508 957 503 969 501 986 500 1004 495 1024 495 1043 483 1066 473 1084 462 1100 456 1110 442 1121 424 1140 411 1152 396 1171 407 1187 418 1197 424 1211 434 1220 443 1234 449 1250 461 1264 468 1272 446 1288 421 1307 406 1325 387 1347 375 1371 356 1387 345 1408 333 1424 347 1437 357 1452 370 1465 382 1478 403 1488 419 1503 435 1520 450 1532 445 1542 438 1555 432 1570 423 1585 419 1597 413 1615 409 1632 405L1610 900L-10 900Z"/><path class="l1" d="M96 459 111 465 124 469 135 475 151 477 160 481 171 487 149 490 140 481 119 481 111 471 92 469ZM352 351 371 366 384 380 396 395 408 405 422 415 441 429 414 436 404 412 379 412 370 384 348 379ZM576 414 595 422 614 435 626 449 644 458 668 476 698 491 661 499 647 474 613 474 600 446 570 442ZM1152 396 1171 407 1187 418 1197 424 1211 434 1220 443 1234 449 1209 454 1199 437 1177 437 1168 418 1148 415ZM1408 333 1424 347 1437 357 1452 370 1465 382 1478 403 1488 419 1464 427 1454 400 1432 400 1424 369 1404 364Z"/><path class="m2" d="M-32 522 -14 512 6 499 24 492 50 489 68 477 86 472 110 459 128 450 139 460 154 475 172 491 188 508 213 522 236 535 256 549 272 558 296 554 318 553 341 543 365 538 378 529 397 520 416 508 432 499 450 508 471 519 496 529 519 539 540 555 560 567 575 578 592 585 627 582 655 587 683 591 704 592 726 591 753 590 778 595 800 594 818 594 838 594 865 596 886 593 915 591 936 589 957 581 976 576 994 576 1009 574 1024 569 1038 563 1055 558 1076 548 1101 547 1120 540 1133 533 1146 523 1159 519 1173 511 1192 501 1207 493 1225 485 1248 477 1267 487 1285 494 1302 500 1319 511 1338 522 1353 539 1375 546 1392 558 1411 552 1432 542 1444 532 1461 526 1473 517 1486 506 1505 502 1520 495 1539 500 1553 506 1568 513 1578 525 1591 529 1607 533 1619 537 1632 540L1610 900L-10 900Z"/><path class="l2" d="M128 450 139 460 154 475 172 491 188 508 213 522 188 530 177 507 154 507 145 480 124 476ZM432 499 450 508 471 519 496 529 519 539 540 555 508 561 495 543 464 543 454 523 427 520ZM1248 477 1267 487 1285 494 1302 500 1319 511 1338 522 1311 527 1300 512 1275 512 1266 496 1243 493ZM1520 495 1539 500 1553 506 1568 513 1578 525 1591 529 1570 532 1561 521 1541 521 1534 509 1516 507Z"/><path class="m3" d="M-32 576 -7 580 20 584 41 592 68 599 92 605 121 610 139 615 160 621 186 619 212 617 238 612 267 608 289 604 310 601 329 598 352 594 381 600 408 605 435 615 457 623 491 630 517 639 549 650 576 657 622 661 658 668 686 671 718 670 742 671 771 668 805 665 832 666 852 666 877 664 903 662 934 663 971 661 1001 660 1031 652 1056 648 1087 641 1120 633 1148 626 1185 621 1208 617 1228 609 1258 600 1280 594 1308 597 1336 598 1357 603 1378 607 1401 609 1429 615 1448 621 1472 630 1491 624 1508 617 1531 611 1553 608 1572 600 1595 595 1616 592 1632 585L1610 900L-10 900Z"/><path class="g1" d="M-10 698C320 644 608 724 880 698S1376 652 1610 706V900H-10Z"/><path fill="url(#str)" d="M904 691C960 708 1056 717 960 739C832 768 576 777 592 812C608 847 832 865 896 904L1216 904C1120 856 752 843 728 814C712 790 960 772 1032 739C1088 713 960 706 914 691Z"/><g class="car"><g><g transform="scale(2.00)"><g><path class="beam" d="M-9-7L-26-52H26L9-7Z"/><path fill="#f6ead0" d="M-11-15Q-11-24-6-24H6Q11-24 11-15L13-12V-2H-13V-12Z"/><path fill="#22364b" d="M-7-15L-5.5-21H5.5L7-15Z"/><path fill="#0a1522" d="M-12-2h6v4h-6ZM6-2h6v4H6Z"/><path fill="#d8553f" d="M-12-10h4v3h-4ZM8-10h4v3H8Z"/><animateTransform attributeName="transform" type="scale" values="1.05;.62;.36;.12" keyTimes="0;.4;.72;1" dur="16s" repeatCount="indefinite"/></g></g><animateMotion dur="16s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".3 .1 .5 1" path="M1056 904C976 860 680 845 660 813C644 783 896 770 996 739C1072 715 960 707 909 691"/></g></g><path class="g2" d="M-32 706 0 712 32 717 57 724 80 734 106 748 128 759 156 769 192 778 226 800 255 821 284 839 320 860 350 872 380 888 419 905 448 918L-10 900Z"/><path class="g2" d="M1280 918 1311 901 1332 882 1352 863 1376 842 1404 824 1426 805 1452 787 1472 770 1519 754 1555 734 1596 717 1632 698L1610 900Z"/><path class="g2" d="M-2 675L24 616L50 675ZM-15 722L24 656L63 722ZM-28 770L24 696L76 770ZM19 754h9v18h-9ZM60 715L80 670L100 715ZM50 751L80 701L110 751ZM40 788L80 731L120 788ZM76 776h7v14h-7ZM112 743L136 688L160 743ZM99 788L136 726L173 788ZM87 832L136 763L185 832ZM132 818h9v17h-9ZM185 804L200 770L215 804ZM177 832L200 793L223 832ZM169 860L200 816L231 860ZM197 851h5v11h-5ZM238 838L256 796L274 838ZM228 871L256 825L284 871ZM219 904L256 853L293 904ZM253 894h6v13h-6ZM1548 678L1576 616L1604 678ZM1535 728L1576 659L1617 728ZM1521 778L1576 701L1631 778ZM1571 762h10v19h-10ZM1500 733L1520 688L1540 733ZM1490 769L1520 719L1550 769ZM1480 806L1520 749L1560 806ZM1516 794h7v14h-7ZM1441 767L1464 716L1487 767ZM1430 809L1464 751L1498 809ZM1418 850L1464 786L1510 850ZM1460 837h8v16h-8ZM1393 849L1408 814L1423 849ZM1385 877L1408 838L1431 877ZM1377 904L1408 861L1439 904ZM1405 895h5v11h-5Z"/><path class="rain" style="--h:900px" d="M815 336l-9 32M815 -564l-9 32M244 780l-9 32M244 -120l-9 32M11 453l-9 32M11 -447l-9 32M1581 73l-9 32M1581 -827l-9 32M976 555l-9 32M976 -345l-9 32M72 341l-9 32M72 -559l-9 32M1238 407l-9 32M1238 -493l-9 32M1276 141l-9 32M1276 -759l-9 32M419 100l-9 32M419 -800l-9 32M891 831l-9 32M891 -69l-9 32M1039 697l-9 32M1039 -203l-9 32M675 671l-9 32M675 -229l-9 32M179 262l-9 32M179 -638l-9 32M1187 653l-9 32M1187 -247l-9 32M742 79l-9 32M742 -821l-9 32M469 189l-9 32M469 -711l-9 32M495 729l-9 32M495 -171l-9 32M351 798l-9 32M351 -102l-9 32M1548 49l-9 32M1548 -851l-9 32M667 443l-9 32M667 -457l-9 32M41 382l-9 32M41 -518l-9 32M1595 101l-9 32M1595 -799l-9 32M1050 109l-9 32M1050 -791l-9 32M1019 806l-9 32M1019 -94l-9 32M357 7l-9 32M357 -893l-9 32M147 486l-9 32M147 -414l-9 32M31 76l-9 32M31 -824l-9 32M874 829l-9 32M874 -71l-9 32M739 358l-9 32M739 -542l-9 32M1124 84l-9 32M1124 -816l-9 32M1020 155l-9 32M1020 -745l-9 32M1072 862l-9 32M1072 -38l-9 32M95 500l-9 32M95 -400l-9 32M1067 134l-9 32M1067 -766l-9 32M472 895l-9 32M472 -5l-9 32M1756 109l-9 32M1756 -791l-9 32M1242 856l-9 32M1242 -44l-9 32M417 550l-9 32M417 -350l-9 32M76 329l-9 32M76 -571l-9 32M1186 531l-9 32M1186 -369l-9 32M1363 78l-9 32M1363 -822l-9 32M611 778l-9 32M611 -122l-9 32M1028 406l-9 32M1028 -494l-9 32M708 887l-9 32M708 -13l-9 32M1011 17l-9 32M1011 -883l-9 32M1407 296l-9 32M1407 -604l-9 32M763 192l-9 32M763 -708l-9 32M781 292l-9 32M781 -608l-9 32M156 567l-9 32M156 -333l-9 32M181 706l-9 32M181 -194l-9 32M45 703l-9 32M45 -197l-9 32M1421 448l-9 32M1421 -452l-9 32M1249 223l-9 32M1249 -677l-9 32M1298 383l-9 32M1298 -517l-9 32M406 868l-9 32M406 -32l-9 32M706 336l-9 32M706 -564l-9 32M1513 332l-9 32M1513 -568l-9 32M1175 154l-9 32M1175 -746l-9 32M1484 233l-9 32M1484 -667l-9 32M89 878l-9 32M89 -22l-9 32M304 852l-9 32M304 -48l-9 32M1736 546l-9 32M1736 -354l-9 32M21 55l-9 32M21 -845l-9 32M367 350l-9 32M367 -550l-9 32M1076 870l-9 32M1076 -30l-9 32M624 127l-9 32M624 -773l-9 32M989 124l-9 32M989 -776l-9 32M152 500l-9 32M152 -400l-9 32M1225 59l-9 32M1225 -841l-9 32M794 633l-9 32M794 -267l-9 32"/><path class="snow" style="--h:900px" d="M1219.9 344.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1219.9 -555.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1055.5 246.7a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1055.5 -653.3a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1405.6 445.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1405.6 -455.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1474.3 249.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1474.3 -650.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM274.5 566.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM274.5 -333.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM256.8 710.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM256.8 -189.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM319.0 426.3a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM319.0 -473.7a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM892.0 349.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM892.0 -550.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM873.8 533.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM873.8 -366.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM853.9 847.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM853.9 -52.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM925.6 526.7a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM925.6 -373.3a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM865.4 471.1a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM865.4 -428.9a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1021.0 716.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1021.0 -183.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM915.4 859.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM915.4 -40.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1157.1 648.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1157.1 -251.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM156.6 442.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM156.6 -457.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM781.5 573.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM781.5 -326.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1083.3 26.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1083.3 -873.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1400.4 208.0a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1400.4 -692.0a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM914.3 446.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM914.3 -453.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM52.0 537.3a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM52.0 -362.7a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM69.5 368.8a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM69.5 -531.2a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM104.7 170.2a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM104.7 -729.8a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1201.4 76.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1201.4 -824.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM562.1 423.2a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM562.1 -476.8a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM756.6 633.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM756.6 -266.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM531.3 704.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM531.3 -195.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM739.4 404.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM739.4 -495.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1559.4 887.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1559.4 -12.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM167.2 313.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM167.2 -586.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM719.6 116.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM719.6 -783.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM171.2 47.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM171.2 -852.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1497.0 878.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1497.0 -21.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM160.2 21.1a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM160.2 -878.9a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM829.6 332.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM829.6 -567.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM124.2 4.9a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM124.2 -895.1a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1088.5 13.9a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1088.5 -886.1a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1507.4 20.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1507.4 -880.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM827.1 375.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM827.1 -524.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM758.1 283.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM758.1 -616.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1019.5 613.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1019.5 -286.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM476.2 720.3a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM476.2 -179.7a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1255.3 811.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1255.3 -88.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1399.7 828.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1399.7 -72.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM43.1 395.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM43.1 -504.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM962.7 442.5a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM962.7 -457.5a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0Z"/></svg></div>
   <div class="in">
-    <span class="wordmark" aria-label="Envelora">EN<svg class="vm" viewBox="0 0 44 50" aria-hidden="true"><path d="M4 6 L22 42" stroke-width="2"/><path d="M40 4 L22 42" stroke-width="3.2"/><circle cx="22" cy="45.5" r="3.6"/></svg>ELORA</span>
-    <nav aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#features">Features</a>
-      <a href="#price">Price</a>
-      <a href="#faq">FAQ</a>
-      <a class="btn gold" href="app.html">Open the app</a>
-    </nav>
+    <div class="say">
+      <h1 id="h1">Plan the trip together. <span>Travel as a Clan.</span></h1>
+      <p class="lead">Envelora is a trip planner for friends and family travelling across India. Write the day-by-day plan, pack together and split every rupee fairly, then seal it into a private group for the road.</p>
+      <div class="cta"><a class="btn" href="app.html">Start planning</a><a class="btn line" href="#how">See how it works</a></div>
+      <p class="facts">Free during beta. No account needed to plan.</p>
+    </div>
+    <div class="show">
+      <div class="tabs" role="tablist" aria-label="App screens">
+        <button role="tab" id="t0" aria-selected="true" aria-controls="scr">Today</button><button role="tab" id="t1" aria-selected="false" aria-controls="scr">Day plan</button><button role="tab" id="t2" aria-selected="false" aria-controls="scr">Clan chat</button><button role="tab" id="t3" aria-selected="false" aria-controls="scr">Expenses</button><button role="tab" id="t4" aria-selected="false" aria-controls="scr">Ask ENVI</button>
+      </div>
+      <div class="phone"><div class="scr" id="scr" role="tabpanel" aria-labelledby="t0">
+        <img class="on" src="img/app-home.webp" width="680" height="1395" alt="Envelora home: Goa weather and today's sunset cruise with pickup time and driver">
+        <img src="img/app-plan.webp" width="680" height="1395" alt="Day plan for Goa: Baga Beach at 9, Fort Aguada at 12:30 with cab details" loading="lazy">
+        <img src="img/app-chat.webp" width="680" height="1395" alt="Clan chat with the Today card pinned on top" loading="lazy">
+        <img src="img/app-split.webp" width="680" height="1395" alt="Expenses: who owes whom and each person's balance" loading="lazy">
+        <img src="img/app-envi.webp" width="680" height="1395" alt="ENVI assistant answering what is planned today and when to visit Manali" loading="lazy">
+      </div></div>
+    </div>
   </div>
-</header>
+</section>
 
-<main>
-  <!-- HERO -->
-  <section class="hero" aria-labelledby="hero-h">
-    <div class="in">
-      <div>
-        <div class="lock">
-          <span class="wordmark" aria-hidden="true">EN<svg class="vm" viewBox="0 0 44 50"><path d="M4 6 L22 42" stroke-width="1.6"/><path d="M40 4 L22 42" stroke-width="2.8"/><circle cx="22" cy="45.5" r="3.4"/></svg>ELORA</span>
-          <span class="rule"></span>
-        </div>
-        <h1 id="hero-h">Plan the trip together.<br>Travel as a Clan.</h1>
-        <p class="lead">Envelora is a trip planner for friends and family travelling across India. Write the day-by-day plan, pack together and split every rupee fairly, then seal it into a private group with chat, alerts and games for the road.</p>
-        <div class="ctas">
-          <a class="btn gold" href="app.html">Open the app</a>
-          <a class="btn line" href="#how">See how it works</a>
-        </div>
-        <div class="facts"><span><b>Free</b> to plan</span><span>Clans <b>free</b> during beta</span><span>Guides for <b>1,400+</b> places</span></div>
-      </div>
+<section class="ways" aria-label="Three ways to travel">
+  <div class="way plan"><h3>Plan my trip</h3><p>Your dates, your people, your route. Build every day yourself, with cabs, hotels and tickets in one place.</p>
+    <div class="pic" aria-hidden="true"><div class="phone"><div class="scr"><img src="img/app-plan.webp" width="680" height="1395" alt="" loading="lazy"></div></div></div></div>
+  <div class="way open sea"><h3>Open trips</h3><p>Travelling solo? Browse group trips by state and request a seat. Listings are samples while partner agencies join.</p>
+    <div class="scene"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="k0"/><stop offset=".6" class="k1"/><stop offset="1" class="k4"/></linearGradient><linearGradient id="how" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="w0"/><stop offset=".35" class="w1"/><stop offset="1" class="w2"/></linearGradient></defs><rect width="800" height="276" fill="url(#hos)"/><g class="stars"><path d="M180.7 221.3a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM197.3 229.8a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM361.8 113.8a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM186.4 4.6a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM580.1 152.5a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM662.9 24.8a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM722.0 118.9a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM430.5 8.6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM364.1 134.4a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM107.3 175.8a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM758.7 194.0a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM422.3 117.3a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM435.2 79.2a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM337.4 86.7a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM92.3 214.5a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM92.3 183.2a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM722.8 32.0a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM55.3 164.9a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM420.5 35.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM49.7 3.9a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM594.1 80.8a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM47.2 142.0a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z"/><path class="tw" d="M153.8 10.1a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM319.7 7.0a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM717.0 92.6a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM415.2 109.1a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM792.0 14.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM269.9 159.0a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM464.5 32.7a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM153.8 217.6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM227.6 82.0a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM424.5 72.2a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM498.3 71.0a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM645.2 197.0a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM235.9 50.6a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM712.3 40.3a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM160.5 176.3a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM272.6 39.1a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM355.5 96.1a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM66.9 24.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM389.3 34.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0ZM271.9 151.4a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM1.7 192.2a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM136.7 77.6a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0Z"/></g><g class="sun" style="--up:-97px"><circle cx="576" cy="276" r="42" class="disc"/></g><g class="moon"><circle cx="560" cy="184" r="54" opacity=".10"/><circle cx="560" cy="184" r="21"/><circle cx="554" cy="180" r="4" opacity=".5" fill="#c9bfa2"/><circle cx="567" cy="190" r="3" opacity=".5" fill="#c9bfa2"/></g><g class="clouds"><g class="dr1"><path transform="translate(240 175) scale(0.90)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/><path transform="translate(640 133) scale(0.70)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/></g><g class="dr2"><path transform="translate(416 143) scale(0.55)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/><path transform="translate(752 189) scale(1.00)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/></g></g><path class="m1" d="M624 276 634 269 642 263 653 258 664 253 673 254 683 256 693 260 704 262 713 255 720 246 734 237 744 230 763 236 785 241 802 246 816 248L810 276.0L624 276.0Z"/><rect y="276" width="800" height="186" fill="url(#how)"/><path class="glit" d="M532 282h88v4h-88ZM544 292h64v4h-64ZM538 304h77v4h-77ZM552 317h48v4h-48ZM547 334h58v4h-58ZM560 354h32v4h-32Z"/><g transform="translate(444 317) scale(0.966)"><g class="boat"><path fill="#0b3b35" d="M-46 0H52L36 18H-32Z"/><path fill="#fdf3dc" d="M2-6V-92C30-70 44-36 46-6Z"/><path fill="#e2c98f" d="M-4-6V-78C-24-54-34-30-36-6Z"/><path stroke="#0b3b35" stroke-width="4" d="M0 0V-96"/></g></g><path class="sand" d="M-10 414C112 368 240 396 336 428S480 460 528 469H-10Z"/><path class="foam" d="M-10 405C112 356 240 386 336 421S480 455 544 469H520C464 460 416 444 336 428S112 368 -10 414Z"/><g class="palm"><path fill="none" stroke="#08302b" stroke-width="10.8" stroke-linecap="round" d="M56 442Q62 298 94 202"/><path fill="#08302b" d="M94 202Q34 185 -15 240Q34 218 94 202ZM94 202Q40 153 -4 217Q40 186 94 202ZM94 202Q57 125 27 197Q57 159 94 202ZM94 202Q132 125 162 197Q132 159 94 202ZM94 202Q148 153 192 217Q148 186 94 202ZM94 202Q155 185 204 240Q155 218 94 202Z"/></g><g class="palm"><path fill="none" stroke="#08302b" stroke-width="8.3" stroke-linecap="round" d="M12 451Q18 340 52 267"/><path fill="#08302b" d="M52 267Q6 253 -32 296Q6 279 52 267ZM52 267Q11 229 -23 278Q11 255 52 267ZM52 267Q24 208 0 262Q24 233 52 267ZM52 267Q81 208 105 262Q81 233 52 267ZM52 267Q94 229 128 278Q94 255 52 267ZM52 267Q99 253 137 296Q99 279 52 267Z"/></g><g class="palm"><path fill="none" stroke="#08302b" stroke-width="12.8" stroke-linecap="round" d="M764 474Q756 303 713 189"/><path fill="#08302b" d="M713 189Q641 167 582 233Q641 207 713 189ZM713 189Q648 130 596 206Q648 170 713 189ZM713 189Q668 97 632 182Q668 137 713 189ZM713 189Q757 97 793 182Q757 137 713 189ZM713 189Q777 130 830 206Q777 170 713 189ZM713 189Q785 167 844 233Q785 207 713 189Z"/></g><path fill="#08302b" d="M640 469C688 428 752 414 810 409V469Z"/><path class="rain" style="--h:460px" d="M407 172l-5 16M407 -288l-5 16M122 399l-5 16M122 -61l-5 16M6 231l-5 16M6 -229l-5 16M791 37l-5 16M791 -423l-5 16M488 284l-5 16M488 -176l-5 16M36 174l-5 16M36 -286l-5 16M619 208l-5 16M619 -252l-5 16M638 72l-5 16M638 -388l-5 16M209 51l-5 16M209 -409l-5 16M446 425l-5 16M446 -35l-5 16M520 356l-5 16M520 -104l-5 16M338 343l-5 16M338 -117l-5 16M89 134l-5 16M89 -326l-5 16M593 334l-5 16M593 -126l-5 16M371 40l-5 16M371 -420l-5 16M235 97l-5 16M235 -363l-5 16M247 372l-5 16M247 -88l-5 16M176 408l-5 16M176 -52l-5 16M774 25l-5 16M774 -435l-5 16M333 226l-5 16M333 -234l-5 16M21 195l-5 16M21 -265l-5 16M798 52l-5 16M798 -408l-5 16M525 56l-5 16M525 -404l-5 16M509 412l-5 16M509 -48l-5 16M179 4l-5 16M179 -456l-5 16M73 248l-5 16M73 -212l-5 16M15 39l-5 16M15 -421l-5 16M437 424l-5 16M437 -36l-5 16M370 183l-5 16M370 -277l-5 16M562 43l-5 16M562 -417l-5 16M510 79l-5 16M510 -381l-5 16M536 441l-5 16M536 -19l-5 16M48 255l-5 16M48 -205l-5 16M534 69l-5 16M534 -391l-5 16M236 458l-5 16M236 -2l-5 16M878 56l-5 16M878 -404l-5 16M621 437l-5 16M621 -23l-5 16M208 281l-5 16M208 -179l-5 16M38 168l-5 16M38 -292l-5 16M593 272l-5 16M593 -188l-5 16M682 40l-5 16M682 -420l-5 16M306 397l-5 16M306 -63l-5 16M514 208l-5 16M514 -252l-5 16M354 454l-5 16M354 -6l-5 16M506 8l-5 16M506 -452l-5 16M703 151l-5 16M703 -309l-5 16M382 98l-5 16M382 -362l-5 16M391 149l-5 16M391 -311l-5 16M78 290l-5 16M78 -170l-5 16M91 361l-5 16M91 -99l-5 16M22 359l-5 16M22 -101l-5 16M711 229l-5 16M711 -231l-5 16M624 114l-5 16M624 -346l-5 16M649 196l-5 16M649 -264l-5 16M203 443l-5 16M203 -17l-5 16M353 172l-5 16M353 -288l-5 16M757 170l-5 16M757 -290l-5 16M587 79l-5 16M587 -381l-5 16M742 119l-5 16M742 -341l-5 16M44 449l-5 16M44 -11l-5 16M152 435l-5 16M152 -25l-5 16M868 279l-5 16M868 -181l-5 16M10 28l-5 16M10 -432l-5 16M184 179l-5 16M184 -281l-5 16M538 445l-5 16M538 -15l-5 16M312 65l-5 16M312 -395l-5 16M495 63l-5 16M495 -397l-5 16M76 256l-5 16M76 -204l-5 16M612 30l-5 16M612 -430l-5 16M397 324l-5 16M397 -136l-5 16"/><path class="snow" style="--h:460px" d="M609.9 176.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM609.9 -283.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM527.8 126.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM527.8 -333.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM702.8 227.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM702.8 -232.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM737.2 127.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM737.2 -332.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM137.3 289.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM137.3 -170.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM128.4 363.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM128.4 -96.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM159.5 217.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM159.5 -242.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM446.0 178.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM446.0 -281.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM436.9 272.7a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM436.9 -187.3a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM426.9 433.0a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM426.9 -27.0a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM462.8 269.2a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM462.8 -190.8a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM432.7 240.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM432.7 -219.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM510.5 366.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM510.5 -93.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM457.7 439.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM457.7 -20.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM578.5 331.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM578.5 -128.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM78.3 226.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM78.3 -233.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM390.8 292.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM390.8 -167.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM541.6 13.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM541.6 -446.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM700.2 106.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM700.2 -353.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM457.1 228.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM457.1 -231.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM26.0 274.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM26.0 -185.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM34.7 188.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM34.7 -271.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM52.4 87.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM52.4 -373.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM600.7 38.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM600.7 -421.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM281.0 216.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM281.0 -243.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM378.3 323.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM378.3 -136.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM265.7 360.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM265.7 -99.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM369.7 206.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM369.7 -253.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM779.7 453.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM779.7 -6.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM83.6 160.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM83.6 -299.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM359.8 59.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM359.8 -400.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM85.6 24.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM85.6 -435.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM748.5 449.0a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM748.5 -11.0a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM80.1 10.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM80.1 -449.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM414.8 170.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM414.8 -290.0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM62.1 2.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM62.1 -457.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM544.2 7.1a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM544.2 -452.9a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM753.7 10.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM753.7 -449.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM413.6 191.9a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM413.6 -268.1a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM379.1 144.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM379.1 -315.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM509.8 313.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM509.8 -146.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM238.1 368.1a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM238.1 -91.9a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM627.6 414.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM627.6 -45.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM699.9 423.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM699.9 -36.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM21.6 202.1a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM21.6 -257.9a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM481.3 226.2a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0ZM481.3 -233.8a2.0 2.0 0 1 0 4.0 0a2.0 2.0 0 1 0 -4.0 0Z"/></svg></div></div>
+  <div class="way seal"><h3>Sealed trip</h3><p>Choose a mood, a budget and dates. Envelora picks the place and seals it in an envelope until the day you choose.</p>
+    <div class="pic" aria-hidden="true"><svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMid meet"><ellipse cx="200" cy="286" rx="124" ry="9" fill="#0d0e10"/><g class="env"><rect x="72" y="84" width="256" height="172" rx="12" fill="#2b2e33"/><path d="M72 246V96L186 178ZM328 246V96L214 178Z" fill="#24272b"/><path d="M80 254 186 172Q200 162 214 172L320 254Q316 256 312 256H88Q84 256 80 254Z" fill="#33363c"/><path d="M75 90Q79 84 88 84H312Q321 84 325 90L212 184Q200 193 188 184Z" fill="#3d4148"/><path d="M75 90Q79 84 88 84H312Q321 84 325 90" fill="none" stroke="#5a6068" stroke-width="1.5"/><circle cx="200" cy="184" r="31" fill="#9fc3d3"/><circle cx="198" cy="181" r="29" fill="#dcebf2"/><circle cx="199" cy="182" r="22" fill="none" stroke="#8fb3c4" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M190 171 199 191" stroke="#2a3a44" stroke-width="2.2" stroke-linecap="round"/><path d="M209 170 199 191" stroke="#2a3a44" stroke-width="3.6" stroke-linecap="round"/><circle cx="199" cy="194" r="2.4" fill="#2a3a44"/></g></svg></div></div>
+</section>
 
-      <div class="phone-wrap" aria-label="App screen: clan chat with the Today card">
-        <div class="phone">
-          <div class="screen">
-            <div class="s-head"><span class="gp">🏖️</span><div><b>Goa Clan</b><small>5 members · Priya, Rahul, Neha…</small></div></div>
-            <div class="s-chips"><span>☀ Today</span><span>Live location</span><span>Photos</span><span>Games</span><span>Expenses</span></div>
-            <div class="s-body">
-              <div class="today">
-                <div class="th"><b>Today</b><span>Day 2 of 4 · Sat, 13 Dec</span></div>
-                <div class="tb">
-                  <div class="nx"><span class="l">Next up · 4:30 PM</span><b>Sunset cruise, Mandovi</b>
-                    <div class="g"><div><i>Pickup</i>Hotel lobby · 4:00</div><div><i>Travel</i>Cab</div><div><i>Driver</i>Ramesh</div><div><i>Vehicle</i>White Innova · GA 03 AB 1234</div></div>
-                  </div>
-                  <div class="owe"><span>You owe Priya</span><b>₹700</b></div>
-                </div>
-              </div>
-              <div class="m sys">Rahul joined using this group's invite link.</div>
-              <div class="m"><i>Neha</i>Cab is 10 min away 🚕</div>
-              <div class="m me">Coming down now!</div>
-            </div>
-            <div class="s-comp"><span>Write a message…</span><em></em></div>
-          </div>
-        </div>
-        <div class="phone-2" aria-hidden="true">
-          <div class="mini"><div class="screen" style="background:var(--navy);color:var(--cream);text-align:center">
-            <div class="seal-big"><svg class="vm" viewBox="0 0 44 50"><path d="M4 6 L22 42" stroke-width="3"/><path d="M40 4 L22 42" stroke-width="4.6"/><circle cx="22" cy="45.5" r="4.4"/></svg></div>
-            <div style="font-family:var(--display);font-size:13px">Your clan is ready!</div>
-            <div style="color:#bdb39a;font-size:9px;margin-top:4px">Goa Clan · 5 spots · ₹780</div>
-            <div style="margin:12px 10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:8px">
-              <span style="background:rgba(255,255,255,.08);border-radius:7px;padding:5px 2px">WhatsApp</span><span style="background:rgba(255,255,255,.08);border-radius:7px;padding:5px 2px">SMS</span><span style="background:rgba(255,255,255,.08);border-radius:7px;padding:5px 2px">Copy link</span>
-            </div>
-          </div></div>
-        </div>
-      </div>
+<section class="band" id="how" aria-labelledby="how-h"><div class="in">
+  <div class="head"><h2 id="how-h">From a letter to a shared journey</h2><p>Plan as a guest. You only log in when you're ready to bring everyone together.</p></div>
+  <div class="steps">
+    <article class="step"><div class="shot"><img src="img/app-plan.webp" width="680" height="1395" alt="Day plan screen with three activities" loading="lazy"></div><h3>Write the letter</h3><p>Pick a destination and dates, add each traveller, then fill in every day: times, places, cab pickups, driver, hotel check-in and night halt.</p></article>
+    <article class="step"><div class="shot"><img src="img/app-clan.webp" width="680" height="1395" alt="Goa Clan settings with five members and four trip days" loading="lazy"></div><h3>Seal it into a Clan</h3><p>Turn the plan into a private group with its own invite link. Share it on WhatsApp, SMS or email, and each person joins with their own login.</p></article>
+    <article class="step"><div class="shot"><img src="img/app-chat.webp" width="680" height="1395" alt="Clan chat screen" loading="lazy"></div><h3>Travel together</h3><p>The Today card stays pinned above the chat: what's next, who's driving and what you owe. Alert everyone at once when the cab arrives.</p></article>
+  </div>
+</div></section>
+
+<section class="duo" id="features" aria-label="Expenses and ENVI">
+  <div class="money"><h2>Every rupee, settled fairly</h2><p>Log who paid and who shared. Envelora splits it to the paisa and shows exactly who pays whom to settle up.</p>
+    <div class="owe"><div class="t"><span>Goa trip, five people</span><b>₹5,000</b></div><ul id="owe"></ul></div></div>
+  <div class="envi"><h2>Ask ENVI anything about the road</h2><p>Your travel assistant knows your plan. Ask what's on today, the best month for Manali, or how far the next stop is.</p>
+    <div class="phone"><div class="scr"><img src="img/app-envi.webp" width="680" height="1395" alt="A chat with ENVI about today's plan and the best time to visit Manali" loading="lazy"></div></div></div>
+</section>
+
+<section class="band" aria-labelledby="kit-h"><div class="in">
+  <div class="head"><h2 id="kit-h">The rest of the bag, already packed</h2></div>
+  <ul class="kit" id="kit"></ul>
+</div></section>
+
+<section class="band play" aria-labelledby="play-h"><div class="in">
+  <div class="head"><h2 id="play-h">Ten games for the long drive</h2><p>Pass one phone around or play the computer, then post the scores to your Clan chat.</p></div>
+  <ul class="games" id="games"></ul>
+</div></section>
+
+<section class="band" id="places" aria-labelledby="pl-h"><div class="in">
+  <div class="head"><h2 id="pl-h">A guide for 1,400+ places in India</h2><p>Sights, famous food, shopping, activities and local tips, with Google Maps links. Add any sight straight to your day plan. These eight have the most detailed guides.</p></div>
+  <div class="stamps" id="stamps"></div>
+</div></section>
+
+<section class="band price" id="price" aria-labelledby="pr-h"><div class="in">
+  <div class="head"><h2 id="pr-h">Free during beta</h2><p>Planning and Clans cost nothing while we test. After the beta, a Clan will cost ₹39 per traveller for each day of the trip, and we'll tell you before anything changes.</p></div>
+  <div class="calc">
+    <div class="ctl">
+      <div><label for="cTrav">Travellers</label><div class="stepper"><button type="button" data-t="trav" data-d="-1" aria-label="Fewer travellers">−</button><output id="cTrav">5</output><button type="button" data-t="trav" data-d="1" aria-label="More travellers">+</button></div></div>
+      <div><label for="cDays">Trip days</label><div class="stepper"><button type="button" data-t="days" data-d="-1" aria-label="Fewer days">−</button><output id="cDays">4</output><button type="button" data-t="days" data-d="1" aria-label="More days">+</button></div></div>
     </div>
-  </section>
+    <div class="total" aria-live="polite"><span>After the beta, your group would pay</span><b id="tTot">₹780</b><span id="tFm">5 × 4 × ₹39, about ₹156 each</span></div>
+  </div>
+  <div class="notes"><p><b>Need more room?</b> The leader or a co-leader can add one or two spots at a time. During the trip you pay only for the days left.</p><p><b>Staying longer?</b> The start date locks after payment. The return date can be extended, paying just for the extra days.</p><p><b>Plans changed?</b> Cancel before Day 1 for an 80% refund.</p></div>
+</div></section>
 
-  <!-- HOW IT WORKS -->
-  <section class="blk" id="how" aria-labelledby="how-h">
-    <div class="in">
-      <div class="head"><span class="eyebrow">How it works</span><h2 id="how-h">From a letter to a shared journey in three steps</h2>
-        <p>You can plan without an account. You only need to log in when you're ready to bring everyone together.</p></div>
-      <div class="steps">
-        <article class="step"><span class="no">STEP 1</span><h3>Write the letter</h3>
-          <p>Pick a destination and your dates, add each traveller, then fill in every day: times, places, cab pickups, driver details, hotel check-in and the night halt.</p>
-          <span class="tag">Day plan · Packing · <b>Place guide</b></span></article>
-        <article class="step"><span class="no">STEP 2</span><h3>Seal it into a Clan</h3>
-          <p>Pay once for the whole group and get a private invite link. Share it on WhatsApp, SMS or email; each person joins with their phone number or email.</p>
-          <span class="tag"><b>Free</b> during beta</span></article>
-        <article class="step"><span class="no">STEP 3</span><h3>Travel together</h3>
-          <p>The Clan chat pins a Today card at the top with what's next, who's driving and what you owe. Set reminders, alert everyone, share photos and play games on the way.</p>
-          <span class="tag">Chat · <b>Place stories</b> · Steps · <b>9 games</b></span></article>
-      </div>
-    </div>
-  </section>
+<section class="band" aria-labelledby="ro-h"><div class="in">
+  <div class="head"><h2 id="ro-h">Everyone has a place in the Clan</h2><p>Big changes, like removing someone or handing over leadership, need a second tap to confirm.</p></div>
+  <div class="tbl"><table><thead><tr><th scope="col"><span style="position:absolute;clip-path:inset(50%)">What they can do</span></th><th scope="col">Leader</th><th scope="col">Co-leader</th><th scope="col">Member</th></tr></thead><tbody id="roles"></tbody></table></div>
+</div></section>
 
-  <!-- FEATURES -->
-  <section class="blk" id="features" aria-labelledby="feat-h" style="padding-top:0">
-    <div class="in">
-      <div class="head"><span class="eyebrow">Inside the app</span><h2 id="feat-h">Everything the group needs, in one envelope</h2></div>
-      <div class="feats">
-        <article class="feat"><div class="vis"><div class="v-day">
-            <div><b>9:00</b>Baga Beach</div><div class="on"><b>12:30</b>Fort Aguada · cab at 12:10</div><div><b>4:30</b>Mandovi cruise</div></div></div>
-          <div class="txt"><h3>Day-by-day plan</h3><p>Every activity holds the time, place, travel mode, pickup point, driver's name and phone, vehicle number and colour, and hotel times. Reorder with a tap.</p></div></article>
-        <article class="feat"><div class="vis"><div class="v-pack"><div class="bar2"><i></i></div>
-            <span class="d">Aadhaar / ID proof</span><span class="d">Power bank</span><span>Sunscreen SPF 50</span></div></div>
-          <div class="txt"><h3>Packing checklist</h3><p>A ready list for every trip, plus items for the place you're going: woollens for Manali, swimwear for Goa. Add your own and tick them off.</p></div></article>
-        <article class="feat"><div class="vis"><div class="v-exp">
-            <div>Neha owes Priya <b>₹700</b></div><div>Arjun owes Rahul <b>₹300</b></div><div>Total spent <b>₹3,500</b></div></div></div>
-          <div class="txt"><h3>Fair expense splits</h3><p>Log who paid and who shared. Envelora splits it to the paisa and shows the fewest payments that settle everyone up.</p></div></article>
-        <article class="feat"><div class="vis"><div class="v-chat">
-            <span class="sys">Priya promoted Rahul to co-leader.</span><span>Who's got the tickets?</span><span class="me">In my email 👍</span></div></div>
-          <div class="txt"><h3>Clan chat</h3><p>A private group for the trip, with the Today card pinned on top and shortcuts to live location, photos, games, expenses and alerts.</p></div></article>
-        <article class="feat"><div class="vis"><div class="v-alert">
-            <div>🔔 Cab is at the lobby, come down in 5!<small>Clan alert · Priya</small></div><div>⏰ Sunset cruise in 30 min<small>Your reminder</small></div></div></div>
-          <div class="txt"><h3>Reminders &amp; alerts</h3><p>Set "remind me" on any activity, alert the whole clan at once, and add plans to Google Calendar.</p></div></article>
-        <article class="feat"><div class="vis"><div class="v-games">
-            <span><i>🎈</i>Emoji Bounce</span><span><i>🐍</i>Snake Arrows</span><span><i>🍾</i>Truth or Dare</span><span><i>🎤</i>Antakshari</span><span><i>🎭</i>Charades</span><span><i>🃏</i>Postmark Cards</span><span><i>♟️</i>Chess</span><span><i>🎲</i>Ludo</span><span><i>🕵️</i>Imposter</span></div></div>
-          <div class="txt"><h3>Games for the road</h3><p>Nine games to play together on long drives, including Chess and Ludo on one phone or against the computer, with scores you can post straight to the clan chat.</p></div></article>
-      </div>
-    </div>
-  </section>
+<section class="band white" aria-label="Status and questions"><div class="in two">
+  <div><h2>What works today</h2><p>Envelora is an early version. This is where it stands.</p>
+    <ul class="now"><li>Day plans, packing lists, expenses and tickets</li><li>Clans with roles, invite links and shared chat</li><li>Trips synced to your account, with a copy on your phone for offline use</li><li>Live map while you choose to share your location</li><li>All ten games, place stories and the photo studio</li></ul>
+    <h3>Still to come</h3>
+    <ul class="now soon"><li>Login codes by SMS. For now, log in with your email</li><li>Payments. Nothing is charged during the beta</li><li>Real open trips from partner agencies</li></ul></div>
+  <div class="faq" id="faq"><h2>Good to know</h2>
+    <details><summary>Do I need an account to plan?</summary><p>No. You can plan the whole trip as a guest. When you log in, the trip you drafted moves into your account automatically.</p></details>
+    <details><summary>How is the Clan price worked out?</summary><p>Clans are free during the beta. After that: ₹39 × travellers × trip days. Five friends on a four-day trip would pay ₹780 in total, about ₹156 each.</p></details>
+    <details><summary>What if more people want to join?</summary><p>When a Clan is full, new people are asked to contact the leader. The leader or a co-leader can add one or two spots at a time.</p></details>
+    <details><summary>Who can change the itinerary?</summary><p>Only the Clan leader edits the plan. Everyone else can see it, and anyone can add expenses.</p></details>
+    <details><summary>Which places have guides?</summary><p>All of them. Goa, Manali, Jaipur, Udaipur, Rishikesh, Varanasi, Ooty and Shimla have detailed guides. Every other city, town and getaway, across all 36 states and union territories, has a quick guide with local food, shopping, activities, tips and map links.</p></details></div>
+</div></section>
 
-  <!-- PRICE -->
-  <section class="blk price" id="price" aria-labelledby="price-h">
-    <div class="in">
-      <div class="head"><span class="eyebrow">Price</span><h2 id="price-h">Free during beta</h2>
-        <p><b>Envelora is in free beta: planning and Clans cost nothing while we test.</b> After the beta, a Clan will cost ₹39 per traveller for each day of the trip, and we'll tell you before anything changes. See what it would cost your group:</p></div>
-      <div class="calc">
-        <div class="ctl">
-          <div><label for="cTrav">Travellers</label>
-            <div class="stepper"><button type="button" data-t="trav" data-d="-1" aria-label="Fewer travellers">−</button><output id="cTrav" aria-live="polite">5</output><button type="button" data-t="trav" data-d="1" aria-label="More travellers">+</button></div></div>
-          <div><label for="cDays">Trip days</label>
-            <div class="stepper"><button type="button" data-t="days" data-d="-1" aria-label="Fewer days">−</button><output id="cDays" aria-live="polite">4</output><button type="button" data-t="days" data-d="1" aria-label="More days">+</button></div></div>
-        </div>
-        <div class="ticket" aria-live="polite">
-          <div class="tt"><small>CLAN PASS</small><h3>Your group</h3></div>
-          <div class="ln"><span>Travellers</span><b id="tTrav">5</b></div>
-          <div class="ln"><span>Days</span><b id="tDays">4</b></div>
-          <div class="ln"><span>Per person, per day</span><b>₹39</b></div>
-          <div class="tot"><span>Total</span><b id="tTot">₹780</b></div>
-          <div class="fm" id="tFm">5 × 4 × ₹39 = ₹780 · about ₹156 each</div>
-        </div>
-      </div>
-      <div class="notes"><span>Need more slots later? <b>+1 or +2 spots</b> at ₹39 × trip days each; during the trip you pay only for the days left.</span><span>The leader and co-leaders can add spots.</span><span>After payment the start date is locked; the return date can only be <b>extended</b>, paying just for the extra days.</span><span>Plans changed? Cancel before Day 1 for an <b>80% refund</b>.</span></div>
-    </div>
-  </section>
-
-  <!-- PLACE GUIDES -->
-  <section class="blk" aria-labelledby="guide-h">
-    <div class="in">
-      <div class="head"><span class="eyebrow">Place guides</span><h2 id="guide-h">A guide for every place in India</h2>
-        <p>Every one of the 1,400+ cities, towns and getaways in search has a guide: attractions, famous food, restaurants, shopping, activities and local tips, with Google Maps links for sights, food and hotels. Add any attraction straight to your day plan. The eight postcards below have the most detailed guides; the rest are quick guides built from their state, each with the state's outline on its stamp.</p></div>
-      <div class="cards" id="cards"></div>
-    </div>
-  </section>
-
-  <!-- ROLES -->
-  <section class="blk" aria-labelledby="roles-h" style="padding-top:0">
-    <div class="in">
-      <div class="head"><span class="eyebrow">Clan roles</span><h2 id="roles-h">Everyone has a place in the clan</h2>
-        <p>Important changes, like removing someone or handing over leadership, need a second tap to confirm.</p></div>
-      <div class="roles">
-        <article class="role"><span class="rb l">Leader</span><h3>Runs the trip</h3><ul><li>Edits the itinerary</li><li>Appoints up to two co-leaders</li><li>Can hand over leadership</li><li>Invites and removes members</li></ul></article>
-        <article class="role"><span class="rb c">Co-leader</span><h3>Helps organise</h3><ul><li>Invites new members</li><li>Removes regular members</li><li>Changes the group photo, name and description</li><li>Buys extra spots</li></ul></article>
-        <article class="role"><span class="rb m">Member</span><h3>Comes along</h3><ul><li>Views the full trip plan</li><li>Chats and plays games</li><li>Adds and views expenses</li><li>Sets personal reminders</li></ul></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- HONEST NOTE -->
-  <section class="blk" aria-labelledby="hon-h" style="padding-top:0">
-    <div class="in">
-      <div class="head"><span class="eyebrow">Early preview</span><h2 id="hon-h">What works today</h2>
-        <p>This is an early version of the app. Here is exactly what is live and what is still a preview.</p></div>
-      <div class="honest">
-        <div class="real"><h3>Works now</h3><ul><li>Trip planning, packing and expense splits</li><li>Clan roles, invite links and group chat on one device</li><li>Clan tickets: the leader adds bus, train, flight, parking and entry ticket details (PNR, seats, time); everyone sees theirs, with a reminder 2 hours before</li><li>All nine games, including Chess and Ludo vs the computer and Imposter</li><li>Place stories: history, photos and read-aloud in 13 languages, with a card when you reach a famous place</li><li>Trip step counter while the app is open, with a clan leaderboard</li><li>Envelora Wraps: after the trip ends the clan closes 12 hours later and every member gets a personal story-style recap, downloadable as a PDF</li><li>Photo and video studio: crop, filters, text, stickers and trip frames; trim and render videos on your phone</li><li>Reminders while the app is open, plus calendar links</li></ul></div>
-        <div class="sim"><h3>Preview only</h3><ul><li>Login uses a demo code (246810); no SMS is sent</li><li>Payments are simulated; no money is charged</li><li>Live location shows sample pins, not real GPS</li><li>Chat and photos stay on this device until the online service launches</li></ul></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="blk" id="faq" aria-labelledby="faq-h" style="padding-top:0">
-    <div class="in">
-      <div class="head"><span class="eyebrow">Questions</span><h2 id="faq-h">Good to know</h2></div>
-      <div class="faq">
-        <details><summary>Do I need an account to plan?</summary><p>No. You can plan the whole trip as a guest. When you log in, the trip you drafted moves into your account automatically.</p></details>
-        <details><summary>How is the Clan price worked out?</summary><p>Clans are free during the beta. After the beta: ₹39 × number of travellers × number of trip days. Five friends on a four-day trip pay ₹780 in total, about ₹156 each.</p></details>
-        <details><summary>What if more people want to join?</summary><p>When the clan is full, new people see "This clan is full. Ask your clan leader to increase capacity." The leader or a co-leader can add one or two spots at a time.</p></details>
-        <details><summary>Who can change the itinerary?</summary><p>Only the clan leader edits the plan. Everyone else can see it, and anyone can add expenses.</p></details>
-        <details><summary>Which places have guides?</summary><p>All of them. Goa, Manali, Jaipur, Udaipur, Rishikesh, Varanasi, Ooty and Shimla have detailed guides. Every other city, town and getaway (about 1,400 of them, across all 36 states and union territories) gets a quick guide with its state's food, shopping, activities and tips, plus nearby places and Google Maps links.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- CLOSING -->
-  <section class="close" aria-labelledby="close-h">
-    <div class="in">
-      <span class="eyebrow" style="color:var(--gold)">Your next journey</span>
-      <h2 id="close-h">Open the envelope.<br>Begin the journey.</h2>
-      <p>Start planning in a minute. Bring the clan in when you're ready.</p>
-      <a class="btn gold" href="app.html">Open the app</a>
-      <div class="foot">
-        <span class="wordmark" aria-label="Envelora">EN<svg class="vm" viewBox="0 0 44 50" aria-hidden="true"><path d="M4 6 L22 42" stroke-width="1.6"/><path d="M40 4 L22 42" stroke-width="2.8"/><circle cx="22" cy="45.5" r="3.4"/></svg>ELORA</span>
-        <span class="tag">Open the envelope · Begin the journey</span>
-        <small>Made in India for group trips across India.</small>
-      </div>
-    </div>
-  </section>
+<section class="end" aria-labelledby="end-h"><div class="scene"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="ens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="k0"/><stop offset=".45" class="k1"/><stop offset=".72" class="k2"/><stop offset=".9" class="k3"/><stop offset="1" class="k4"/></linearGradient><radialGradient id="eng"><stop offset="0" stop-color="#ffeec2" stop-opacity=".9"/><stop offset=".22" stop-color="#f3d694" stop-opacity=".5"/><stop offset=".55" stop-color="#d4b26a" stop-opacity=".16"/><stop offset="1" stop-color="#d4b26a" stop-opacity="0"/></radialGradient><linearGradient id="enr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="r0"/><stop offset="1" class="r1"/></linearGradient></defs><rect width="1600" height="372" fill="url(#ens)"/><g class="stars"><path d="M994.0 174.8a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM45.0 109.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM593.1 204.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1168.5 96.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1216.5 16.9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1554.3 1.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM460.3 226.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1503.8 162.7a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1495.5 62.2a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM952.2 166.7a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1112.5 43.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1517.0 84.3a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM600.4 198.2a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM188.6 58.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM398.8 109.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM57.2 222.8a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1466.3 80.1a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM487.3 188.2a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM255.8 11.4a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1183.1 81.0a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1564.7 150.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM900.7 31.3a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z"/><path class="tw" d="M1505.3 174.3a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1037.0 212.3a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM868.6 135.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1464.8 180.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM986.5 29.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1534.8 39.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM1400.4 147.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM476.7 85.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM480.8 142.1a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM494.1 192.8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM1126.1 13.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM27.1 185.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM73.4 42.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM548.4 83.6a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM1195.6 187.8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM331.8 120.8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM870.4 73.6a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM236.4 162.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM852.2 95.6a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM727.7 99.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0ZM532.1 48.8a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM169.2 102.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z"/></g><g class="sun" style="--up:-81px"><circle cx="960" cy="279" r="480" fill="url(#eng)"/><circle cx="960" cy="279" r="38" class="disc"/></g><g class="moon"><circle cx="1064" cy="155" r="79" opacity=".10"/><circle cx="1064" cy="155" r="30"/><circle cx="1055" cy="149" r="6" opacity=".5" fill="#c9bfa2"/><circle cx="1075" cy="164" r="4" opacity=".5" fill="#c9bfa2"/></g><g class="clouds"><g class="dr1"><path transform="translate(480 186) scale(1.80)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/><path transform="translate(1280 130) scale(1.40)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/></g><g class="dr2"><path transform="translate(832 143) scale(1.10)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/><path transform="translate(1504 205) scale(2.00)" d="M0 0C-14 0-15-15-2-16C0-30 21-33 28-20C39-29 57-22 55-10C68-10 67 0 58 0Z"/></g></g><path class="m1" d="M-32 310 -9 304 8 299 23 293 41 291 55 281 70 274 85 266 96 254 108 253 121 254 136 256 150 261 161 267 171 271 181 275 192 279 217 265 235 252 254 243 275 227 298 216 315 200 335 189 352 180 367 188 381 193 400 200 417 209 433 218 452 228 468 242 480 254 490 250 499 243 509 241 523 238 534 234 545 229 562 225 576 223 598 231 613 243 631 250 648 256 667 265 690 272 713 281 736 291 751 288 764 289 780 290 797 289 817 296 842 297 859 301 880 304 896 298 915 292 936 289 957 290 976 288 994 286 1010 283 1024 279 1042 271 1060 262 1073 257 1088 250 1102 244 1121 235 1139 223 1152 211 1167 218 1179 223 1193 225 1205 228 1217 238 1231 249 1246 257 1264 260 1280 248 1297 237 1320 229 1344 216 1357 206 1370 195 1387 180 1408 167 1421 179 1440 194 1452 203 1467 210 1482 220 1497 233 1508 239 1520 248 1537 246 1553 244 1571 236 1585 230 1599 225 1610 223 1623 220 1632 217L1610 620L-10 620Z"/><path class="l1" d="M96 254 108 253 121 254 136 256 150 261 161 267 171 271 148 273 139 268 118 268 111 261 92 260ZM352 180 367 188 381 193 400 200 417 209 433 218 452 228 422 233 410 218 382 218 372 200 347 197ZM576 223 598 231 613 243 631 250 648 256 667 265 690 272 655 277 642 261 610 261 599 244 570 241ZM1152 211 1167 218 1179 223 1193 225 1205 228 1217 238 1231 249 1207 252 1198 240 1176 240 1168 227 1148 224ZM1408 167 1421 179 1440 194 1452 203 1467 210 1482 220 1497 233 1470 240 1460 219 1435 219 1426 195 1404 191Z"/><path class="m2" d="M-32 298 -16 295 2 291 18 284 36 280 62 274 83 268 109 258 128 248 147 257 165 266 180 276 194 282 218 292 234 300 253 309 272 322 289 317 303 312 322 309 343 310 364 300 393 292 415 289 432 282 450 291 466 298 482 306 501 317 525 320 548 330 571 335 592 341 620 340 648 344 667 347 693 349 715 351 744 351 770 350 800 347 824 346 844 344 863 336 882 331 903 337 926 338 949 335 976 335 1000 336 1023 336 1042 330 1058 326 1074 319 1085 317 1104 314 1120 310 1137 307 1151 306 1165 304 1177 297 1193 287 1207 281 1230 277 1248 267 1267 276 1292 280 1309 282 1330 288 1347 296 1361 302 1379 313 1392 322 1405 315 1418 309 1432 308 1446 303 1464 298 1480 290 1498 286 1520 279 1535 282 1547 289 1560 293 1569 298 1583 298 1600 302 1617 304 1632 310L1610 620L-10 620Z"/><path class="l2" d="M128 248 147 257 165 266 180 276 194 282 218 292 191 296 180 282 155 282 146 267 124 264ZM432 282 450 291 466 298 482 306 501 317 525 320 497 324 486 312 460 312 451 298 427 296ZM1248 267 1267 276 1292 280 1309 282 1330 288 1347 296 1318 299 1306 289 1278 289 1268 279 1243 277ZM1520 279 1535 282 1547 289 1560 293 1569 298 1583 298 1564 300 1557 294 1539 294 1533 287 1517 286Z"/><path class="m3" d="M-32 335 -8 338 16 337 50 338 79 343 98 348 122 355 143 360 160 366 186 363 218 361 240 359 266 360 290 360 313 356 334 352 352 347 374 352 403 355 436 364 467 370 494 375 523 385 553 387 576 391 615 391 649 393 685 394 716 396 741 398 774 400 803 400 832 397 856 397 882 397 905 397 931 396 960 397 995 395 1030 387 1056 384 1089 383 1115 379 1140 371 1163 367 1192 364 1217 358 1250 355 1280 347 1311 353 1333 358 1358 361 1376 366 1402 369 1431 372 1452 374 1472 372 1490 370 1506 367 1529 365 1550 361 1569 356 1589 349 1611 345 1632 341L1610 620L-10 620Z"/><path class="g1" d="M-10 418C320 381 608 437 880 418S1376 388 1610 425V620H-10Z"/><path fill="url(#enr)" d="M904 417C960 434 1056 442 960 464C832 492 576 500 592 534C608 569 832 586 896 624L1216 624C1120 577 752 564 728 537C712 513 960 496 1032 464C1088 438 960 432 914 417Z"/><g class="car"><g><g transform="scale(2.00)"><g><path class="beam" d="M-9-7L-26-52H26L9-7Z"/><path fill="#f6ead0" d="M-11-15Q-11-24-6-24H6Q11-24 11-15L13-12V-2H-13V-12Z"/><path fill="#22364b" d="M-7-15L-5.500-21H5.500L7-15Z"/><path fill="#0a1522" d="M-12-2h6v4h-6ZM6-2h6v4H6Z"/><path fill="#d8553f" d="M-12-10h4v3h-4ZM8-10h4v3H8Z"/><animateTransform attributeName="transform" type="scale" values="1.05;.62;.36;.12" keyTimes="0;.4;.72;1" dur="16s" repeatCount="indefinite"/></g></g><animateMotion dur="16s" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".3 .1 .5 1" path="M1056 624C976 581 680 567 660 536C644 507 896 494 996 464C1072 440 960 433 909 417"/></g></g><path class="g2" d="M-32 425 -2 429 21 432 52 439 80 443 102 449 127 458 161 465 192 474 227 486 252 499 290 513 320 530 347 556 384 580 418 605 448 632L-10 620Z"/><path class="g2" d="M1280 632 1312 607 1338 579 1360 548 1376 518 1402 507 1427 496 1453 481 1472 468 1517 453 1565 440 1602 428 1632 418L1610 620Z"/><path class="g2" d="M6 403L24 363L42 403ZM-3 435L24 390L51 435ZM-12 468L24 418L60 468ZM21 458h6v13h-6ZM66 431L80 400L94 431ZM59 456L80 421L101 456ZM53 480L80 442L107 480ZM78 472h5v10h-5ZM119 450L136 412L153 450ZM111 481L136 438L161 481ZM102 512L136 464L170 512ZM133 502h6v12h-6ZM189 492L200 468L211 492ZM184 511L200 484L216 511ZM179 530L200 500L221 530ZM198 524h4v7h-4ZM243 515L256 487L269 515ZM237 538L256 506L275 538ZM231 561L256 525L281 561ZM254 554h4v9h-4ZM1557 405L1576 363L1595 405ZM1548 440L1576 392L1604 440ZM1538 474L1576 421L1614 474ZM1573 463h7v13h-7ZM1506 443L1520 412L1534 443ZM1499 468L1520 433L1541 468ZM1493 493L1520 454L1547 493ZM1518 485h5v10h-5ZM1448 466L1464 431L1480 466ZM1440 495L1464 455L1488 495ZM1432 524L1464 479L1496 524ZM1461 515h6v11h-6ZM1397 523L1408 499L1419 523ZM1392 542L1408 515L1424 542ZM1387 561L1408 531L1429 561ZM1406 555h4v7h-4Z"/><path class="rain" style="--h:620px" d="M815 231l-6 22M815 -389l-6 22M244 537l-6 22M244 -83l-6 22M11 312l-6 22M11 -308l-6 22M1581 50l-6 22M1581 -570l-6 22M976 382l-6 22M976 -238l-6 22M72 235l-6 22M72 -385l-6 22M1238 280l-6 22M1238 -340l-6 22M1276 97l-6 22M1276 -523l-6 22M419 69l-6 22M419 -551l-6 22M891 573l-6 22M891 -47l-6 22M1039 480l-6 22M1039 -140l-6 22M675 463l-6 22M675 -157l-6 22M179 181l-6 22M179 -439l-6 22M1187 450l-6 22M1187 -170l-6 22M742 54l-6 22M742 -566l-6 22M469 130l-6 22M469 -490l-6 22M495 502l-6 22M495 -118l-6 22M351 550l-6 22M351 -70l-6 22M1548 34l-6 22M1548 -586l-6 22M667 305l-6 22M667 -315l-6 22M41 263l-6 22M41 -357l-6 22M1595 69l-6 22M1595 -551l-6 22M1050 75l-6 22M1050 -545l-6 22M1019 555l-6 22M1019 -65l-6 22M357 5l-6 22M357 -615l-6 22M147 335l-6 22M147 -285l-6 22M31 53l-6 22M31 -567l-6 22M874 571l-6 22M874 -49l-6 22M739 247l-6 22M739 -373l-6 22M1124 58l-6 22M1124 -562l-6 22M1020 107l-6 22M1020 -513l-6 22M1072 594l-6 22M1072 -26l-6 22M95 344l-6 22M95 -276l-6 22M1067 93l-6 22M1067 -527l-6 22M472 617l-6 22M472 -3l-6 22M1756 75l-6 22M1756 -545l-6 22M1242 590l-6 22M1242 -30l-6 22M417 379l-6 22M417 -241l-6 22M76 227l-6 22M76 -393l-6 22M1186 366l-6 22M1186 -254l-6 22M1363 54l-6 22M1363 -566l-6 22M611 536l-6 22M611 -84l-6 22M1028 280l-6 22M1028 -340l-6 22M708 611l-6 22M708 -9l-6 22M1011 11l-6 22M1011 -609l-6 22M1407 204l-6 22M1407 -416l-6 22M763 132l-6 22M763 -488l-6 22M781 201l-6 22M781 -419l-6 22M156 390l-6 22M156 -230l-6 22M181 486l-6 22M181 -134l-6 22M45 484l-6 22M45 -136l-6 22M1421 308l-6 22M1421 -312l-6 22M1249 154l-6 22M1249 -466l-6 22M1298 264l-6 22M1298 -356l-6 22M406 598l-6 22M406 -22l-6 22M706 231l-6 22M706 -389l-6 22M1513 229l-6 22M1513 -391l-6 22M1175 106l-6 22M1175 -514l-6 22M1484 161l-6 22M1484 -459l-6 22M89 605l-6 22M89 -15l-6 22M304 587l-6 22M304 -33l-6 22M1736 376l-6 22M1736 -244l-6 22M21 38l-6 22M21 -582l-6 22M367 241l-6 22M367 -379l-6 22M1076 599l-6 22M1076 -21l-6 22M624 87l-6 22M624 -533l-6 22M989 85l-6 22M989 -535l-6 22M152 345l-6 22M152 -275l-6 22M1225 41l-6 22M1225 -579l-6 22M794 436l-6 22M794 -184l-6 22"/><path class="snow" style="--h:620px" d="M1219.9 237.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1219.9 -382.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1055.5 170.0a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1055.5 -450.0a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1405.6 306.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1405.6 -313.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1474.3 171.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1474.3 -448.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM274.5 390.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM274.5 -229.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM256.8 489.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM256.8 -130.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM319.0 293.7a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM319.0 -326.3a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM892.0 240.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM892.0 -379.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM873.8 367.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM873.8 -252.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM853.9 583.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM853.9 -36.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM925.6 362.9a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM925.6 -257.1a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM865.4 324.6a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM865.4 -295.4a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1021.0 493.6a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1021.0 -126.4a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM915.4 592.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM915.4 -27.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1157.1 446.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1157.1 -173.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM156.6 304.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM156.6 -315.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM781.5 394.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM781.5 -225.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1083.3 18.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1083.3 -601.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1400.4 143.3a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1400.4 -476.7a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM914.3 307.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM914.3 -312.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM52.0 370.1a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM52.0 -249.9a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM69.5 254.1a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM69.5 -365.9a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM104.7 117.2a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM104.7 -502.8a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1201.4 52.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1201.4 -567.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM562.1 291.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM562.1 -328.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM756.6 436.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM756.6 -183.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM531.3 485.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM531.3 -134.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM739.4 278.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM739.4 -341.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1559.4 611.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1559.4 -8.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM167.2 216.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM167.2 -403.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM719.6 80.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM719.6 -539.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM171.2 32.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM171.2 -587.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1497.0 605.2a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1497.0 -14.8a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM160.2 14.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM160.2 -605.5a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM829.6 229.1a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM829.6 -390.9a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM124.2 3.4a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM124.2 -616.6a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM1088.5 9.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1088.5 -610.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1507.4 13.8a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1507.4 -606.2a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM827.1 258.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM827.1 -361.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM758.1 195.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM758.1 -424.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1019.5 422.3a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1019.5 -197.7a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM476.2 496.2a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM476.2 -123.8a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM1255.3 559.1a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1255.3 -60.9a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1399.7 570.4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM1399.7 -49.6a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM43.1 272.4a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM43.1 -347.6a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM962.7 304.9a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0ZM962.7 -315.1a4.0 4.0 0 1 0 8.0 0a4.0 4.0 0 1 0 -8.0 0Z"/></svg></div><div class="in"><h2 id="end-h">Open the envelope.<br>Begin the journey.</h2><p>Start planning in a minute. Bring the Clan in when you're ready.</p><a class="btn" href="app.html">Start planning</a></div></section>
 </main>
-<footer class="site-legal" style="text-align:center;padding:26px 16px 34px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--rule)">
-  <a href="legal.html#privacy">Privacy</a> · <a href="legal.html#terms">Terms</a> · <a href="legal.html#contact">Contact &amp; grievances</a>
-  <div style="margin-top:6px">© 2026 Envelora</div>
-</footer>
+<footer><div class="in"><a class="word" href="#top" aria-label="Envelora">EN<svg viewBox="0 0 44 50" aria-hidden="true"><path d="M4 6 22 42" stroke-width="2"/><path d="M40 4 22 42" stroke-width="3.2"/><circle cx="22" cy="45.5" r="3.6"/></svg>ELORA</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a><a href="legal.html#contact">Contact and grievances</a><small>© 2026 Envelora. Made in India. People and trips shown in screenshots are samples.</small></div></footer>
 
 <script>
-/* Price calculator: ₹39 × travellers × days */
-(function(){
-  const st = { trav: 5, days: 4 }, lim = { trav: [1, 30], days: [1, 30] };
-  const inr = n => '₹' + n.toLocaleString('en-IN');
-  const draw = () => {
-    const tot = 39 * st.trav * st.days;
-    document.getElementById('cTrav').textContent = st.trav;
-    document.getElementById('cDays').textContent = st.days;
-    document.getElementById('tTrav').textContent = st.trav;
-    document.getElementById('tDays').textContent = st.days;
-    document.getElementById('tTot').textContent = inr(tot);
-    document.getElementById('tFm').textContent = `${st.trav} × ${st.days} × ₹39 = ${inr(tot)} · about ${inr(Math.round(tot / st.trav))} each`;
-  };
-  document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.t; st[k] = Math.min(lim[k][1], Math.max(lim[k][0], st[k] + +b.dataset.d)); draw();
-  }));
-  draw();
-})();
+{
+const $=id=>document.getElementById(id), ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
-/* Destination postcards */
-(function(){
-  const C = [
-    ['Goa','Goa','🏖️','linear-gradient(135deg,#0f6e8c,#e2a35b)','Beaches, forts and Portuguese lanes'],
-    ['Manali','Himachal Pradesh','🏔️','linear-gradient(135deg,#2f5d7c,#9fc3d6)','Snow peaks, Solang and Old Manali cafés'],
-    ['Jaipur','Rajasthan','🏰','linear-gradient(135deg,#b4523c,#e8a96b)','Amer Fort, Hawa Mahal and bazaars'],
-    ['Udaipur','Rajasthan','🛶','linear-gradient(135deg,#3a6b8f,#d9b27a)','Lake Pichola and City Palace'],
-    ['Rishikesh','Uttarakhand','🧘','linear-gradient(135deg,#1d6b6b,#9ccfb0)','Rafting, yoga and Ganga aarti'],
-    ['Varanasi','Uttar Pradesh','🪔','linear-gradient(135deg,#7a3b2e,#e3a857)','Ghats, boat rides and kachori sabzi'],
-    ['Ooty','Tamil Nadu','🚂','linear-gradient(135deg,#2e6b4a,#b7d38f)','Toy train, tea estates and Doddabetta'],
-    ['Shimla','Himachal Pradesh','🌲','linear-gradient(135deg,#3b4f7a,#c6c9d9)','The Ridge, Mall Road and Kufri']
-  ];
-  document.getElementById('cards').innerHTML = C.map(([n, s, e, g, d]) =>
-    `<article class="pc"><div class="ph" style="background:${g}"><em aria-hidden="true">${e}</em><small>${s}</small><b>${n}</b></div><p>${d}</p></article>`).join('');
-})();
+/* hero phone: moves through real screens; tapping a name takes over */
+const tabs=[...document.querySelectorAll('.tabs button')], shots=[...document.querySelectorAll('#scr img')], still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0, timer=0;
+const show=i=>{cur=i;shots[i].loading='eager';tabs.forEach((b,k)=>b.setAttribute('aria-selected',String(k===i)));shots.forEach((m,k)=>{m.classList.toggle('on',k===i);m.setAttribute('aria-hidden',String(k!==i))});$('scr').setAttribute('aria-labelledby','t'+i);
+  const row=tabs[0].parentNode;if(row.scrollWidth>row.clientWidth)row.scrollTo({left:tabs[i].offsetLeft-row.offsetLeft-20,behavior:'smooth'})};
+const run=()=>{clearInterval(timer);if(!still)timer=setInterval(()=>{if(!document.hidden)show((cur+1)%tabs.length)},4200)};
+tabs.forEach((b,i)=>{b.onclick=()=>{clearInterval(timer);show(i)};b.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();clearInterval(timer);const n=(i+d+tabs.length)%tabs.length;show(n);tabs[n].focus()}});
+run();
+/* the car stops driving while its picture is off screen */
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.unpauseAnimations():e.target.pauseAnimations()));document.querySelectorAll('.scene svg').forEach(v=>io.observe(v))}
+/* keep the pictures on the right time of day if the page stays open */
+setInterval(()=>{const n=new Date(),h=n.getHours()+n.getMinutes()/60;document.documentElement.dataset.sky=h<5||h>=19.25?'night':h<8?'dawn':h<16.5?'day':'dusk'},60000);
+
+/* sample split: lunch 3,500 paid by Priya, scooters 1,500 paid by Rahul, shared by five */
+$('owe').innerHTML=[['Priya',2500],['Rahul',500],['Neha',-1000],['Arjun',-1000],['Meera',-1000]].map(([n,v])=>`<li class="${v>0?'up':'dn'}"><div class="r"><span>${n}</span><b>${v>0?'gets back':'owes'} ₹${Math.abs(v).toLocaleString('en-IN')}</b></div><i style="width:${Math.abs(v)/25}%"></i></li>`).join('');
+
+$('kit').innerHTML=[
+['Packing checklist','A ready list for every trip, plus what the place needs: woollens for Manali, swimwear for Goa.','<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>'],
+['Tickets','Bus, train, flight, parking and entry passes, with a reminder two hours before.','<path d="M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6v2M14 11v2M14 16v2"/>'],
+['Reminders and alerts','Set a reminder on any activity, alert the whole Clan, or add plans to Google Calendar.','<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/>'],
+['Live map','See where everyone is when you split up. Sharing stops the moment you say so.','<path d="M12 22s7-6.5 7-12a7 7 0 00-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'],
+['Place stories','History and photos of famous places, read aloud in 13 languages.','<path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4zM20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/>'],
+['Step counter','Count your trip steps while the app is open, with a Clan leaderboard.','<path d="M7 4c2 0 3 2 3 4.5S9 13 7.5 13 5 11 5 8.5 5 4 7 4z"/><path d="M6 15.5h3v2a1.5 1.5 0 01-3 0z"/><path d="M17 8c2 0 2 4.500 1.500 7S16 18 15 17.500 14 14 14.500 12 15 8 17 8z"/>'],
+['Photo and video studio','Crop, filters, text, stickers and trip frames, all on your phone.','<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/>'],
+['Envelora Wrap','After the last day, everyone gets a personal recap of the trip to keep as a PDF.','<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11"/><path d="M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>']
+].map(([t,p,d])=>`<li>${ic(d)}<h3>${t}</h3><p>${p}</p></li>`).join('');
+
+$('games').innerHTML=[
+['Emoji Bounce','<path d="M12 3a6 6 0 016 6c0 4-3 7-6 7s-6-3-6-7a6 6 0 016-6z"/><path d="M11 18h2l-1-2zM12 18c0 2-2 2-2 4"/>'],
+['Snake Arrows','<path d="M4 19c3 0 3-4 6-4s3 4 6 4 4-6 0-8-6-1-6-4 4-3 6-2"/><path d="M17 4.500v.01"/>'],
+['Truth or Dare','<path d="M10 3h4v4l2 3v10a1 1 0 01-1 1H9a1 1 0 01-1-1V10l2-3z"/><path d="M8 13h8"/>'],
+['Antakshari','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4M9 21h6"/>'],
+['Dumb Charades','<path d="M4 5h16v6a8 8 0 01-16 0z"/><path d="M8 10h2M14 10h2M9 15c2 1.500 4 1.500 6 0"/>'],
+['Postmark Cards','<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6v13a2 2 0 002 2h9"/>'],
+['Chess','<circle cx="12" cy="7" r="3"/><path d="M9 11h6M10.300 11c0 3-1 4.700-2.300 6.500h8C14.700 15.700 13.700 14 13.700 11M6.500 20.500h11M8 17.500l-1.500 3M16 17.500l1.500 3"/>'],
+['Ludo','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9v.01M15 9v.01M12 12v.01M9 15v.01M15 15v.01"/>'],
+['Imposter','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+['Gold Coin Cups','<circle cx="12" cy="15" r="5"/><path d="M9 3l3 7 3-7"/><path d="M12 13v4"/>']
+].map(([t,d])=>`<li>${ic(d)}${t}</li>`).join('');
+
+/* eight stamps, each drawn on a 200 x 230 card */
+const sky=(a,b,i)=>`<defs><linearGradient id="z${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="200" height="230" fill="url(#z${i})"/>`;
+const pt=(f,...ds)=>`<path fill="${f}" d="${ds.join('')}"/>`, rp=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+$('stamps').innerHTML=[
+['Goa','Beaches, forts and Portuguese lanes','#2f9aa0','#f6d9a2',()=>`<circle cx="138" cy="126" r="24" fill="#fff2cd"/><rect y="126" width="200" height="104" fill="#1f8a8a"/>${pt('#fff2cd','M112 134h52v3h-52zM120 145h36v3h-36zM116 156h44v3h-44zM126 168h24v3h-24z')}${pt('#f2ddb0','M0 186C50 166 110 180 200 214V230H0Z')}<path d="M48 204Q52 140 74 92" fill="none" stroke="#0b3b35" stroke-width="7" stroke-linecap="round"/>${pt('#0b3b35','M74 92Q50 66 22 88 52 84 74 92ZM74 92Q58 54 34 52 60 68 74 92ZM74 92Q84 54 112 50 86 68 74 92ZM74 92Q104 66 128 88 98 82 74 92ZM74 92Q92 92 104 116 86 104 74 92Z')}${pt('#c8553d','M96 206l44-9 3 5-44 9z')}`],
+['Manali','Snow peaks, Solang and Old Manali cafés','#3e76a3','#dfeaf0',()=>`${pt('#7f9db5','M0 140 46 72 78 112 122 40 168 110 200 78V230H0Z')}${pt('#fff','M122 40 148 80 134 76 128 92 116 74 104 70ZM46 72 64 95 54 93 48 102 34 90Z')}${pt('#4c7390','M0 166 40 138 92 160 140 132 200 160V230H0Z')}${pt('#f4f7f8','M0 192Q60 172 110 190T200 184V230H0Z')}${pt('#1f3f3c',rp(6,i=>{const x=[14,36,58,150,172,192][i],h=[62,48,36,40,56,66][i];return `M${x} ${206-h}l${h*.28} ${h*.5}h-${h*.12}l${h*.2} ${h*.42}h-${h*.72}l${h*.2}-${h*.42}h-${h*.12}z`}))}${pt('#a8443a','M88 176 108 160 128 176V178H88Z')}${pt('#5b3b2a','M92 178h32v20H92z')}${pt('#f6d58d','M98 183h8v8h-8zM111 183h8v8h-8z')}`],
+['Jaipur','Amer Fort, Hawa Mahal and bazaars','#e8a57c','#f9dcb8',()=>`<circle cx="156" cy="50" r="17" fill="#fff0d0"/>${pt('#c4604a','M20 230V122H40V96H62V72H84V50H116V72H138V96H160V122H180V230Z')}${pt('#a94a38',rp(5,i=>`M${[84,62,40,20,12][i]} ${[50,72,96,122,150][i]}h${[32,76,120,160,176][i]}v4h-${[32,76,120,160,176][i]}z`))}${pt('#f9e3c4',[[1,100,64],[3,100,86],[5,100,109],[7,100,136],[7,100,164]].map(([n,c,y])=>rp(n,i=>{const x=c+(i-(n-1)/2)*21.5;return `M${x-5.500} ${y+7}v-7a5.500 5.500 0 0111 0v7z`})).join(''))}${pt('#8d3b2c','M86 230V204a14 14 0 0128 0V230Z')}${pt('#8d3b2c',rp(4,i=>`M${[84,114,60,138][i]-1} ${[50,50,72,72][i]}v-12h3v12z`))}`],
+['Udaipur','Lake Pichola and the City Palace','#6d8fb3','#f7d3b0',()=>`${pt('#8f93ab','M0 124 40 98 84 118 130 92 200 122V150H0Z')}<rect y="142" width="200" height="88" fill="#4f7fa5"/>${pt('#fff8ea','M30 148V118H52V104H76V118H86V92H114V118H124V104H148V118H170V148Z')}${pt('#e3cfae','M30 148v-5h140v5z')}${pt('#fff8ea','M54 104a10 11 0 0120 0ZM88 92a12 14 0 0124 0ZM126 104a10 11 0 0120 0Z')}${pt('#c9a45a','M63 94v-7h2v7zM99 78v-9h2v9zM135 94v-7h2v7z')}${pt('#5a6f8c',rp(9,i=>`M${38+i*14.500} 143v-9a4 4 0 018 0v9z`))}${pt('#dbe7ee','M36 158h128v3H36zM50 170h100v3H50zM66 183h68v3H66z')}${pt('#23364b','M120 206h54l-9 11h-36z')}${pt('#a8443a','M132 206v-13h26v13z')}`],
+['Rishikesh','Rafting, yoga and Ganga aarti','#4aa08e','#e6efc9',()=>`${pt('#5f9b7c','M0 120 50 62 96 112 142 56 200 108V230H0Z')}${pt('#3b7a62','M0 152 46 118 70 150V230H0ZM200 144 156 114 130 150V230H200Z')}${pt('#59b3b8','M64 148H136L186 230H14Z')}${pt('#d9f1ee','M84 166q14-6 28 0v4q-14-6-28 0zM58 190q22-8 44 0v5q-22-8-44 0zM104 208q20-8 42 0v5q-22-8-42 0z')}${pt('#7a4b33','M34 92h8v62h-8zM158 92h8v62h-8z')}<path d="M0 116Q22 108 38 94 100 168 162 94 178 108 200 116" fill="none" stroke="#5b3626" stroke-width="3"/>${pt('#5b3626','M0 138h200v6H0z')}<path d="${rp(11,i=>`M${50+i*10} ${94+37*(1-((i-5)/6)**2)+6}V138`)}" stroke="#5b3626" stroke-width="1.6"/>${pt('#e2733d','M76 206q24 14 50 0l-5 13q-20 7-40 0z')}`],
+['Varanasi','Ghats, boat rides and kachori sabzi','#d9764a','#fbdba0',()=>`<circle cx="60" cy="92" r="24" fill="#fff0c9"/>${pt('#a34c36','M88 160V104L100 58 112 104V160ZM118 160V120L128 86 138 120V160Z')}${pt('#7c3528','M142 160V104H200V160ZM150 104V92H176V104Z')}${pt('#f6c777','M152 114h9v14h-9zM168 114h9v14h-9zM184 114h9v14h-9zM97 122h6v12h-6z')}${pt('#c97b52','M70 160H200V168H70ZM58 168H200V176H58Z')}${pt('#b5653f','M46 176H200V184H46ZM34 184H200V192H34Z')}${pt('#5d7f8f','M0 176H40L30 192H200V230H0Z')}${pt('#fbe6b8','M44 200h32v3H44zM36 209h46v3H36z')}${pt('#43241c','M92 204q38 16 82-3l-10 17q-32 7-60 0z')}${pt('#43241c','M126 204v-15h5v15zM128 189a5 5 0 10.1 0z')}${pt('#fff','M99 50h2v10h-2z')}${pt('#e2733d','M101 50 116 54 101 59Z')}`],
+['Ooty','Toy train, tea estates and Doddabetta','#7db4c4','#eef3d6',()=>`${pt('#7fae8e','M0 116Q50 66 104 104T200 88V230H0Z')}${pt('#4f9466','M0 148Q60 112 120 142T200 130V230H0Z')}<path d="${rp(4,i=>`M0 ${164+i*17}Q60 ${128+i*17} 120 ${158+i*17}T200 ${146+i*17}`)}" fill="none" stroke="#3b7a50" stroke-width="6"/>${pt('#8a6a4a','M0 158Q60 122 120 152T200 140V145Q160 170 120 157T0 163Z')}<g transform="translate(66 109) rotate(9)">${pt('#23507a','M0 6h34v22H0zM38 6h34v22H38z')}${pt('#a8443a','M76 12h30v16H76zM76 2h12v12H76zM98 4h5v9h-5z')}${pt('#fdf0cf','M4 10h7v8H4zM14 10h7v8h-7zM24 10h7v8h-7zM42 10h7v8h-7zM52 10h7v8h-7zM62 10h7v8h-7zM79 5h6v6h-6z')}<path d="M6 30h.1M28 30h.1M44 30h.1M66 30h.1M82 30h.1M99 30h.1" stroke="#1b2533" stroke-width="7" stroke-linecap="round"/></g>${pt('#fff','M170 104a8 8 0 0114-8 9 9 0 0114 10h-26z')}`],
+['Shimla','The Ridge, Mall Road and Kufri','#7d8fbd','#f3dfe0',()=>`${pt('#a3aecb','M0 122 40 84 78 114 120 72 160 110 200 88V230H0Z')}${pt('#fff','M120 72 136 87 126 88 119 97 108 84Z')}${pt('#5a7a72','M0 168Q50 136 110 158T200 146V230H0Z')}${pt('#f4e2a8','M74 164V112H128V164Z')}${pt('#e2c777','M112 164V112H128V164Z')}${pt('#f4e2a8','M56 164V96H78V164Z')}${pt('#a8443a','M52 98 67 54 82 98ZM76 114 101 92 128 114Z')}${pt('#5b4a3a','M66 46h2v12h-2zM62 49h10v2H62zM94 164V146a7 7 0 0114 0V164ZM63 116a4 4 0 018 0v12h-8zM84 124a3 3 0 016 0v10h-6zM114 124a3 3 0 016 0v10h-6z')}${pt('#254a43',rp(7,i=>{const x=[10,30,146,164,184,196,46][i],h=[74,54,58,78,60,82,34][i];return `M${x} ${196-h}l${h*.22} ${h*.9}h-${h*.44}z`}))}${pt('#35615a','M0 192Q70 176 130 190T200 184V230H0Z')}`]
+].map(([n,p,a,b,art],i)=>`<article class="stamp"><div class="perf"><svg viewBox="0 0 200 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Stamp of ${n}">${sky(a,b,i)}${art()}</svg></div><h3>${n}</h3><p>${p}</p></article>`).join('');
+
+$('roles').innerHTML=[['Edits the itinerary',1,0,0],['Appoints co-leaders and hands over leadership',1,0,0],['Invites and removes members',1,1,0],['Changes the group photo, name and description',1,1,0],['Adds extra spots',1,1,0],['Sees the full plan, chats and plays games',1,1,1],['Adds expenses and sets reminders',1,1,1]].map(([t,...v])=>`<tr><td>${t}</td>${v.map(x=>`<td>${x?'<svg viewBox="0 0 24 24" role="img" aria-label="Yes"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':'<span aria-label="No"></span>'}</td>`).join('')}</tr>`).join('');
+
+/* price: 39 x travellers x days */
+const st={trav:5,days:4}, inr=n=>'₹'+n.toLocaleString('en-IN');
+const draw=()=>{const t=39*st.trav*st.days;$('cTrav').textContent=st.trav;$('cDays').textContent=st.days;$('tTot').textContent=inr(t);$('tFm').textContent=`${st.trav} × ${st.days} × ₹39, about ${inr(39*st.days)} each`};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;st[k]=Math.min(30,Math.max(1,st[k]+ +b.dataset.d));draw()});
+}
 </script>
+</body>
+</html>

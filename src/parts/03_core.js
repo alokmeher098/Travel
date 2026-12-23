@@ -17,7 +17,7 @@
      Clans .......... clan model, roles, permissions, invites, capacity
      Chat ........... clan group chat, Today card, Live location, Photos
      Alerts ......... reminders, browser notifications, chime, calendar links
-     Games .......... six playable game prototypes
+     Games .......... ten games for the road
      Home / Intro ... home screen + cinematic opening
    ============================================================================= */
 

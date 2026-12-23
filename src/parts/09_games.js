@@ -55,7 +55,7 @@ const Games = {
   targetClan() { return Chat.clan() || (Auth.user && Clans.listFor(Auth.user.id)[0]) || null; },
   renderList() {
     this.stop();
-    $('#gTitle').textContent = 'Clan Games'; $('#gSub').textContent = 'Nine games for the road';
+    $('#gTitle').textContent = 'Clan Games'; $('#gSub').textContent = 'Ten games for the road';
     const c = this.targetClan();
     $('#gBody').innerHTML = `<div class="g-wrap" style="max-width:760px">
       <p style="color:rgba(241,230,204,.75);text-align:center;margin-bottom:16px">${c ? `Scores can be posted to <b style="color:var(--gold)">${Util.esc(c.name)}</b>` : 'Play now — create a clan to post scores to your group chat.'}</p>
