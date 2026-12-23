@@ -98,10 +98,50 @@ body.mode-sealed .mode-switch button{color:#a9adb2}
 .siya-bar{border-radius:14px;padding:7px 8px 7px 14px;box-shadow:none;border:1px solid var(--line)}
 .siya-bar::before{display:none}.siya-bar::after{border-radius:13px}
 .siya-bar .sb-ph{min-height:2.6em;color:#5f5b52}
-body.mode-sealed .siya-bar{border-color:rgba(255,255,255,.12)}
+/* ENVI's light, like a smart speaker: a coloured ring, bright light travelling round it, a soft glow outside.
+   It takes the colour of the page: gold for my trip, sea green for open trips, glacier white for sealed trips.
+   .alx is the ring (top half runs right, bottom half runs left), .alx-h the glow. Only transform and opacity move. */
+body{--lx0:#b07f2c;--lx1:#d9a948;--lx2:#f7d06a;--lx3:#fff1b8;--lxg:222,164,52}
+body.mode-open{--lx0:#17766a;--lx1:#1fa792;--lx2:#5ce3c6;--lx3:#c4fff0;--lxg:24,176,150}
+body.mode-sealed{--lx0:#7d9fb0;--lx1:#b9d8e5;--lx2:#e9f6fb;--lx3:#ffffff;--lxg:207,232,243}
+.siya-bar,.sya-box{--spd:4.2s}
+.alx,.alx-h{position:absolute;z-index:-1;pointer-events:none;overflow:hidden;transition:opacity .35s ease}
+.alx{inset:-2.5px;border-radius:16px;background:var(--lx0);box-shadow:0 0 12px rgba(var(--lxg),.5)}
+.alx::before,.alx::after{content:"";position:absolute;left:0;width:200%;height:50.5%;background:linear-gradient(90deg,var(--lx0) 6%,var(--lx1) 28%,var(--lx2) 43%,var(--lx3) 50%,var(--lx2) 57%,var(--lx1) 72%,var(--lx0) 94%) 0 0/50% 100%}
+.alx::before{top:0;transform:translateX(-50%)}.alx::after{bottom:0}
+.alx-h{inset:-17px -13px}
+.alx-h i{position:absolute;left:-17%;width:34%;height:40px;background:radial-gradient(closest-side,rgba(var(--lxg),.8),rgba(var(--lxg),.34) 52%,rgba(var(--lxg),0));opacity:0}
+.alx-h i:first-child{top:0}.alx-h i:last-child{bottom:0}
+.siya-bar,body.mode-sealed .siya-bar{border-color:transparent}
+.siya-bar.stuck .alx-h{opacity:.6}
+.sya-box{position:relative;flex:1;min-width:0;isolation:isolate}
+.sya-form .sya-box .input{width:100%;display:block}
+.sya-box .alx{border-radius:999px}.sya-box .alx,.sya-box .alx-h{opacity:0}
+.sya-box:is(:focus-within,[data-glow=listen],[data-glow=think],[data-glow=speak]) :is(.alx,.alx-h){opacity:1}
+.sya-box .input:focus{border-color:transparent;box-shadow:none;outline:none}
+.sya-box[data-glow=listen]{--spd:2.4s}.sya-box[data-glow=think]{--spd:1.1s}.sya-box[data-glow=speak]{--spd:3s}
+#syaMic.on{background:var(--lx0);color:#fff}body.mode-sealed #syaMic.on{background:#dcebf2;color:#17191c}
+@media(prefers-reduced-motion:no-preference){
+  .alx::before{animation:alxR var(--spd) linear infinite}.alx::after{animation:alxL var(--spd) linear infinite}
+  .alx-h i{animation:alxH var(--spd) linear calc(var(--spd)/-2) infinite}.alx-h i:last-child{animation-direction:reverse}
+  .siya-bar:has(.spz.boom){--spd:1s}
+  .sya-box:is([data-glow=listen],[data-glow=speak]) .alx{animation:alxP .75s ease-in-out infinite alternate}
+  .sya-box:not(:focus-within):not([data-glow=listen]):not([data-glow=think]):not([data-glow=speak]) :is(.alx-h i),.sya-box:not(:focus-within):not([data-glow=listen]):not([data-glow=think]):not([data-glow=speak]) .alx::before,.sya-box:not(:focus-within):not([data-glow=listen]):not([data-glow=think]):not([data-glow=speak]) .alx::after{animation:none}
+  /* rest while another screen covers the bar */
+  body:has(.overlay.open) .siya-bar :is(.alx,.alx-h i),body:has(.overlay.open) .siya-bar .alx::before,body:has(.overlay.open) .siya-bar .alx::after,body:has(.overlay.open) .scene *{animation-play-state:paused}
+}
+@media(prefers-reduced-motion:reduce){.alx-h i{left:33%;opacity:1}}
+/* save battery: the splash stops moving once it has gone, and the home pictures rest while scrolled off screen */
+.intro.gone *,.intro.gone *::before,.intro.gone *::after{animation-play-state:paused!important}
+.scene{content-visibility:auto}
+@keyframes alxR{from{transform:translateX(-50%)}to{transform:none}}
+@keyframes alxL{from{transform:none}to{transform:translateX(-50%)}}
+/* the glow fades before the corners, where it would be cut off */
+@keyframes alxH{0%{opacity:0;transform:none}9%{opacity:0}26%{opacity:1}74%{opacity:1}91%{opacity:0}100%{opacity:0;transform:translateX(294.1%)}}
+@keyframes alxP{from{opacity:1}to{opacity:.55}}
 .siya-bar.stuck,body.mode-sealed .siya-bar.stuck{box-shadow:0 6px 18px rgba(13,27,42,.1)}
-.pin-glass{border-radius:0;box-shadow:none;border-bottom:1px solid var(--line);background:rgba(245,239,227,.94)}
-body.mode-open .pin-glass{background:rgba(227,240,236,.94)}body.mode-sealed .pin-glass{background:rgba(18,18,20,.94);box-shadow:none}
+.pin-glass{border-radius:0;box-shadow:none;border-bottom:1px solid var(--line);background:rgba(245,239,227,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.mode-open .pin-glass{background:rgba(227,240,236,.97)}body.mode-sealed .pin-glass{background:rgba(18,18,20,.97);box-shadow:none}
 
 .now-card{border:0;box-shadow:none;padding:14px 16px}
 .now-card .clock small{letter-spacing:0;text-transform:none;font-size:.8rem;color:rgba(255,255,255,.78)}

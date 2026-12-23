@@ -338,8 +338,11 @@ const Siya = {
     typing.remove(); this.thinking(false); this.add('siya', r.html, r.chips); this.busy = false;
     if (this.mem().voice) this.speak(r.html);
   },
+  /** the light round the ENVI box, like a smart speaker: 'listen', 'think', 'speak' or '' (drawn in 01b_design.html) */
+  glow(state) { const b = $('#syaBox'); if (b) b.dataset.glow = state || ''; },
   /** the send button turns into a stop button while ENVI is thinking */
   thinking(on) {
+    this.glow(on ? 'think' : '');
     const b = $('#syaSend'); if (!b) return;
     b.classList.toggle('stop', on); b.innerHTML = on ? '<span class="sya-stop" aria-hidden="true"></span>' : icon('send');
     b.setAttribute('aria-label', on ? 'Stop ENVI' : 'Send'); b.type = on ? 'button' : 'submit';
@@ -355,17 +358,20 @@ const Siya = {
     if (!('speechSynthesis' in window)) return;
     const d = document.createElement('div'); d.innerHTML = html; const u = new SpeechSynthesisUtterance(d.textContent.slice(0, 400));
     const v = speechSynthesis.getVoices().find(v => /en-IN/i.test(v.lang) && /female|heera|veena|neerja|swara/i.test(v.name)) || speechSynthesis.getVoices().find(v => /en-IN/i.test(v.lang));
-    if (v) u.voice = v; u.lang = v ? v.lang : 'en-IN'; u.rate = 1.02; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    if (v) u.voice = v; u.lang = v ? v.lang : 'en-IN'; u.rate = 1.02;
+    this.utt = u; u.onstart = () => { if (this.utt === u && !this.busy) this.glow('speak'); };
+    u.onend = u.onerror = () => { if (this.utt === u && $('#syaBox').dataset.glow === 'speak') this.glow(''); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
   },
   listen() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('#syaMic');
     if (!SR) return UI.toast('Voice input is not available in this browser.');
     if (this.rec) { this.rec.stop(); return; }
     const r = this.rec = new SR(); r.lang = 'en-IN'; r.interimResults = true; r.maxAlternatives = 1;
-    b.classList.add('on');
+    b.classList.add('on'); this.glow('listen');
     r.onresult = e => { const s = Array.from(e.results).map(x => x[0].transcript).join(' '); $('#syaIn').value = s; if (e.results[e.results.length - 1].isFinal) this.send(s); };
     r.onerror = () => UI.toast('Could not hear you. Allow the microphone and try again.');
-    r.onend = () => { b.classList.remove('on'); this.rec = null; };
+    r.onend = () => { b.classList.remove('on'); this.rec = null; if ($('#syaBox').dataset.glow === 'listen') this.glow(''); };
     r.start();
   },
   /** ENVI's mark: an Envelora stamp with the V in the middle, cut into tiny puzzle pieces */
